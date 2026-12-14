@@ -1,0 +1,148 @@
+
+def rowParams (row : String) (n f c : Nat) : Option Params :=
+  match row with
+  | "mysticeti" => some (Params.mysticeti n f)
+  | "cordialMinersPS" => some (Params.cordialMinersPS n f)
+  | "cordialMinersAsync" => some (Params.cordialMinersAsync n f)
+  | "mahiMahi4" => some (Params.mahiMahi 4 n f)
+  | "mahiMahi5" => some (Params.mahiMahi 5 n f)
+  | "blueBottlePS" => some (Params.blueBottlePS n f)
+  | "blueBottleAsync" => some (Params.blueBottleAsync n f)
+  | "orcaella" => some (Params.orcaella n f c)
+  | "asyncOrcaella" => some (Params.asyncOrcaella n f c)
+  | "nemoNemo" => some (Params.nemoNemo n c)
+  | "asyncNemoNemo" => some (Params.asyncNemoNemo n c)
+  | "hybridMysticeti" => some (Params.hybridMysticeti n f c)
+  | "hybridMahiMahi4" => some (Params.hybridMahiMahi 4 n f c)
+  | "hybridMahiMahi5" => some (Params.hybridMahiMahi 5 n f c)
+  | "blueBottlePS_link2" => some { Params.blueBottlePS n f with linkSize := n - 3 * f - 1 }
+  | "blueBottlePS_skip4" => some { Params.blueBottlePS n f with skipThreshold := n - f - 1 }
+  | _ => none
+
+instance (p : Params) (n f q : Nat) : Decidable (p.Covered n f q) := by
+  unfold Params.Covered Params.TwoRound Params.ThreeRound Params.TwoRoundCrash
+    Params.ThreeRoundCrash
+  infer_instance
+
+/-- Run only the depth-first vote (set by the data file). -/
+def onlyDfs : Bool := dagsOnlyDfs
+
+def jsonList (l : List String) : String := "[" ++ ", ".intercalate l ++ "]"
+
+def paramsStr (p : Params) : String :=
+  s!"[{p.waveLength}, {p.voteIsCert}, {p.commitThreshold}, {p.skipThreshold}, " ++
+    s!"{p.certThreshold}, {p.linkSize}, {p.voteOffset}]"
+
+def verdictStr : Option (Option Nat) → String
+  | none => "\"undecided\""
+  | some none => "\"skip\""
+  | some (some L) => s!"\{\"commit\": {L}}"
+
+def optStr : Option Nat → String
+  | none => "-1"
+  | some x => toString x
+
+/-- `Slots.uniform p m`, slot `k` led by `(offs[k / m] + k % m) % n`. -/
+def mkSlots (n p m : Nat) (hn : 0 < n) (hp : 0 < p) (hm : 0 < m) (hmn : m ≤ n)
+    (offs : List Nat) : Slots (Fin n) :=
+  Slots.uniform p m hp hm (fun k => ⟨(offs.getD (k / m) 0 + k % m) % n, Nat.mod_lt _ hn⟩) (by
+    intro k1 k2 h1 h2
+    simp only [Fin.mk.injEq] at h2
+    rw [h1] at h2
+    have hk1 : k1 % m < n := lt_of_lt_of_le (Nat.mod_lt _ hm) hmn
+    have hk2 : k2 % m < n := lt_of_lt_of_le (Nat.mod_lt _ hm) hmn
+    have h3 : k1 % m = k2 % m := by
+      have := Nat.ModEq.add_left_cancel' _ h2
+      unfold Nat.ModEq at this
+      rwa [Nat.mod_eq_of_lt hk1, Nat.mod_eq_of_lt hk2] at this
+    rw [← Nat.div_add_mod k1 m, ← Nat.div_add_mod k2 m, h1, h3])
+
+def ordSorted : Nat → Finset Nat → List Nat := fun _ s => s.sort (· ≤ ·)
+
+theorem ordSorted_mem : ∀ b s x, x ∈ ordSorted b s ↔ x ∈ s := fun _ s x => Finset.mem_sort _
+
+instance (blk : Nat → Block (Fin n) Nat Nat) (b : Block (Fin n) Nat Nat) :
+    Decidable (Clause.none blk b) := inferInstanceAs (Decidable True)
+
+abbrev Val (n q : Nat) := ValidAt (Validator := Fin n) (BlockId := Nat) (Payload := Nat) q Clause.none
+
+def evalWith (d : Dag) (n : Nat) [NeZero n] (q : Nat) (p : Params) (honest : Finset (Fin n))
+    [S : Slots (Fin n)] (sname : String) : List String := Id.run do
+  let blk : Nat → Block (Fin n) Nat Nat := fun i => match d.blocks[i]? with
+    | some (r, v, pl, refs) => ⟨r, Fin.ofNat n v, refs.toFinset, pl⟩
+    | none => ⟨0, 0, ∅, 0⟩
+  let ids : Finset Nat := Finset.range d.blocks.length
+  if hU : (∀ i ∈ ids, ∀ j ∈ (blk i).refs, j ∈ ids) ∧ (∀ i ∈ ids, Val n q blk (blk i)) ∧
+      (∀ i ∈ ids, ∀ j ∈ ids, (blk i).creator ∈ honest →
+        (blk i).creator = (blk j).creator → (blk i).round = (blk j).round → i = j) then
+    let U : BlockRecord (Fin n) Nat Nat (Val n q) honest := ⟨ids, blk, hU.1, hU.2.1, hU.2.2⟩
+    let σ : VoteSel (Fin n) Nat Nat (Val n q) honest :=
+      if sname = "dfs" then votedBlockSel ordSorted ordSorted_mem else leastSel
+    let nslots := (d.R / d.p + 1) * d.m
+    let nb := d.blocks.length
+    -- the leader blocks of the slots above k: the candidate anchors of slot k
+    let allLeadersAbove (k : Nat) := ((List.range nslots).filter (fun j => k < j)).flatMap (fun j =>
+      (List.range nb).filter (fun A => decide (IsLeaderBlock U j A)))
+    let mut out : List String := []
+    let mut vi := 0
+    for vl in d.views do
+      let vids : Finset Nat := vl.toFinset
+      if hV : vids ⊆ U.ids ∧ ∀ i ∈ vids, ∀ j ∈ (U.block i).refs, j ∈ vids then
+        let V : U.View := ⟨vids, hV.1, hV.2⟩
+        for k in List.range nslots do
+          let sr := S.slotRound k
+          let leaders := (List.range nb).filter (fun L => decide (IsLeaderBlock U k L))
+          let dc := leaders.filter (fun L =>
+            decide ((schemeAnchored p σ).Commit U V L sr (S.kind k)))
+          let ds := @decide ((schemeAnchored p σ).Skip U V S k)
+            (inferInstanceAs (Decidable (HoldsAtLeast U V p.skipThreshold (blamersAt p σ U k))))
+          let bl := ((blamersAt p σ U k).sort (· ≤ ·)).map toString
+          let certs := leaders.map (fun L =>
+            s!"[{L}, {jsonList (((certsAt p σ U L sr).sort (· ≤ ·)).map toString)}]")
+          let linked (A L : Nat) : Bool := @decide ((schemeAnchored p σ).Link 0 U A L S k)
+            (inferInstanceAs (Decidable (p.linkSize ≤ (creatorsOf U.block (linkCerts p σ U A L (S.slotRound k))).card)))
+          let mut links : List String := []
+          let mut least : List String := []
+          for A in allLeadersAbove k do
+            for L in leaders do
+              if linked A L then
+                links := links ++ [s!"[{A}, {L}]"]
+                if leaders.all (fun L' => !(linked A L') || !(decide (L' < L))) then
+                  least := least ++ [s!"[{A}, {L}]"]
+          let votes := ((List.range nb).filter (fun b =>
+              decide (sr < (U.block b).round ∧ (U.block b).round ≤ sr + p.waveLength))).map
+            (fun b => s!"[{b}, {optStr (σ.sel U b (S.leader k) sr)}]")
+          let v1 := decisionAt p σ U V (nslots - 1) k
+          let v2 := decisionAt p σ U V (nslots + 5) k
+          out := out ++ [s!"\{\"dag\": \"{d.name}\", \"sel\": \"{sname}\", \"view\": {vi}, " ++
+            s!"\"slot\": {k}, \"leaders\": {jsonList (leaders.map toString)}, " ++
+            s!"\"dc\": {jsonList (dc.map toString)}, \"ds\": {ds}, \"blamers\": {jsonList bl}, " ++
+            s!"\"certs\": {jsonList certs}, \"links\": {jsonList links}, " ++
+            s!"\"least\": {jsonList least}, \"votes\": {jsonList votes}, " ++
+            s!"\"v1\": {verdictStr v1}, \"v2\": {verdictStr v2}}"]
+      else
+        out := out ++ [s!"\{\"dag\": \"{d.name}\", \"view\": {vi}, \"error\": \"not a view\"}"]
+      vi := vi + 1
+    return out
+  else return [s!"\{\"dag\": \"{d.name}\", \"error\": \"not a block record\"}"]
+
+def evalDag (d : Dag) : List String :=
+  if hn : 0 < d.n ∧ 0 < d.p ∧ 0 < d.m ∧ d.m ≤ d.n then
+    haveI : NeZero d.n := ⟨by omega⟩
+    match rowParams d.row d.n d.f d.c with
+    | none => [s!"\{\"dag\": \"{d.name}\", \"error\": \"row\"}"]
+    | some p =>
+      let q := d.n - d.f - d.c
+      let byzF : Finset (Fin d.n) := (d.byz.map (fun i => Fin.ofNat d.n i)).toFinset
+      let honest : Finset (Fin d.n) := Finset.univ \ byzF
+      let S := mkSlots d.n d.p d.m hn.1 hn.2.1 hn.2.2.1 hn.2.2.2 d.offs
+      let hdr := s!"\{\"dag\": \"{d.name}\", \"params\": {paramsStr p}, \"q\": {q}, " ++
+        s!"\"covered\": {decide (p.Covered d.n d.f q)}, \"honest_ok\": " ++
+        s!"{decide (honestᶜ.card ≤ d.f)}}"
+      hdr :: (@evalWith d d.n _ q p honest S "dfs" ++
+        (if onlyDfs then [] else @evalWith d d.n _ q p honest S "least"))
+  else [s!"\{\"dag\": \"{d.name}\", \"error\": \"sizes\"}"]
+
+def main : IO Unit := do
+  for d in dags do
+    for l in evalDag d do IO.println l

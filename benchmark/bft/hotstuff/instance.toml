@@ -1,0 +1,12 @@
+# The TLC instance reference/tlc/MC_p2b5r4.cfg: Blocks = {b1, ..., b5} as block 0..4 (gen is
+# block 0), CNodes = {n1} and FNodes = {n2} as node 0 and 1 (cnodes1), Quorums = the sets of nodes
+# containing n1 (CQuorum: {n1} and {n1, n2}), the values of `parent` vectors of five blocks
+# (ParentMap5, with AncestorOf their reflexive-transitive closure), Rounds = -1..4 (Support's
+# roundsWindow).
+theory = "HotStuffConcrete.p2b5r4Theory"
+
+[sorts]
+block = { size = 5 }
+node = { size = 2 }
+quorum = { ref = "HotStuffConcrete.CQuorum" }
+parentMap = { ref = "HotStuffConcrete.ParentMap5" }

@@ -1,0 +1,35 @@
+sources = ["FiniteSetTheorems.tla", "FiniteSetsExt.tla", "Folds.tla", "Functions.tla", "NaturalsInduction.tla", "SequenceTheorems.tla", "SequencesExt.tla", "SequencesExtTheorems.tla", "WellFoundedInduction.tla", "tcp.tla", "tcp_proofDefs.tla"]
+imports = ["tcp"]
+facts = ["PeersAssumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["States"]
+
+[actions]
+ACTIVE_OPEN = { formula = "\\E l, r \\in Peers : ACTIVE_OPEN(l, r)", expand = ["ACTIVE_OPEN"] }
+PASSIVE_OPEN = { formula = "\\E l, r \\in Peers : PASSIVE_OPEN(l, r)", expand = ["PASSIVE_OPEN"] }
+CLOSE_SYN_SENT = { formula = "\\E l, r \\in Peers : CLOSE_SYN_SENT(l, r)", expand = ["CLOSE_SYN_SENT"] }
+CLOSE_SYN_RECEIVED = { formula = "\\E l, r \\in Peers : CLOSE_SYN_RECEIVED(l, r)", expand = ["CLOSE_SYN_RECEIVED"] }
+CLOSE_LISTEN = { formula = "\\E l, r \\in Peers : CLOSE_LISTEN(l, r)", expand = ["CLOSE_LISTEN"] }
+CLOSE_ESTABLISHED = { formula = "\\E l, r \\in Peers : CLOSE_ESTABLISHED(l, r)", expand = ["CLOSE_ESTABLISHED"] }
+CLOSE_CLOSE_WAIT = { formula = "\\E l, r \\in Peers : CLOSE_CLOSE_WAIT(l, r)", expand = ["CLOSE_CLOSE_WAIT"] }
+SEND = { formula = "\\E l, r \\in Peers : SEND(l, r)", expand = ["SEND"] }
+SynSentSyn = { formula = "\\E l, r \\in Peers : SynSent(l, r) /\\ IsPrefix(<<\"SYN\">>, network[l])", expand = ["SynSent", "IsPrefix", "Tail"] }
+SynSentSynAck = { formula = "\\E l, r \\in Peers : SynSent(l, r) /\\ IsPrefix(<<\"SYN,ACK\">>, network[l])", expand = ["SynSent", "IsPrefix", "Tail"] }
+SynReceivedRst = { formula = "\\E l, r \\in Peers : SynReceived(l, r) /\\ IsPrefix(<<\"RST\">>, network[l])", expand = ["SynReceived", "IsPrefix", "Tail"] }
+SynReceivedAck = { formula = "\\E l, r \\in Peers : SynReceived(l, r) /\\ IsPrefix(<<\"ACK\">>, network[l])", expand = ["SynReceived", "IsPrefix", "Tail"] }
+Listen = { formula = "\\E l, r \\in Peers : Listen(l, r)", expand = ["Listen", "IsPrefix", "Tail"] }
+Established = { formula = "\\E l, r \\in Peers : Established(l, r)", expand = ["Established", "IsPrefix", "Tail"] }
+FinWait1Fin = { formula = "\\E l, r \\in Peers : FinWait1(l, r) /\\ IsPrefix(<<\"FIN\">>, network[l])", expand = ["FinWait1", "IsPrefix", "Tail"] }
+FinWait1AckOfFin = { formula = "\\E l, r \\in Peers : FinWait1(l, r) /\\ IsPrefix(<<\"ACKofFIN\">>, network[l])", expand = ["FinWait1", "IsPrefix", "Tail"] }
+FinWait2 = { formula = "\\E l, r \\in Peers : FinWait2(l, r)", expand = ["FinWait2", "IsPrefix", "Tail"] }
+Closing = { formula = "\\E l, r \\in Peers : Closing(l, r)", expand = ["Closing", "IsPrefix", "Tail"] }
+LastAck = { formula = "\\E l, r \\in Peers : LastAck(l, r)", expand = ["LastAck", "IsPrefix", "Tail"] }
+TimeWait = { formula = "\\E l, r \\in Peers : TimeWait(l, r)", expand = ["TimeWait"] }
+Note2 = { formula = "\\E l, r \\in Peers : Note2(l, r)", expand = ["Note2", "IsPrefix", "Tail"] }
+Note3Send = { formula = "\\E l, r \\in Peers : Note3(l, r) /\\ network'[l] = network[l]", expand = ["Note3", "IsPrefix", "Tail"] }
+Note3RecvListen = { formula = "\\E l, r \\in Peers : Note3(l, r) /\\ network'[r] = network[r] /\\ connstate'[l] = \"LISTEN\"", expand = ["Note3", "IsPrefix", "Tail"] }
+Note3RecvClosed = { formula = "\\E l, r \\in Peers : Note3(l, r) /\\ network'[r] = network[r] /\\ connstate'[l] = \"CLOSED\"", expand = ["Note3", "IsPrefix", "Tail"] }
+
+[properties]
+Inv = { formula = "Inv", expand = ["Inv"] }

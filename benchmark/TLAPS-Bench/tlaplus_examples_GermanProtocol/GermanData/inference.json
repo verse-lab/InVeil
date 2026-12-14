@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "GermanDataConcrete",
+    "model": "GermanData.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "refinement_goal": {
+      "name": "Refinement",
+      "abstract_model": "RefinementTarget.lean",
+      "abstract_module": "GermanControlConcrete",
+      "map": "RefinementMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "84344c86410c31dd06f3b145228210bb46c8d0cf",
+    "module": "tlaplus_examples_GermanProtocol/GermanData.tla",
+    "units": {
+      "DataProp": "tlaplus_examples_GermanProtocol/GermanData_DataProp.tla",
+      "TransactionConsistency": "tlaplus_examples_GermanProtocol/GermanData_TransactionConsistency.tla",
+      "DirectoryAccurate": "tlaplus_examples_GermanProtocol/GermanData_DirectoryAccurate.tla",
+      "ExclusiveIsolation": "tlaplus_examples_GermanProtocol/GermanData_ExclusiveIsolation.tla",
+      "WritebackCarriesLatest": "tlaplus_examples_GermanProtocol/GermanData_WritebackCarriesLatest.tla",
+      "Refinement": "tlaplus_examples_GermanProtocol/GermanData_Refinement.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_GermanProtocol/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

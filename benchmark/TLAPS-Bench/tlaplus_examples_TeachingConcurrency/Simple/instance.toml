@@ -1,0 +1,4 @@
+theory = "TeachingConcurrencySimpleConcrete.configuredTheory"
+
+[sorts]
+proc = { size = 3 }

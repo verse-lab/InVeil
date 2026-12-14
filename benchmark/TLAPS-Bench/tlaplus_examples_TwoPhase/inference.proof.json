@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "TwoPhaseHandshake",
+    "model": "TwoPhaseHandshake.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "refinement_goal": {
+      "name": "Implementation",
+      "abstract_model": "Alternate.lean",
+      "abstract_module": "HandshakeAlternate",
+      "map": "AlternateMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_TwoPhase/TwoPhase_proof.tla",
+    "units": {
+      "Implementation": "tlaplus_examples_TwoPhase/TwoPhase_proof_line17.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_TwoPhase/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

@@ -1,0 +1,11 @@
+sources = ["ConsensusModel.tla", "ConsensusDefs.tla", "Consensus/Sets.tla"]
+imports = ["ConsensusDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = "chosen \\subseteq Value"
+facts = ["CardinalityAxiom"]
+
+[actions]
+Choose = { formula = "Next", expand = ["Next"] }
+
+[properties]
+Inv = { formula = "Inv", expand = ["Inv"] }

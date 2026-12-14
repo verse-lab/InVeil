@@ -1,0 +1,5 @@
+theory = "BlockingQueueConcrete.configuredTheory"
+
+[sorts]
+producer = { size = 2 }
+consumer = { size = 2 }

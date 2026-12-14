@@ -1,0 +1,13 @@
+# The validation profile's instance (Validate.check.lean), the TLC run reference/tlc/MC_n1r1.cfg:
+# Validators = {v1} as node 0, f = 0, Faulty = {}, sets of validators OrdList (Fin 1),
+# Values = {x, y}, both valid: x = value 0, y = value 1, nil = value 2. MaxRound = 1:
+# Rounds \cup {-1} = -1..1 is rnd 0..2 (roundOf i = i - 1). Proposer = v1. Delta = 1, GST = 1,
+# T0Propose = 2, T0Prevote = 1, T0Precommit = 1, TDelta = 1.
+instantiation = "TendermintPartialSyncConcrete.n1v3r3Sorts"
+theory = "TendermintPartialSyncConcrete.n1r1Theory"
+
+[sorts]
+node = { size = 1 }
+nodeSet = { ref = "TendermintPartialSyncConcrete.NodeSet1" }
+value = { size = 3 }
+rnd = { size = 3 }

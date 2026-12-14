@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "ByihiveVoucherLifeCycleConcrete",
+    "model": "VoucherLifeCycle_proof.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_byihive/VoucherLifeCycle_proof.tla",
+    "units": {
+      "Inv": "tlaplus_examples_byihive/VoucherLifeCycle_proof_Spec_TypeOK_Consistent.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_byihive/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

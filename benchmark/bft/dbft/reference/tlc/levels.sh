@@ -1,0 +1,24 @@
+#!/bin/sh
+# Not upstream. Distinct states TLC finds within each BFS depth 0..MAXDEPTH of
+# MC_<name>.cfg, one worker, as `depth distinct violated`:
+#   TLA2TOOLS=/path/to/tla2tools.jar ./levels.sh n4fd1v0 17
+# Each run bounds the search with CONSTRAINT TLCGet("level") <= d; depth 0
+# counts the initial states.
+set -eu
+name=$1; max=$2
+here=$(cd "$(dirname "$0")" && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cp "$here"/../dbft.tla "$here/MC_dbft.tla" "$work"/
+d=0
+while [ "$d" -le "$max" ]; do
+  printf -- '---- MODULE L_%s ----\nEXTENDS MC_dbft, TLC\nLevelBound == TLCGet("level") <= %s\n====\n' "$name" "$d" > "$work/L_$name.tla"
+  { echo 'CONSTRAINT LevelBound'; cat "$here/MC_$name.cfg"; } > "$work/L_$name.cfg"
+  out=$(cd "$work" && java -XX:+UseParallelGC -Xmx4g -cp "$TLA2TOOLS" tlc2.TLC -workers 1 -metadir "$work/states" \
+        -config "L_$name.cfg" "L_$name.tla" 2>&1 || true)
+  rm -rf "$work/states"
+  n=$(printf '%s\n' "$out" | grep -oE '[0-9,]+ distinct states found' | tail -1 | tr -d , | cut -d' ' -f1)
+  v=$(printf '%s\n' "$out" | grep -c 'is violated' || true)
+  echo "$d $n $v"
+  d=$((d + 1))
+done

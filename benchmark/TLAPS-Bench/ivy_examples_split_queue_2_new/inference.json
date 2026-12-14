@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "IvySplitQueue",
+    "model": "ivy_examples_split_queue_2_new.lean",
+    "invariants": "concrete-invariants.lean",
+    "temporal": [
+      "WorkCompletion"
+    ],
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.liveness.check.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/ivy_examples_split_queue_2_new/ivy_examples_split_queue_2_new.tla",
+    "units": {
+      "WorkCompletion": "ivy_examples_split_queue_2_new/ivy_examples_split_queue_2_new_Liveness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/ivy_examples_split_queue_2_new/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.liveness.check.lean"
+  }
+}

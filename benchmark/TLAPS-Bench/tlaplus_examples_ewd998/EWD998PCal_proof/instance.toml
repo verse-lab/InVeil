@@ -1,0 +1,5 @@
+theory = "Ewd998EWD998PCalConcrete.configuredTheory"
+
+[sorts]
+node = { size = 2 }
+tokenBag = { ref = "Ewd998EWD998PCalConcrete.TokenBag" }

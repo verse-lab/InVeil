@@ -1,0 +1,17 @@
+sources = ["bcastByzModel.tla", "bcastByzDefs.tla"]
+imports = ["bcastByzDefs"]
+facts = ["NTF"]
+init = { formula = "InitNoBcast", expand = ["InitNoBcast", "Init"] }
+context = { formula = 'pc \in [Proc -> {"V0", "V1", "SE", "AC"}] /\ sent \subseteq Proc \X M /\ rcvd \in [Proc -> SUBSET (Proc \X M)] /\ Corr \subseteq Proc /\ Faulty \subseteq Proc', expand = [] }
+expand = ["Proc", "M", "ByzMsgs"]
+
+[actions]
+UponV1 = { formula = "\\E self \\in Corr : ReceiveFromAnySender(self) /\\ UponV1(self)", expand = ["Receive", "ReceiveFromAnySender", "UponV1"] }
+UponNonFaulty = { formula = "\\E self \\in Corr : ReceiveFromAnySender(self) /\\ UponNonFaulty(self)", expand = ["Receive", "ReceiveFromAnySender", "UponNonFaulty"] }
+UponAcceptNotSentBefore = { formula = "\\E self \\in Corr : ReceiveFromAnySender(self) /\\ UponAcceptNotSentBefore(self)", expand = ["Receive", "ReceiveFromAnySender", "UponAcceptNotSentBefore"] }
+UponAcceptSentBefore = { formula = "\\E self \\in Corr : ReceiveFromAnySender(self) /\\ UponAcceptSentBefore(self)", expand = ["Receive", "ReceiveFromAnySender", "UponAcceptSentBefore"] }
+stutter = { formula = "UNCHANGED vars", expand = ["vars"] }
+
+[properties]
+FCConstraints_TypeOK_SpecNoBcast = { formula = 'FCConstraints /\ TypeOK', expand = ["FCConstraints", "TypeOK"] }
+Unforg = { formula = "Unforg", expand = ["Unforg"] }

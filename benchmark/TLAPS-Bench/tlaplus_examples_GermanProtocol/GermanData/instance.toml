@@ -1,0 +1,5 @@
+theory = "GermanDataConcrete.configuredTheory"
+
+[sorts]
+node = { size = 2 }
+value = { size = 3 }

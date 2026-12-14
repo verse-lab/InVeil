@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "PirateShipConcrete",
+    "model": "PirateShipProof.lean",
+    "invariants": "concrete-invariants.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "PirateShip/PirateShipProof.tla",
+    "units": {
+      "TypeOK": "PirateShip/PirateShipProof_TypeOKCorrect.tla",
+      "IndexBoundsInv": "PirateShip/PirateShipProof_IndexBoundsInvCorrect.tla",
+      "BranchInv": "PirateShip/PirateShipProof_BranchInvCorrect.tla",
+      "AuditBranchInv": "PirateShip/PirateShipProof_AuditBranchInvCorrect.tla",
+      "OneLeaderPerViewInv": "PirateShip/PirateShipProof_OneLeaderPerViewInvCorrect.tla",
+      "WellFormedBranchInv": "PirateShip/PirateShipProof_WellFormedBranchInvCorrect.tla",
+      "ViewMonotonicInv": "PirateShip/PirateShipProof_ViewMonotonicInvCorrect.tla",
+      "ViewStabilizationInv": "PirateShip/PirateShipProof_ViewStabilizationInvCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/PirateShip/PORTING_NOTES.md"
+  }
+}

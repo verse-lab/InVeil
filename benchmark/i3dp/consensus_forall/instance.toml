@@ -1,0 +1,9 @@
+# The validation profile's instance (Validate.check.lean), the TLC cfg reference/consensus_forall.cfg
+# without its SYMMETRY: Node = {n1, n2, n3} as node 0..2, Value = {v1, v2} as value 0..1,
+# Quorum = {{n1,n2},{n1,n3},{n2,n3}}: MinQuorum (Fin 3), the sets of exactly two of the three nodes.
+theory = "ConsensusForall.n3v2Theory"
+
+[sorts]
+node = { size = 3 }
+value = { size = 2 }
+quorum = { ref = "MinQuorum", args = ["node"] }

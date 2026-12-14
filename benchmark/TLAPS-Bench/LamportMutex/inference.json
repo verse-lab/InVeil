@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "LamportMutex",
+    "model": "LamportMutex.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_lamport_mutex/LamportMutex_proofs.tla",
+    "units": {
+      "Mutex": "tlaplus_examples_lamport_mutex/LamportMutex_proofs_Safety.tla",
+      "BoundedNetwork": "tlaplus_examples_lamport_mutex/LamportMutex_proofs_BoundedNetworkInv.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/LamportMutex/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

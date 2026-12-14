@@ -1,0 +1,1 @@
+DetectorSpec == TD!Spec

@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+"""Generate a safety theorem from the models and checked steps in a split proof."""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass, field
+from itertools import pairwise
+from pathlib import Path
+from textwrap import fill
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from inveil.lean_policy import lex  # noqa: E402
+
+ID = r"[A-Za-z_]\w*"
+
+
+def one(items, description):
+    if len(items) != 1:
+        raise ValueError(f"expected one {description}, found {len(items)}")
+    return items[0]
+
+
+def names(text):
+    parts = tuple(x.strip() for x in text.split(",") if x.strip())
+    if not all(re.fullmatch(ID, x) for x in parts) or len(set(parts)) != len(parts):
+        raise ValueError(f"unsupported clause list [{text}]")
+    return parts
+
+
+@dataclass
+class Model:
+    file: Path
+    name: str
+    sorts: list[str]
+    enums: list[str]
+    instances: list[str]
+    properties: list[str]
+    clauses: list[str]
+    cert: str | None
+    fixed: dict[str, str]
+    trusted: list[str]
+    opens: list[str]
+
+    def free(self):
+        return [s for s in self.sorts if s not in self.fixed]
+
+    def args(self):
+        return " ".join(
+            f"({self.fixed[s]})" if s in self.fixed else s for s in self.sorts
+        )
+
+    @classmethod
+    def read(cls, path):
+        src = lex(path.read_text()).code
+        name = one(
+            re.findall(rf"^veil module ({ID})\s*$", src, re.MULTILINE),
+            f"Veil module in {path}",
+        )
+        fixed = {}
+        for block in re.findall(
+            r"^prove_on_instantiation\s*\{([^}]*)\}", src, re.MULTILINE
+        ):
+            for entry in block.split(","):
+                k, ty = entry.split(":=", 1)
+                fixed[k.strip()] = " ".join(ty.split())
+        trusted = re.findall(rf"^trusted invariant +\[({ID})\]", src, re.MULTILINE)
+        opens = list(
+            dict.fromkeys(
+                re.findall(
+                    r"^open +((?:TLA|Zab|MongoDBData|CahillEvents|WalgitData|BufferedFileGoals))\b",
+                    src,
+                    re.MULTILINE,
+                )
+            )
+        )
+        sorts = re.findall(rf"^(?:type|enum) +({ID})\b", src, re.MULTILINE)
+        enums = re.findall(rf"^enum +({ID})\b", src, re.MULTILINE)
+        instances = re.findall(rf"^instantiate +{ID} *: *(.+)$", src, re.MULTILINE)
+        props = re.findall(rf"^safety +\[({ID})\]", src, re.MULTILINE)
+        clauses = re.findall(
+            rf"^(?:trusted invariant|invariant|safety) +\[({ID})\]", src, re.MULTILINE
+        )
+        if not props or len(clauses) != len(
+            re.findall(r"^(?:trusted invariant|invariant|safety)\b", src, re.MULTILINE)
+        ):
+            raise ValueError(f"{path} needs named safety and invariant clauses")
+        cert = re.findall(
+            rf"^#inveil_gen_theorems[ \t]+\(certificate\s*:=\s*({ID})\)\s*$",
+            src,
+            re.MULTILINE,
+        )
+        return cls(
+            path,
+            name,
+            sorts,
+            enums,
+            instances,
+            props,
+            clauses,
+            f"{name}.{one(cert, 'head certificate')}" if cert else None,
+            fixed,
+            trusted,
+            opens,
+        )
+
+
+@dataclass
+class Step:
+    file: Path
+    kind: str
+    name: str
+    source: str
+    target: str
+    before: tuple[str, ...]
+    after: tuple[str, ...]
+    coupling: tuple[str, ...]
+    lemma: str = ""
+    sort_map: dict[str, str] = field(default_factory=dict)
+
+
+def path_to_head(folder):
+    models = {}
+    for path in [folder / "Original.lean", *sorted(folder.glob("V[0-9]*.lean"))]:
+        model = Model.read(path)
+        if model.name in models:
+            raise ValueError(f"duplicate module {model.name}")
+        models[model.name] = model
+    original = next(iter(models.values()))
+    head = one([m for m in models.values() if m.cert], "certified head")
+    incoming, lemmas = {}, {}
+    for path in sorted((folder / "Steps").glob("*.lean")):
+        src = lex(path.read_text()).code
+        for k, m, cs in re.findall(
+            rf"^#(?:check_)?chain_invariant +({ID}) *: *({ID})\s*\[([^]]+)\]",
+            src,
+            re.MULTILINE,
+        ):
+            lemmas.setdefault((m, names(cs)), []).append((k, path))
+        if not re.search(r"^#chain_(ghost|step)\b", src, re.MULTILINE):
+            continue
+        fields = one(
+            re.findall(
+                rf"^#chain_(ghost|step) +({ID}) *: *({ID}) *=> *({ID})\s+"
+                r"preserve\s*\[([^]]+)\]\s*from\s*\[([^]]+)\]",
+                src,
+                re.MULTILINE,
+            ),
+            f"preservation step in {path}",
+        )
+        deps = re.findall(r"^\s*coupled_by\s*\[([^]]+)\]", src, re.MULTILINE)
+        clauses = names(one(deps, "coupling set")) if deps else ()
+        maps = re.findall(r"^[ \t]*sort_map[ \t]+(.*)", src, re.MULTILINE)
+        if fields[0] == "ghost" and (clauses or maps):
+            raise ValueError(f"unexpected ghost map or coupling in {path}")
+        step = Step(path, *fields[:4], names(fields[4]), names(fields[5]), clauses)
+        if maps:
+            for entry in re.split(rf",\s*(?={ID}\s*:=)", one(maps, "sort map")):
+                key, sep, value = entry.partition(":=")
+                key = key.strip()
+                if (
+                    not sep
+                    or not re.fullmatch(ID, key)
+                    or not value.strip()
+                    or key in step.sort_map
+                ):
+                    raise ValueError(f"invalid sort map in {path}")
+                step.sort_map[key] = value.strip()
+        incoming.setdefault(step.target, []).append(step)
+
+    # Version numbers are identifiers. Follow the edges, skipping abandoned branches.
+    edges, imports = [], []
+    current = head
+    while current.name != original.name:
+        edge = one(incoming.get(current.name, []), f"step into {current.name}")
+        if edge in edges or edge.source not in models:
+            raise ValueError(f"cycle or missing source at {edge.name}")
+        if set(current.sorts) - set(models[edge.source].sorts) != set(edge.sort_map):
+            raise ValueError(f"unexpected target sort at {edge.name}")
+        if edge.coupling:
+            edge.lemma, module = one(
+                lemmas.get((edge.source, edge.coupling), []),
+                f"matching coupling proof for {edge.name}",
+            )
+            imports.append(module)
+        imports.append(edge.file)
+        edges.append(edge)
+        current = models[edge.source]
+    edges.reverse()
+    if edges:
+        if not set(original.properties).issubset(edges[0].before):
+            raise ValueError("the chain does not cover the original safety properties")
+        for a, b in pairwise(edges):
+            if a.after != b.before:
+                raise ValueError(f"property mismatch between {a.name} and {b.name}")
+    return (
+        [original, *(models[e.target] for e in edges)],
+        edges,
+        list(reversed(imports)),
+    )
+
+
+def wrap(s, pad="    "):
+    return fill(
+        s,
+        width=96,
+        subsequent_indent=pad,
+        break_on_hyphens=False,
+        break_long_words=False,
+    )
+
+
+def conjunction(items):
+    return items[0] if len(items) == 1 else "⟨" + ", ".join(items) + "⟩"
+
+
+def project(term, fields, wanted, *, trailing_true=False):
+    # Model invariants end in the last clause. Step property tuples end in True.
+    def select(i):
+        return term + ".2" * i + (".1" if trailing_true or i + 1 < len(fields) else "")
+
+    return [select(fields.index(c)) for c in wanted]
+
+
+def render(folder, theorem):
+    path, edges, steps = path_to_head(folder)
+    original, head = path[0], path[-1]
+    files = [*(m.file for m in path), *steps]
+    models = {m.name: m for m in path}
+    free = original.free()
+    sorts = " ".join(free)
+    trust = original.trusted
+    if any(m.trusted != trust for m in path):
+        raise ValueError("inconsistent trusted clauses")
+    if len(trust) > 1:
+        raise ValueError("multiple trusted clauses")
+    # Each new abstract sort is interpreted in its source model. Carry that
+    # interpretation through later steps and instantiate the head certificate.
+    substitutions = {original.name: {s: f"({v})" for s, v in original.fixed.items()}}
+    for edge in edges:
+        source_types = substitutions[edge.source]
+        target_types = {
+            s: source_types[s] for s in models[edge.target].free() if s in source_types
+        }
+        for key, value in edge.sort_map.items():
+            mapped = re.sub(
+                r"\b[A-Za-z_]\w*\b",
+                lambda m, source_types=source_types: source_types.get(m[0], m[0]),
+                value,
+            )
+            target_types[key] = f"({mapped})"
+        substitutions[edge.target] = target_types
+
+    def actual_args(model):
+        return " ".join(
+            substitutions[model.name].get(
+                s, f"({model.fixed[s]})" if s in model.fixed else s
+            )
+            for s in model.sorts
+        )
+
+    head_args = " ".join(substitutions[head.name].get(s, s) for s in head.free())
+    imports = ["import VeilChain", "import VeilChain.NoThrow", "import VeilRefinement"]
+    for f in dict.fromkeys(files):
+        imports.append(
+            "import "
+            + ".".join(f.relative_to(folder.parent.parent).with_suffix("").parts)
+        )
+    out = [
+        *imports,
+        "",
+        "set_option maxRecDepth 100000",
+        "set_option maxHeartbeats 40000000",
+        "set_option veil.smt.trust false",
+        "",
+        "-- Check every original action and combine the results into NoThrow th s.",
+        f"#gen_no_throw_theorem {original.name}",
+        "",
+        "section",
+        "open Classical " + original.name,
+        *[f"open {o}" for o in original.opens],
+        "",
+        *([wrap(f"variable ({sorts} : Type)", "  ")] if sorts else []),
+        *[
+            "  " + " ".join(f"[Inhabited {s}]" for s in free[i : i + 3])
+            for i in range(0, len(free), 3)
+        ],
+    ]
+    out.extend(
+        f"  [{i}]" for i in original.instances if i.split()[-1] not in original.fixed
+    )
+    out.extend(f"  [{e}Labels : {e}_EnumClass {e}]" for e in original.enums)
+    out += [
+        "",
+        wrap(
+            f'local notation "OriginalSystem" => relationalTransitionSystem {original.args()}',
+            "  ",
+        ),
+        "",
+        "/-- Every reachable state satisfies safety and no action can throw from it. -/",
+        f"theorem {theorem} :",
+        *(
+            [f"    (∀ th s, (OriginalSystem).reachable th s → {trust[0]} th s) →"]
+            if trust
+            else []
+        ),
+        "    ∀ th s, (OriginalSystem).reachable th s →",
+        wrap(
+            "      "
+            + " ∧ ".join(f"{p} th s" for p in [*original.properties, "NoThrow"])
+            + " := by",
+            "      ",
+        ),
+        "  intro hTrusted th s hr" if trust else "  intro th s reached",
+    ]
+    if trust:
+        out += [
+            f"  have hT : ∀ t x, (OriginalSystem).reachable t x → {trust[0]} t x ∧ True :=",
+            "    fun t x h => ⟨hTrusted t x h, trivial⟩",
+            "  have reached := VeilChain.reachable_restrict_of_invariant hT hr",
+        ]
+    if not edges:
+        out += [
+            f"  have inv := {head.cert} {sorts} th s reached",
+        ]
+        properties = project("inv", head.clauses, original.properties)
+    else:
+        for edge in edges:
+            for e in models[edge.target].enums:
+                out.append(
+                    f"  letI : {edge.target}.{e}_EnumClass {e} := {{ {e}Labels with }}"
+                )
+        # Use the source version identifiers, including gaps left by abandoned steps.
+        versions = {
+            model.name: model.file.stem[1:].translate(
+                str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+            )
+            for model in path[1:]
+        }
+        versions[original.name] = ""
+        for e in edges:
+            sorts = actual_args(models[e.source])
+            i = versions[e.target]
+            prev = f"reached{versions[e.source]}"
+            out += [
+                "",
+                f"  -- {e.name} takes a reachable state of {e.source} to one of {e.target}.",
+            ]
+            if e.kind == "ghost":
+                cover = f"{e.name}.covers {sorts}"
+                if trust:
+                    cover = "VeilChain.ghost_covers_restrict _ _ " + " ".join(
+                        f"({e.name}.{op} {sorts})"
+                        for op in [
+                            "ghost_theory",
+                            "ghost_init",
+                            "ghost_step",
+                            "trusted",
+                        ]
+                    )
+                out += [
+                    f"  obtain ⟨th{i}, s{i}, reached{i}, eraseTh{i}, eraseState{i}⟩ :=",
+                    wrap(
+                        f"    {cover} th{versions[e.source]} s{versions[e.source]} {prev}",
+                        "      ",
+                    ),
+                ]
+            else:
+                coupling = (
+                    f"{e.lemma} {sorts}" if e.lemma else "VeilChain.true_invariant _"
+                )
+                simulation = f"{e.name}.simulation {sorts}"
+                if trust:
+                    simulation = f"VeilChain.Simulation.restrict ({simulation}) ({e.name}.trusted {sorts})"
+                    coupling = f"VeilChain.invariant_restrict ({coupling})"
+                out += [
+                    wrap(f"  have simulation{i} := {simulation}"),
+                    f"  obtain ⟨th{i}, s{i}, reached{i}, mapTh{i}, mapState{i}, coupled{i}⟩ :=",
+                    wrap(
+                        f"    VeilChain.sim_covers simulation{i} ({coupling}) th{versions[e.source]} s{versions[e.source]} {prev}",
+                        "      ",
+                    ),
+                ]
+        n = versions[head.name]
+        selected = project("inv", head.clauses, edges[-1].after)
+        out += [
+            "",
+            "  -- Apply the head certificate and project the requested properties.",
+            wrap(f"  have inv := {head.cert} {head_args} th{n} s{n} reached{n}"),
+            wrap(
+                f"  have safe{n} : {edges[-1].name}.targetProperty {sorts} th{n} s{n} :=",
+                "      ",
+            ),
+            "    " + conjunction([*selected, "trivial"]),
+        ]
+        for e in reversed(edges):
+            sorts = actual_args(models[e.source])
+            i = versions[e.target]
+            prev = f"reached{versions[e.source]}"
+            args = (
+                f"th{i}, s{i}, eraseTh{i}, eraseState{i}, safe{i}"
+                if e.kind == "ghost"
+                else f"safe{i}, coupled{i}"
+            )
+            base_reach = f"(VeilChain.reachable_of_restrict {prev})" if trust else prev
+            out += ["", f"  -- Transfer safety from {e.target} back to {e.source}."]
+            if e.kind == "step":
+                out.append(f"  rw [mapTh{i}, mapState{i}] at safe{i}")
+            out += [
+                wrap(
+                    f"  have safe{versions[e.source]} := {e.name}.propertyTransport {sorts} th{versions[e.source]} s{versions[e.source]}"
+                ),
+                f"    (Veil.RelationalTransitionSystem.reachable_assumptions _ _ _ {base_reach})",
+                *([f"    (VeilChain.restrict_reachable {prev})"] if trust else []),
+                f"    ⟨{args}⟩",
+            ]
+        properties = project(
+            "safe", edges[0].before, original.properties, trailing_true=True
+        )
+        if not set(original.clauses).difference(trust).issubset(edges[0].before):
+            raise ValueError(
+                "the chain must also establish every original invariant for NoThrow"
+            )
+    invariant = (
+        conjunction(
+            [
+                "(hTrusted th s hr)"
+                if c in trust
+                else project("safe", edges[0].before, [c], trailing_true=True)[0]
+                for c in original.clauses
+            ]
+        )
+        if edges
+        else "inv"
+    )
+    out += [
+        "",
+        "  have noThrow := noThrow_of_invariants th s",
+        "    (Veil.RelationalTransitionSystem.reachable_assumptions _ _ _ hr)"
+        if trust
+        else "    (Veil.RelationalTransitionSystem.reachable_assumptions _ _ _ reached)",
+        "    " + invariant,
+        "  exact " + conjunction([*properties, "noThrow"]),
+        "",
+        f"-- Check that {theorem} depends only on Lean's standard axioms",
+        "-- (propext, Classical.choice, Quot.sound) and the verification conditions",
+        f"-- discharged via lean-smt and registered as axioms for {head.name}.",
+        f"#chain_audit {theorem} certificate {head.name}",
+        "end",
+    ]
+    result = "\n".join(out) + "\n"
+    if not free:
+        result = re.sub(r"(?<=\S) +(?=\))", "", result)
+        result = re.sub(r"(?<=\S)  +", " ", result)
+        result = result.replace("\n\n\n","\n\n")
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--theorem", required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--write",
+        action="store_true",
+        help="write Safety.lean after successful generation",
+    )
+    mode.add_argument(
+        "--check",
+        action="store_true",
+        help="compare the generated text with Safety.lean",
+    )
+    args = parser.parse_args()
+    folder = args.folder.resolve()
+    if folder.parent != ROOT / "Proofs" or not all(
+        re.fullmatch(ID, n) for n in (args.theorem, folder.name)
+    ):
+        parser.error("expected Proofs/<name> and a Lean theorem identifier")
+    try:
+        output = render(folder, args.theorem)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    dest = folder / "Safety.lean"
+    if args.check:
+        if not dest.is_file() or dest.read_text() != output:
+            parser.error(f"{dest} is out of date")
+    elif args.write:
+        dest.write_text(output)
+    else:
+        print(output, end="")

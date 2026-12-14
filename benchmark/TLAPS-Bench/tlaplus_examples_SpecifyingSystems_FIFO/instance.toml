@@ -1,0 +1,4 @@
+instantiation = { ref = "SpecifyingSystemsInnerFIFOConcrete.configuredSorts", args = ["message"] }
+
+[sorts]
+message = { size = 2 }

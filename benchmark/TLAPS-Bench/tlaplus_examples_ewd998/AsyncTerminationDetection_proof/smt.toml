@@ -1,0 +1,17 @@
+sources = ["AsyncTerminationDetection.tla", "AsyncTerminationDetection_proofDefs.tla", "AsyncHistory.tla"]
+imports = ["AsyncHistory", "Integers"]
+facts = ["NAssumption"]
+init = { formula = "HistoryInit", expand = ["Init", "HistoryInit", "Node"] }
+context = { formula = 'active \in [Node -> BOOLEAN] /\ pending \in [Node -> Nat] /\ terminationDetected \in BOOLEAN /\ prev_active \in [Node -> BOOLEAN] /\ prev_pending \in [Node -> Nat]', expand = [] }
+expand = ["Node"]
+
+[actions]
+Terminate = { formula = "(\\E i \\in Node: Terminate(i)) /\\ SaveHistory", expand = ["SaveHistory", "Terminate"] }
+SendMsg = { formula = "(\\E i,j \\in Node: SendMsg(i,j)) /\\ SaveHistory", expand = ["SaveHistory", "SendMsg"] }
+RcvMsg = { formula = "(\\E i \\in Node: RcvMsg(i)) /\\ SaveHistory", expand = ["SaveHistory", "RcvMsg"] }
+DetectTermination = { formula = "(DetectTermination) /\\ SaveHistory", expand = ["SaveHistory", "DetectTermination"] }
+stutter = { formula = "(UNCHANGED vars) /\\ SaveHistory", expand = ["SaveHistory", "vars"] }
+
+[properties]
+Safe = { formula = "Safe", expand = ["Safe", "terminated"] }
+Quiescence = { formula = "StableStep", expand = ["StableStep", "terminated"] }

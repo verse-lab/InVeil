@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "TwoThreadMutex",
+    "model": "TwoThreadMutex.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": ["Liveness"]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/two_thread_mutex/two_thread_mutex.tla",
+    "units": {
+      "Liveness": "two_thread_mutex/two_thread_mutex_Liveness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/two_thread_mutex/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.liveness.check.lean"
+  }
+}

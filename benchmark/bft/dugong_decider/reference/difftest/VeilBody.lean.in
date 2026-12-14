@@ -1,0 +1,128 @@
+
+def rowParams (row : String) (n f c : Nat) : Option Params :=
+  match row with
+  | "mysticeti" => some (Params.mysticeti n f)
+  | "cordialMinersPS" => some (Params.cordialMinersPS n f)
+  | "cordialMinersAsync" => some (Params.cordialMinersAsync n f)
+  | "mahiMahi4" => some (Params.mahiMahi 4 n f)
+  | "mahiMahi5" => some (Params.mahiMahi 5 n f)
+  | "blueBottlePS" => some (Params.blueBottlePS n f)
+  | "blueBottleAsync" => some (Params.blueBottleAsync n f)
+  | "orcaella" => some (Params.orcaella n f c)
+  | "asyncOrcaella" => some (Params.asyncOrcaella n f c)
+  | "nemoNemo" => some (Params.nemoNemo n c)
+  | "asyncNemoNemo" => some (Params.asyncNemoNemo n c)
+  | "hybridMysticeti" => some (Params.hybridMysticeti n f c)
+  | "hybridMahiMahi4" => some (Params.hybridMahiMahi 4 n f c)
+  | "hybridMahiMahi5" => some (Params.hybridMahiMahi 5 n f c)
+  | "blueBottlePS_link2" => some { Params.blueBottlePS n f with linkT := n - 3 * f - 1 }
+  | "blueBottlePS_skip4" => some { Params.blueBottlePS n f with skipT := n - f - 1 }
+  | _ => none
+
+/-- Run only the depth-first vote (set by the data file). -/
+def onlyDfs : Bool := dagsOnlyDfs
+
+def jsonList (l : List String) : String := "[" ++ ", ".intercalate l ++ "]"
+
+def paramsStr (p : Params) : String :=
+  s!"[{p.W}, {p.voteIsCert}, {p.commitT}, {p.skipT}, {p.certT}, {p.linkT}, {p.voteOffset}]"
+
+/-- The model's `tolerates_covered` at `N = n`, `f`, `q` and the parameters `p`, as integers. -/
+def coveredI (p : Params) (n f q : Nat) : Bool :=
+  let N : Int := n; let f : Int := f; let q : Int := q
+  let W : Int := p.W; let cm : Int := p.commitT; let sk : Int := p.skipT
+  let ce : Int := p.certT; let lk : Int := p.linkT
+  decide ((p.voteIsCert ∧ 2 ≤ W ∧ 1 ≤ lk ∧
+      N + f + 1 ≤ sk + lk ∧ N + f + 1 ≤ cm + lk ∧ lk + N + f ≤ cm + q) ∨
+    (¬ p.voteIsCert ∧ 3 ≤ W ∧ lk = 1 ∧
+      N + f + 1 ≤ 2 * ce ∧ N + f + 1 ≤ sk + ce ∧ N + f + 1 ≤ cm + q) ∨
+    (p.voteIsCert ∧ 2 ≤ W ∧ 1 ≤ lk ∧ f = 0 ∧ N + 1 ≤ sk + lk ∧ lk + N ≤ cm + q) ∨
+    (¬ p.voteIsCert ∧ 3 ≤ W ∧ lk = 1 ∧ 1 ≤ ce ∧ f = 0 ∧ N + 1 ≤ sk + ce ∧ N + 1 ≤ cm + q))
+
+def optStr : Option Nat → String
+  | none => "-1"
+  | some x => toString x
+
+def evalGo (d : Dag) (p : Params) (n np R S : Nat) [NeZero n] [NeZero np] (sname : String) :
+    List String := Id.run do
+  let mut arr : Array (Bk n np R) := #[]
+  for (r, v, pl, rs) in d.blocks do
+    arr := arr.push (mk R r (Fin.ofNat n v) (Fin.ofNat np pl) (ofL (rs.map (fun j => arr[j]!))))
+  let idOf (b : Bk n np R) : Nat := (arr.toList.findIdx? (· == b)).getD 999999
+  -- references in id order (the parents' order of the depth-first vote), per block
+  let ordArr : Array (List (Bk n np R)) :=
+    arr.map (fun b => (refs R b).val.mergeSort (fun x y => decide (idOf x ≤ idOf y)))
+  let ordRefs (b : Bk n np R) : List (Bk n np R) := ordArr.getD (idOf b) []
+  -- the history of each block (reachesE), computed once, for leastSel
+  let histArr : Array (List Nat) :=
+    arr.map (fun b => (List.range arr.size).filter (fun i => reachesE b arr[i]!))
+  let sel : Bk n np R → Fin n → Nat → Option (Bk n np R) :=
+    if sname = "dfs" then votedSel ordRefs
+    else fun b a r => if rnd R b ≤ r then none else
+      ((histArr.getD (idOf b) []).filter (fun i => src R arr[i]! == a && rnd R arr[i]! == r)).head?.map
+        (fun i => arr[i]!)
+  let cf : Cfg n np R S := cfgOf p
+    (fun k => ⟨(d.p * (k.val / d.m)) % (R+1), Nat.mod_lt _ (by omega)⟩)
+    (fun k => Fin.ofNat n (d.offs.getD (k.val / d.m) 0 + k.val % d.m))
+    (fun x y => decide (idOf x < idOf y)) sel
+  let U : OrdList (Bk n np R) := ofL arr.toList
+  let leadersOf (j : Fin S) := (arr.toList.filter (fun L => isLeaderE cf U j L)).map idOf
+  -- the leader blocks of the slots above k: the candidate anchors of slot k
+  let allLeadersAbove (k : Fin S) := ((List.finRange S).filter (fun j => k.val < j.val)).flatMap leadersOf
+  let mut out : List String := []
+  let mut vi := 0
+  for vl in d.views do
+    let Vw : OrdList (Bk n np R) := ofL (vl.map (fun j => arr[j]!))
+    for kk in List.finRange S do
+      let sr := cf.slotRound kk
+      let leaders := (leadersOf kk).mergeSort
+      let dc := leaders.filter (fun L => commitE cf U Vw arr[L]! sr)
+      let ds := skipE cf U Vw kk
+      let bl := ((blamersAtE cf U kk).val.map idOf).mergeSort
+      let certs := leaders.map (fun L =>
+        s!"[{L}, {jsonList ((((certsAtE cf U arr[L]! sr).val.map idOf).mergeSort).map toString)}]")
+      let mut links : List String := []
+      let mut least : List String := []
+      for A in allLeadersAbove kk do
+        for L in leaders do
+          if linkE cf U arr[A]! arr[L]! kk then
+            links := links ++ [s!"[{A}, {L}]"]
+            if leastE cf U arr[A]! kk arr[L]! then
+              least := least ++ [s!"[{A}, {L}]"]
+      let votes := ((List.range arr.size).filter (fun b =>
+          decide (sr.val < rnd R arr[b]! ∧ rnd R arr[b]! ≤ sr.val + p.W))).map
+        (fun b => s!"[{b}, {optStr ((cf.sel arr[b]! (cf.leader kk) sr.val).map idOf)}]")
+      -- decidedCommitE cf U Vw kk L is membership in (entry cf U Vw kk).1, decidedSkipE its .2
+      let e := entry cf U Vw kk
+      let commits := (e.1.map idOf).mergeSort
+      let verdicts := commits.map (fun L => s!"\{\"commit\": {L}}") ++
+        (if e.2 then ["\"skip\""] else [])
+      out := out ++ [s!"\{\"dag\": \"{d.name}\", \"sel\": \"{sname}\", \"view\": {vi}, " ++
+        s!"\"slot\": {kk.val}, \"leaders\": {jsonList (leaders.map toString)}, " ++
+        s!"\"dc\": {jsonList ((dc.mergeSort).map toString)}, \"ds\": {ds}, " ++
+        s!"\"blamers\": {jsonList (bl.map toString)}, \"certs\": {jsonList certs}, " ++
+        s!"\"links\": {jsonList links}, \"least\": {jsonList least}, " ++
+        s!"\"votes\": {jsonList votes}, \"verdicts\": {jsonList verdicts}}"]
+    vi := vi + 1
+  return out
+
+def evalDag (d : Dag) : List String :=
+  if h : 0 < d.n ∧ 0 < d.np ∧ 0 < d.p ∧ 0 < d.m then
+    haveI : NeZero d.n := ⟨by omega⟩
+    haveI : NeZero d.np := ⟨by omega⟩
+    match rowParams d.row d.n d.f d.c with
+    | none => [s!"\{\"dag\": \"{d.name}\", \"error\": \"row\"}"]
+    | some p =>
+      let q := d.n - d.f - d.c
+      let S := (d.R / d.p + 1) * d.m
+      let hdr := s!"\{\"dag\": \"{d.name}\", \"params\": {paramsStr p}, \"q\": {q}, " ++
+        s!"\"covered\": {coveredI p d.n d.f q}}"
+      hdr :: (evalGo d p d.n d.np d.R S "dfs" ++
+        (if onlyDfs then [] else evalGo d p d.n d.np d.R S "least"))
+  else [s!"\{\"dag\": \"{d.name}\", \"error\": \"sizes\"}"]
+
+def main : IO Unit := do
+  for d in dags do
+    for l in evalDag d do IO.println l
+
+end VeilDiff

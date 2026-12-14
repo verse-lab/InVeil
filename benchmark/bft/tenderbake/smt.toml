@@ -1,0 +1,30 @@
+sources = ["reference/Tenderbake.tla", "reference/Hash.tla", "TenderbakeFrames.tla"]
+imports = ["TenderbakeFrames"]
+facts = ["TypedHandlerFrame"]
+init = { formula = "Init", expand = ["Init", "genesis", "Procs"] }
+context = { formula = "TypeOK" }
+expand = [
+    "Agreement", "isPrefix", "tl", "hd", "cons", "comm_vars", "state_vars", "chain_vars",
+    "endorsable_vars", "locked_vars", "vars_no_phase", "vars_no_phase_event", "vars_handle_msg",
+]
+
+[actions]
+Propose = { formula = '\E p \in Procs : Propose(p)', expand = ["Propose"] }
+Propose_handle = { formula = '\E p \in Procs : Propose_handle(p)', expand = ["Propose_handle"] }
+Preendorse = { formula = '\E p \in Procs : Preendorse(p)', expand = ["Preendorse"] }
+Preendorse_handle = { formula = '\E p \in Procs : Preendorse_handle(p)', expand = ["Preendorse_handle"] }
+Endorse = { formula = '\E p \in Procs : Endorse(p)', expand = ["Endorse"] }
+Endorse_handle = { formula = '\E p \in Procs : Endorse_handle(p)', expand = ["Endorse_handle"] }
+Endorse_advance = { formula = '\E p \in Procs : Endorse_advance(p)', expand = ["Endorse_advance", "advance", "updateState", "TypeOK"] }
+ObserveP_handle = { formula = '\E p \in Procs : ObserveP_handle(p)', expand = ["ObserveP_handle"] }
+ObserveP_PE_handle = { formula = '\E p \in Procs : ObserveP_PE_handle(p)', expand = ["ObserveP_PE_handle"] }
+ObserveP_PE = { formula = '\E p \in Procs : ObserveP_PE(p)', expand = ["ObserveP_PE"] }
+ObservePE_handle = { formula = '\E p \in Procs : ObservePE_handle(p)', expand = ["ObservePE_handle"] }
+ObservePE_E_handle = { formula = '\E p \in Procs : ObservePE_E_handle(p)', expand = ["ObservePE_E_handle"] }
+ObservePE_E = { formula = '\E p \in Procs : ObservePE_E(p)', expand = ["ObservePE_E"] }
+ObserveE = { formula = '\E p \in Procs : ObserveE(p)', expand = ["ObserveE"] }
+ObserveE_advance = { formula = '\E p \in Procs : ObserveE_advance(p)', expand = ["ObserveE_advance", "advance", "updateState", "TypeOK"] }
+OnTimeoutPullChain = { formula = '\E p \in Procs : OnTimeoutPullChain(p)', expand = ["OnTimeoutPullChain", "pullChain"] }
+
+[properties]
+Agreement = { formula = "Agreement", expand = ["Agreement"] }

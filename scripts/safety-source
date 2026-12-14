@@ -1,0 +1,319 @@
+"""Assemble the model and steps from a completed safety run."""
+
+from __future__ import annotations
+
+import json
+import re
+import runpy
+import sys
+import textwrap
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from inveil.final_module import stage  # noqa: E402
+from inveil.inference import load_inference_manifest  # noqa: E402
+from inveil.lean_policy import lex  # noqa: E402
+
+
+def tidy(body):
+    body = re.sub(
+        r"(?m)^-- (?:\||#chain_prove|Complete this|Add shared|For a leaf|Start with chain|Use inspect|Check a complete|Lines beginning|Shared helper|Generated feedback|Leaf |Shared leaf|Step intent|  (?:chain_prepare|<write)).*(?:\n|$)",
+        "",
+        body,
+    )
+    body = re.sub(
+        r'\(trace "[^"]*"; sorry\)|\(trace_state[;\s]+sorry\)',
+        r'(fail "unclosed verification condition")',
+        body,
+    )
+    return re.sub(r"\n\s*\n\s*\n", "\n\n", body)
+
+
+def convert_leaves(s, step, signatures):
+    # Lean goal contexts come directly from the checker, in binder order.
+    def theorem(m):
+        key = m[1]
+        raw = m[0].split(" by\n", 1)[1].rstrip()
+        fn = step + "_" + key.replace("/", "_")
+        if fn not in signatures:
+            raise ValueError("missing signature for " + step + "/" + key)
+        *binders, goal = signatures[fn].splitlines()
+        if step == "TimestampCoupling":
+            binders = [
+                b.replace("∃ p, ∀ (t : txn)", "∃ p : txnPath, ∀ (t : txn)").replace(
+                    "TLA.TSeq.append TLA.TSeq.empty (abortEvent",
+                    "TLA.TSeq.append (TLA.TSeq.empty : historySeq) (abortEvent",
+                )
+                for b in binders
+            ]
+
+            def qualify(b):
+                b = b.replace("∃ P, ∀ (T : txn)", "∃ P : txnPath, ∀ (T : txn)")
+                return re.sub(
+                    r"(CahillSSI_v3\.(\w+)_EnumClass\.\w+) ≠", r"(\1 : \2) ≠", b
+                )
+
+            binders = list(map(qualify, binders))
+            goal = qualify(goal)
+        if not goal or "⋯" in goal or any("⋯" in b for b in binders):
+            raise ValueError("truncated signature " + key)
+        bits = key.split("/")
+        if len(bits) == 3:
+            bits[1] = "path" + bits[1]
+        elif bits[0] not in ("assumptions", "property"):
+            raise ValueError("unsupported key " + key)
+        name = ".".join(
+            ("«" + a + "»" if "." in a or a in ["assumptions", "property"] else a)
+            for a in bits
+        )
+        attr = "@[chain_leaf]"
+        if raw.strip() != "chain_prepare":
+            attr = "@[chain_leaf (by\n" + (raw or "  skip") + ")]"
+
+        def fmt(line):
+            if "{" in line or " if " in line or "match " in line:
+                return "    " + line
+            return textwrap.fill(
+                line,
+                width=110,
+                initial_indent="    ",
+                subsequent_indent="      ",
+                break_on_hyphens=False,
+                break_long_words=False,
+            )
+
+        return (
+            attr
+            + "\ntheorem "
+            + name
+            + "\n"
+            + "\n".join(map(fmt, binders))
+            + " :\n"
+            + fmt(goal)
+            + " := by\n"
+        )
+
+    return re.sub(
+        r'^#chain_prove "([^"]+)" by\n(?:(?:(?:  .+| *)\n)*?  chain_prepare[^\n]*\n)?',
+        theorem,
+        s,
+        flags=re.MULTILINE,
+    )
+
+
+render = runpy.run_path(str(ROOT / "scripts/assemble-safety"))["render"]
+options = """set_option maxRecDepth 100000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 1000000"""
+check = """-- Generate Lean theorems for VCs with proof terms. Register trusted lean-smt
+-- answers as VC axioms, then prove the full invariant on reachable states.
+#inveil_gen_theorems (certificate := HeadCorrect)"""
+
+
+def clean(n):
+    return re.sub(r"Concrete(?=_v\d+$|Theorems$|$)", "", n)
+
+
+def parts(text):
+    ims = re.findall(r"^import\s+([^\n]+)", text, re.MULTILINE)
+    return ims, re.sub(r"^import[ \t]+[^\n]+\n?", "", text, flags=re.MULTILINE).strip()
+
+
+def write(path, imports, body, renames):
+    path.parent.mkdir(exist_ok=True, parents=True)
+    body = re.sub(
+        r"^#(?:chain_audit|harness_audit_begin|harness_audit_new).*$",
+        "",
+        body,
+        flags=re.MULTILINE,
+    )
+    body = re.sub(r"^-- INVEIL_(?:INVARIANTS|CHECK).*$", "", body, flags=re.MULTILINE)
+    body = re.sub(r"^set_option chain.auditNonce .*$", "", body, flags=re.MULTILINE)
+    body = re.sub(
+        r"\b(?:" + "|".join(map(re.escape, renames)) + r")\b",
+        lambda m: renames[m[0]],
+        body,
+    )
+    body = re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", body)
+    text = (
+        "\n".join("import " + i for i in dict.fromkeys(imports))
+        + "\n\n"
+        + body.strip()
+        + "\n"
+    )
+    text = tidy(text)
+    if re.search(r"\b(sorry|admit)\b", text):
+        raise ValueError(f"unfinished proof in {path.name}")
+    path.write_text("\n".join(line.rstrip() for line in text.splitlines()) + "\n")
+
+
+def convert(live):
+    p = live.manifest.parent
+    folder = live.name
+    out = live.out
+    prefix = "Proofs." + folder + "."
+    layer = live.layer
+    manifest = live.manifest
+    target = load_inference_manifest(manifest).layer(layer)
+    store = p / "chain/store"
+    head = target.model
+    head_name = target.module or json.loads(manifest.read_text())["concrete"]["module"]
+    ml, cl = target.lemma_texts()
+    text = stage(
+        head,
+        target.invariant_text(),
+        check="#SAFETY_CHECK",
+        proofs="\n\n".join(f.read_text() for f in target.proofs),
+        model_lemmas=ml,
+        clause_lemmas=cl,
+    )
+    prem = live.premises
+    if not re.search(r"^\s*safety\b", lex(text).code, re.MULTILINE):
+        raise ValueError("no safety clause")
+    files = {head_name: head}
+    edges = {}
+    step_files = (store / "steps").glob("*.lean")
+    if layer == "baseline":
+        step_files = []
+    elif (store / "state.json").exists() and json.loads(
+        (store / "state.json").read_text()
+    ).get("head") is not None:
+        # A reused step name may also refer to an abandoned branch. Prefer
+        # the version-specific file recorded on the accepted path.
+        from inveil.chain_tools import store as chain_store
+
+        st = chain_store(p)
+        step_files = [st.step_file(k) for k in st.path()[1:]]
+    for f in step_files:
+        if f is None:
+            raise ValueError("missing step on the active path")
+        m = re.search(
+            r"^#chain_(?:step|ghost) +(\w+)\s*:\s*(\w+)\s*=>\s*(\w+)",
+            f.read_text(),
+            re.MULTILINE,
+        )
+        if not m:
+            raise ValueError(f"unrecognized step {f.name}")
+        if m[3] in edges:
+            raise ValueError("ambiguous step")
+        edges[m[3]] = m[2], f, m[1]
+    cur = head_name
+    while cur in edges:
+        cur = edges[cur][0]
+        if cur in files:
+            raise ValueError("cycle")
+        files[cur] = next(store.glob("v*/" + cur + ".lean"))
+    if layer != "baseline" and store.exists() and not cur.endswith("_v0"):
+        raise ValueError(f"missing path back to v0 from {cur}")
+    renames = {
+        m: clean(m) if len(files) > 1 else clean(m.removesuffix("_v0")) for m in files
+    }
+    if len(set(renames.values())) != len(files):
+        raise ValueError("model collision")
+    modfiles = {
+        m: ("Original" if m == cur else "V" + m.rsplit("_v", 1)[1]) for m in files
+    }
+    extra = {}
+    for support in [] if layer == "baseline" else store.glob("*.lean"):
+        if support.stem.endswith(("Prelude", "Shared")):
+            extra[support.stem] = support
+
+    def imports(ims):
+        return [
+            prefix + modfiles[x]
+            if x in modfiles
+            else prefix + "Original"
+            if x in extra
+            else x
+            for x in ims
+        ]
+
+    for mod, f in files.items():
+        ims, body = parts(text if mod == head_name else f.read_text())
+        if any(
+            x not in extra
+            for x in ims
+            if x.endswith(("Shared", "Prelude")) and "." not in x
+        ):
+            raise ValueError(str(ims))
+        if mod == cur:
+            ims = [x for x in ims if x not in extra]
+            first = []
+            for support in sorted(extra.values()):
+                imp, src = parts(support.read_text())
+                ims += [x for x in imp if x not in extra]
+                first.append(src)
+            body = "\n\n".join(first + [body])
+        else:
+            ims.append(cur)
+        ims = imports(ims)
+        if mod == head_name:
+            ims += ["VeilRefinement", "VeilChain"]
+            code = check
+            if prem and prem["rungs"]:
+                ims.append("ShrinkVCPremises")
+                out.mkdir(exist_ok=True, parents=True)
+                (out / "Premises.json").write_text(
+                    json.dumps(prem, sort_keys=True) + "\n"
+                )
+                code = (
+                    f'#shrink_vc_premises "Proofs/{folder}/Premises.json"\n\n' + check
+                )
+            if body.count("#SAFETY_CHECK") != 1:
+                raise ValueError("missing check marker")
+            body = re.sub("^#register_module.*$", "", body, flags=re.MULTILINE).replace(
+                "#SAFETY_CHECK", code
+            )
+        body = body.replace(
+            "#harness_gen_spec_limits #gen_spec",
+            "set_option synthInstance.maxHeartbeats 0\n#gen_spec",
+        )
+        body = re.sub(
+            r"^(veil module \w+)[ \t]*$", r"\1\n\n" + options, body, flags=re.MULTILINE
+        )
+        if "inveil_smgmt" in body:
+            # Match the hand-proof budget of InVeil certificate replay.
+            body = body.replace(
+                options, options + "\nset_option harness.handSmgmtSeconds 15", 1
+            )
+        write(out / (modfiles[mod] + ".lean"), ims, body, renames)
+    for target in files:
+        if target not in edges:
+            continue
+        source, f, step_name = edges[target]
+        ims, body = parts(f.read_text())
+
+        def step(name, im, b):
+            b = re.sub(
+                r"^#chain_invariant ", "#check_chain_invariant ", b, flags=re.MULTILINE
+            )
+            write(
+                out / "Steps" / (name + ".lean"),
+                ["VeilChain", "VeilChain.Leaf", "VeilRefinement", *imports(im)],
+                "section\n" + options + "\n" + b + "\nend",
+                renames,
+            )
+
+        step(step_name, ims, body)
+        coupling = re.search(r"^\s*coupled_by\s*\[([^]]+)\]", body, re.MULTILINE)
+        if coupling:
+            ver = files[source].parent.name
+            loc = store / ver / "couplings"
+            found = {}
+            for cand in loc.glob("*.lean"):
+                im, b = parts(cand.read_text())
+                m = re.search(
+                    r"^#chain_invariant (\w+)\s*:\s*(\w+)\s*\[([^]]+)\]",
+                    b,
+                    re.MULTILINE,
+                )
+                if m and m[2] == source and m[3].split() == coupling[1].split():
+                    found.setdefault(m[1], (im, b))
+            if len(found) != 1:
+                raise ValueError(f"missing or ambiguous coupling for {f.stem}")
+            for k, (im, b) in found.items():
+                step(k, im, b)
+    proof = render(out, folder + "Safety")
+    (out / "Safety.lean").write_text(proof)
+    return len(files) - 1

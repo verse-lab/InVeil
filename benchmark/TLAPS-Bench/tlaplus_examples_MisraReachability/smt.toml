@@ -1,0 +1,12 @@
+sources = ["Reachable.tla", "Reachability.tla", "ReachabilityProofs.tla", "ReachableProofsDefs.tla", "ReachabilityTypes.tla"]
+imports = ["ReachabilityTypes"]
+facts = ["RootAssump", "SuccAssump", "DistanceType", "RootReachable", "ReachabilityClosed", "ReachableFromPredecessor"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+
+[actions]
+aStep = { formula = 'vroot # {} /\ a', expand = ["a"] }
+aDone = { formula = 'vroot = {} /\ a', expand = ["a"] }
+
+[properties]
+DoneMarkedReachable = { formula = "DoneMarkedReachable", expand = ["DoneMarkedReachable", "Reachable"] }

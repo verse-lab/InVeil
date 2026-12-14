@@ -1,0 +1,16 @@
+sources = ["RingBuffer.tla", "Disruptor_MPMCModel.tla", "Disruptor_MPMCDefs.tla", "DisruptorStateTypes.tla"]
+imports = ["DisruptorStateTypes"]
+facts = ["SizeIsPositive", "AtLeastOneReader", "WritersReadersDisjoint", "NullOutsideValues", "AtLeastOneWriter"]
+init = { formula = "Init", expand = ["Init", "Buffer!Init"] }
+context = { formula = "StateShape", expand = ["StateShape", "Buffer!TypeOk"] }
+expand = ["Access", "Advance", "Transition", "Buffer!IndexOf", "Buffer!LastIndex"]
+
+[actions]
+BeginWrite = { formula = '\E p \in Writers : BeginWrite(p)', expand = ["BeginWrite", "MinReadSequence", "Range", "Buffer!Write"] }
+EndWrite = { formula = '\E p \in Writers : EndWrite(p)', expand = ["EndWrite", "Buffer!EndWrite", "Publish", "Xor"] }
+BeginRead = { formula = '\E p \in Readers : BeginRead(p)', expand = ["BeginRead", "Buffer!BeginRead", "Buffer!Read", "IsPublished"] }
+EndRead = { formula = '\E p \in Readers : EndRead(p)', expand = ["EndRead", "Buffer!EndRead"] }
+
+[properties]
+TypeOk = { formula = "TypeOk", expand = ["TypeOk", "Buffer!TypeOk"] }
+NoDataRaces = { formula = "NoDataRaces", expand = ["NoDataRaces", "Buffer!NoDataRaces"] }

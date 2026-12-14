@@ -1,0 +1,28 @@
+import LeanDag.Mysticeti.Rule
+import LeanDag.Scheme.Model.TryDecide
+import LeanDag.Scheme.Model.LeastSel
+import LeanDag.Scheme.Equiv.Proof
+import LeanDag.Scheme.Loop.Proof
+/-! Differential test, lean-dag side (written for the InVeil Mysticeti port; not part of lean-dag).
+Evaluates lean-dag's own definitions on concrete DAGs: the layer predicates `IsLeaderBlock`,
+`DirectCommitIn`, `DirectSkipSlotIn` (their `Decidable` instances), `CertifiedIn` read through
+`history` (`mem_history_iff`), and the computable decider `Scheme.decisionAt` at
+`Params.mysticeti n f`, which `Scheme.Equiv.mysticetiRow` equates with the core rule and
+`Scheme.Loop.sound`/`complete` relate to `Decided`. -/
+open LeanDag LeanDag.Scheme
+
+#print axioms LeanDag.Scheme.Equiv.mysticetiRow
+#print axioms LeanDag.Scheme.Loop.sound
+#print axioms LeanDag.Scheme.Loop.complete
+
+structure Dag where
+  name : String
+  n : Nat
+  f : Nat
+  byz : List Nat
+  np : Nat
+  R : Nat
+  p : Nat
+  elect : List Nat
+  blocks : List (Nat × Nat × Nat × List Nat)
+  views : List (List Nat)

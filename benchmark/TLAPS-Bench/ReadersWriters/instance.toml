@@ -1,0 +1,5 @@
+instantiation = { ref = "ReadersWriters.configuredSorts", args = ["actor"] }
+theory = "ReadersWriters.configuredTheory"
+
+[sorts]
+actor = { size = 2 }

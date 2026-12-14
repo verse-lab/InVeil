@@ -1,0 +1,5 @@
+instantiation = { ref = "tcp.configuredSorts", args = ["peer"] }
+theory = "tcp.configuredTheory"
+
+[sorts]
+peer = { size = 2 }

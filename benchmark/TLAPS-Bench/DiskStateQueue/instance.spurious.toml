@@ -1,0 +1,5 @@
+theory = "DiskStateQueue.spuriousTheory"
+
+[sorts]
+thread = { size = 6 }
+threadSet = { ref = "OrdList", args = ["thread"] }

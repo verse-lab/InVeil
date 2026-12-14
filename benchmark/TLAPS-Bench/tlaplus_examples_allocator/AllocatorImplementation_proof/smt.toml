@@ -1,0 +1,27 @@
+sources = [
+  "AllocatorImplementation.tla",
+  "AllocatorImplementation_proofDefs.tla",
+  "SchedulingAllocator.tla",
+  "FiniteSetTheorems.tla",
+  "Folds.tla",
+  "Functions.tla",
+  "NaturalsInduction.tla",
+  "SequenceTheorems.tla",
+  "WellFoundedInduction.tla",
+]
+imports = ["AllocatorImplementation_proofDefs"]
+facts = []
+init = { formula = "Init", expand = ["Init", "Sched!Init"] }
+context = { formula = 'IsFiniteSet(Clients) /\ IsFiniteSet(Resources) /\ TypeInvariant', expand = ["TypeInvariant", "Sched!TypeInvariant", "Messages"] }
+
+[actions]
+Request = { formula = '\E c \in Clients, S \in SUBSET Resources : Request(c, S)', expand = ["Request"] }
+RReq = { formula = '\E m \in network : RReq(m)', expand = ["RReq"] }
+Allocate = { formula = '\E c \in Clients, S \in SUBSET Resources : Allocate(c, S)', expand = ["Allocate", "Sched!Allocate", "Sched!available", "Sched!Drop"] }
+RAlloc = { formula = '\E m \in network : RAlloc(m)', expand = ["RAlloc"] }
+Return = { formula = '\E c \in Clients, S \in SUBSET Resources : Return(c, S)', expand = ["Return"] }
+RRet = { formula = '\E m \in network : RRet(m)', expand = ["RRet"] }
+Schedule = { formula = "Schedule", expand = ["Schedule", "Sched!Schedule", "Sched!toSchedule", "Sched!Range", "Sched!PermSeqs"] }
+
+[properties]
+TypeInvariant = { formula = "TypeInvariant", expand = ["TypeInvariant", "Sched!TypeInvariant", "Messages"] }

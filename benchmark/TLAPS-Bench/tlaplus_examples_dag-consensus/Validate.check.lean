@@ -1,0 +1,1 @@
+#model_check { node := Fin 2, nset := OrdList (Fin 2), dagStore := SailfishExecutableDag.SparseDag (Fin 2), vertexSet := SailfishOperational.VertexSet (Fin 2), linearTable := Unit } { SailfishOperational.configuredTheory with }

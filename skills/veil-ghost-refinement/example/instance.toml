@@ -1,0 +1,7 @@
+[sorts]
+node = { size = 2 }
+round = { size = 3 }
+quorum = { size = 2 }
+
+[bindings]
+member = "memberOf"

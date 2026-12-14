@@ -1,0 +1,10 @@
+sources = ["MissionariesAndCannibals.tla", "MissionariesAndCannibals_proofModel.tla", "MissionariesAndCannibals_proofDefs.tla"]
+imports = ["MissionariesAndCannibals_proofDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TRUE", expand = [] }
+
+[actions]
+Move = { formula = "Next", expand = ["Next", "Move", "OtherBank", "IsSafe"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }

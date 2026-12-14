@@ -1,0 +1,5 @@
+theory = "Boulanger.configuredTheory"
+
+[sorts]
+proc = { size = 2 }
+ticket = { size = 4 }

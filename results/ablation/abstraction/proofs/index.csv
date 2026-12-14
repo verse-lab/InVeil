@@ -1,0 +1,10 @@
+table,specification,configuration,proof,time_min,cost_usd,safety,goals
+abstraction,Tencent Paxos,direct,tencent-paxos-direct,14.6,3.53,results/ablation/abstraction/proofs/tencent-paxos-direct/Safety.lean,
+abstraction,HashiCorp Raft,direct,hashicorp-raft-direct,189.6,77.75,results/ablation/abstraction/proofs/hashicorp-raft-direct/Safety.lean,
+abstraction,ZooKeeper protocol,direct,zookeeper-protocol-direct,311.0,126.12,results/ablation/abstraction/proofs/zookeeper-protocol-direct/Safety.lean,
+abstraction,Bosco Byzantine consensus,direct,bosco-byzantine-consensus-direct,11.3,2.69,results/ablation/abstraction/proofs/bosco-byzantine-consensus-direct/Safety.lean,
+abstraction,Sailfish BFT consensus,direct,sailfish-bft-consensus-direct,37.5,12.71,results/ablation/abstraction/proofs/sailfish-bft-consensus-direct/Safety.lean,
+abstraction,OpenAddressing,direct,openaddressing-direct,62.9,14.32,results/ablation/abstraction/proofs/openaddressing-direct/Safety.lean,
+abstraction,MongoDB distributed transactions,direct,mongodb-distributed-transactions-direct,115.2,16.49,results/ablation/abstraction/proofs/mongodb-distributed-transactions-direct/Safety.lean,
+abstraction,Walgit WAL,direct,walgit-wal-direct,83.0,10.71,results/ablation/abstraction/proofs/walgit-wal-direct/Safety.lean,
+abstraction,SlateDB WAL (fixed),direct,slatedb-wal-fixed-direct,175.4,32.11,results/ablation/abstraction/proofs/slatedb-wal-fixed-direct/Safety.lean,

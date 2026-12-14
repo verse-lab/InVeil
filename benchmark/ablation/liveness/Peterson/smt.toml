@@ -1,0 +1,19 @@
+sources = ["PetersonModel.tla", "PetersonDefs.tla", "PetersonTypes.tla"]
+imports = ["PetersonTypes"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["ProcSet", "Not"]
+
+[actions]
+a0 = { formula = '\E p \in ProcSet : a0(p)', expand = ["a0"] }
+a1 = { formula = '\E p \in ProcSet : a1(p)', expand = ["a1"] }
+a2 = { formula = '\E p \in ProcSet : a2(p)', expand = ["a2"] }
+a3a = { formula = '\E p \in ProcSet : a3a(p)', expand = ["a3a"] }
+a3b = { formula = '\E p \in ProcSet : a3b(p)', expand = ["a3b"] }
+cs = { formula = '\E p \in ProcSet : cs(p)', expand = ["cs"] }
+a4 = { formula = '\E p \in ProcSet : a4(p)', expand = ["a4"] }
+
+stutter = { formula = "UNCHANGED vars", expand = ["vars"] }
+
+[properties]
+MutualExclusion = { formula = "MutualExclusion", expand = ["MutualExclusion"] }

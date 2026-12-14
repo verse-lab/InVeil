@@ -1,0 +1,6 @@
+theory = "KeyValueStore.configuredTheory"
+
+[sorts]
+key = { size = 2 }
+value = { size = 2 }
+txId = { size = 2 }

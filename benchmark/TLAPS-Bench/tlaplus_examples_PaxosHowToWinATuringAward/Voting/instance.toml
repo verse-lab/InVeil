@@ -1,0 +1,7 @@
+theory = "PaxosTuringVotingConcrete.configuredTheory"
+
+[sorts]
+value = { size = 2 }
+acceptor = { size = 2 }
+quorum = { size = 1 }
+ballot = { size = 3 }

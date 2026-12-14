@@ -1,0 +1,7 @@
+instantiation = { ref = "OSWALD.configuredSorts", args = ["writer", "gc", "value"] }
+theory = "OSWALD.configuredTheory"
+
+[sorts]
+writer = { size = 2 }
+gc = { size = 1 }
+value = { size = 2 }

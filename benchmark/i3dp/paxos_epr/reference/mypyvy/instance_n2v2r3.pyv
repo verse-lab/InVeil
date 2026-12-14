@@ -1,0 +1,21 @@
+# Not upstream (see ../../PORTING_NOTES.md). Appended to ../paxos_epr.pyv by enumerate.sh: pins the
+# universe to the Veil instance n2v2r3 (instance-n2v2r3.toml), every element named by a constant, so
+# that enumerate-reachable-states (which blocks states up to isomorphism) counts concrete states.
+# node 0..1 = n0, n1; value 0..1 = x0, x1; round 0..2 = none, r1, r2 in that order;
+# quorum = the one set of both nodes (MinQuorum (Fin 2)).
+immutable constant n0: node
+immutable constant n1: node
+axiom n0 != n1
+axiom forall N:node. N = n0 | N = n1
+immutable constant x0: value
+immutable constant x1: value
+axiom x0 != x1
+axiom forall V:value. V = x0 | V = x1
+immutable constant r1: round
+immutable constant r2: round
+axiom none != r1 & none != r2 & r1 != r2
+axiom forall R:round. R = none | R = r1 | R = r2
+axiom le(none, r1) & le(r1, r2)
+immutable constant q01: quorum
+axiom forall Q:quorum. Q = q01
+axiom forall N:node. member(N, q01)

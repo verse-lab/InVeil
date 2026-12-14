@@ -1,0 +1,14 @@
+sources = ["LockModel.tla", "LockDefs.tla"]
+imports = ["LockDefs", "Integers"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'pc \in [ProcSet -> {"l0", "l1", "cs", "l2"}] /\ lock \in Int', expand = [] }
+expand = ["ProcSet"]
+
+[actions]
+l0 = { formula = '\E p \in ProcSet : l0(p)', expand = ["l0"] }
+l1 = { formula = '\E p \in ProcSet : l1(p)', expand = ["l1"] }
+cs = { formula = '\E p \in ProcSet : cs(p)', expand = ["cs"] }
+l2 = { formula = '\E p \in ProcSet : l2(p)', expand = ["l2"] }
+
+[properties]
+LockInv = { formula = "LockInv", expand = ["LockInv", "lockcs"] }

@@ -1,0 +1,24 @@
+sources = ["GermanDataModel.tla", "GermanDataDefs.tla", "GermanControl.tla", "GermanStateTypes.tla"]
+imports = ["GermanStateTypes"]
+facts = ["NoNodeNotInNODE", "NoDataNotInDATA"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypesOK", expand = ["TypesOK"] }
+
+[actions]
+Store = { formula = '\E i \in NODE, d \in DATA : Store(i,d)', expand = ["Store"] }
+SendReq = { formula = '\E i \in NODE : SendReq(i)', expand = ["SendReq"] }
+RecvReq = { formula = '\E i \in NODE : RecvReq(i)', expand = ["RecvReq"] }
+SendInv = { formula = '\E i \in NODE : SendInv(i)', expand = ["SendInv"] }
+SendInvAck = { formula = '\E i \in NODE : SendInvAck(i)', expand = ["SendInvAck"] }
+RecvInvAck = { formula = '\E i \in NODE : RecvInvAck(i)', expand = ["RecvInvAck"] }
+SendGnt = { formula = '\E i \in NODE : SendGnt(i)', expand = ["SendGnt"] }
+RecvGnt = { formula = '\E i \in NODE : RecvGnt(i)', expand = ["RecvGnt"] }
+
+stutter = { formula = "UNCHANGED vars", expand = ["vars"] }
+
+[properties]
+DataProp = { formula = "DataProp", expand = ["DataProp"] }
+TransactionConsistency = { formula = "TransactionConsistency", expand = ["TransactionConsistency"] }
+DirectoryAccurate = { formula = "DirectoryAccurate", expand = ["DirectoryAccurate"] }
+ExclusiveIsolation = { formula = "ExclusiveIsolation", expand = ["ExclusiveIsolation"] }
+WritebackCarriesLatest = { formula = "WritebackCarriesLatest", expand = ["WritebackCarriesLatest"] }

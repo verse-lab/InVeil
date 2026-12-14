@@ -1,0 +1,17 @@
+sources = ["EWD998PCal.tla", "EWD998PCal_proofDefs.tla", "EWD998.tla", "EWD998PCalActions.tla", "BagsExt.tla", "AsyncTerminationDetection.tla"]
+imports = ["EWD998PCalActions"]
+facts = ["NAssumption"]
+init = { formula = "Init", expand = ["Init", "Node", "Initiator"] }
+context = { formula = 'active \in [Node -> BOOLEAN] /\ color \in [Node -> ColorSet] /\ counter \in [Node -> Int] /\ network \in [Node -> BagOf(Msg)]', expand = ["BagOf", "Msg", "TMsg", "PMsg", "ColorSet"] }
+expand = ["Node"]
+
+[actions]
+SendPayload = { formula = '\E i \in Node: SendPayloadTla(i)', expand = ["SendPayloadTla", "Initiator", "passMsg", "sendMsg", "dropMsg", "pendingMsgs"] }
+RecvPayload = { formula = '\E i \in Node: RecvPayloadTla(i)', expand = ["RecvPayloadTla", "Initiator", "passMsg", "sendMsg", "dropMsg", "pendingMsgs"] }
+Deactivate = { formula = '\E i \in Node: DeactivateTla(i)', expand = ["DeactivateTla", "Initiator", "passMsg", "sendMsg", "dropMsg", "pendingMsgs"] }
+PassToken = { formula = '\E i \in Node: PassTokenTla(i)', expand = ["PassTokenTla", "Initiator", "passMsg", "sendMsg", "dropMsg", "pendingMsgs"] }
+InitiateProbe = { formula = '\E i \in Node: InitiateProbeTla(i)', expand = ["InitiateProbeTla", "Initiator", "passMsg", "sendMsg", "dropMsg", "pendingMsgs"] }
+stutter = { formula = 'UNCHANGED vars', expand = ["vars"] }
+
+[properties]
+PCalTypeOK = { formula = "PCalTypeOK", expand = ["PCalTypeOK", "NetworkOK", "BagOf", "Msg", "TMsg", "PMsg", "ColorSet"] }

@@ -1,0 +1,15 @@
+sources = ["FiniteSetTheorems.tla", "Folds.tla", "Functions.tla", "NaturalsInduction.tla", "ReadersWriters.tla", "ReadersWriters_proofDefs.tla", "WellFoundedInduction.tla"]
+imports = ["ReadersWriters"]
+facts = []
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["Actors", "ToSet", "WaitingToRead", "WaitingToWrite", "read", "write", "Read", "Write", "StopActivity"]
+
+[actions]
+TryRead = { formula = "\\E a \\in Actors : TryRead(a)", expand = ["TryRead"] }
+TryWrite = { formula = "\\E a \\in Actors : TryWrite(a)", expand = ["TryWrite"] }
+ReadOrWrite = { formula = "ReadOrWrite", expand = ["ReadOrWrite"] }
+Stop = { formula = "Stop", expand = ["Stop"] }
+
+[properties]
+Safety = { formula = "Safety", expand = ["Safety"] }

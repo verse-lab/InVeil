@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "IvyAlternatingBitConcrete",
+    "model": "ivy_examples_alternating_bit_protocol.lean",
+    "invariants": "concrete-invariants.lean",
+    "temporal": [
+      "DataDelivery"
+    ],
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.check.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "84344c86410c31dd06f3b145228210bb46c8d0cf",
+    "module": "ivy_examples_alternating_bit_protocol/ivy_examples_alternating_bit_protocol.tla",
+    "units": {
+      "ReceiverValuesFromSender": "ivy_examples_alternating_bit_protocol/ivy_examples_alternating_bit_protocol_Safety.tla",
+      "DataDelivery": "ivy_examples_alternating_bit_protocol/ivy_examples_alternating_bit_protocol_Liveness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/ivy_examples_alternating_bit_protocol/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "temporal_profile": "Validate.liveness.check.lean"
+  }
+}

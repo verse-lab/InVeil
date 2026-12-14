@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "ByzpaxosVoteProofConcrete",
+    "model": "VoteProof.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.check.lean"
+    },
+    "temporal": [
+      "Liveness"
+    ],
+    "refinement_goal": {
+      "name": "VT3",
+      "abstract_model": "ByzpaxosConsensusConcrete.lean",
+      "abstract_module": "ByzpaxosConsensusConcrete",
+      "map": "RefinementMap.lean"
+    },
+    "theorem_goal": [
+      "VInv1"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_byzpaxos/VoteProof.tla",
+    "units": {
+      "VInv1": "tlaplus_examples_byzpaxos/VoteProof_VInv1.tla",
+      "VInv": "tlaplus_examples_byzpaxos/VoteProof_VT2.tla",
+      "VT3": "tlaplus_examples_byzpaxos/VoteProof_VT3.tla",
+      "Liveness": "tlaplus_examples_byzpaxos/VoteProof_Liveness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_byzpaxos/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "temporal_profile": "Validate.liveness.check.lean",
+    "temporal_model": "LivenessExecution.lean"
+  }
+}

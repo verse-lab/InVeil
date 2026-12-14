@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "BoscoConcrete",
+    "model": "bosco.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_bosco/bosco.tla",
+    "units": {
+      "Lemma3_0": "tlaplus_examples_bosco/bosco_Lemma3_0Correct.tla",
+      "Lemma3_1": "tlaplus_examples_bosco/bosco_Lemma3_1Correct.tla",
+      "Lemma4_0": "tlaplus_examples_bosco/bosco_Lemma4_0Correct.tla",
+      "Lemma4_1": "tlaplus_examples_bosco/bosco_Lemma4_1Correct.tla",
+      "TypeOK": "tlaplus_examples_bosco/bosco_TypeOKCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_bosco/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

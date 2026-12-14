@@ -1,0 +1,15 @@
+# n = 2 replicas (node 0..1), f = c = k = 0 (no faulty replica), two views (viewer 0..1), one tag,
+# rounds 0..4 (rnd 0..4), five slots (slot k at round k, led by replica k mod 2). Blocks are
+# Support's ladder Bk 2 1 4. The search closes and slots are committed, so both goals are
+# exercised. CreateByzantine never fires (f = 0); the n = 4 instance n4r0Theory, where it does, is
+# run separately (PORTING_NOTES.md, "Finite instances").
+instantiation = "HydrozoanConcrete.n2r4Sorts"
+theory = "HydrozoanConcrete.n2r4Theory"
+
+[sorts]
+node = { size = 2 }
+viewer = { size = 2 }
+rnd = { size = 5 }
+slot = { size = 5 }
+tag = { size = 1 }
+block = { ref = "HydrozoanConcrete.BkN2R4" }

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "ConsensusVotingConcrete",
+    "model": "Voting.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.check.lean"
+    },
+    "refinement_goal": {
+      "name": "ConsensusRefinement",
+      "abstract_model": "ConsensusTarget.lean",
+      "abstract_module": "ConsensusConsensusConcrete",
+      "map": "ConsensusMap.lean"
+    },
+    "theorem_goal": [
+      "AllSafeAtZero",
+      "ChoosableThm",
+      "QuorumNonEmpty"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "Consensus/Voting.tla",
+    "units": {
+      "Inv": "Consensus/Voting_Invariant.tla",
+      "Consistency": "Consensus/Voting_Consistent.tla",
+      "ConsensusRefinement": "Consensus/Voting_Refinement.tla",
+      "AllSafeAtZero": "Consensus/Voting_AllSafeAtZero.tla",
+      "ChoosableThm": "Consensus/Voting_ChoosableThm.tla",
+      "QuorumNonEmpty": "Consensus/Voting_QuorumNonEmpty.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/Consensus/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "theorem_goal_setup": "Validate.promises.lean"
+  }
+}

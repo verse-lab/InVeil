@@ -1,0 +1,31 @@
+sources = ["DiskStateQueue.tla", "DiskStateQueueProofDefs.tla", "DiskStateQueueWorkload.tla"]
+imports = ["DiskStateQueueWorkload"]
+facts = ["ThreadAssumption", "CapacityAssumption", "SwitchAssumption", "RestoreAssumption", "WorkloadAssumption"]
+init = { formula = "WorkloadInit", expand = ["WorkloadInit"] }
+context = { formula = "TRUE", expand = [] }
+expand = ["Clients", "Monitors", "None"]
+
+[actions]
+MainInitialStates = { formula = "MainStep /\\ stage[Main] = \"initialStates\"", expand = ["MainStep", "PutStep", "BatchAppend", "PutReturn"] }
+MainAppend = { formula = "MainStep /\\ stage[Main] = \"append\"", expand = ["MainStep", "PutStep", "BatchAppend", "PutReturn"] }
+MainPutReturn = { formula = "MainStep /\\ stage[Main] = \"putReturn\"", expand = ["MainStep", "PutStep", "BatchAppend", "PutReturn"] }
+MainSuspend = { formula = "MainStep /\\ stage[Main] = \"suspend\"", expand = ["MainStep", "PutStep", "BatchAppend", "PutReturn"] }
+MainSuspending = { formula = "MainStep /\\ stage[Main] = \"suspending\"", expand = ["MainStep", "PutStep", "BatchAppend", "PutReturn"] }
+MainCheckpoint = { formula = "MainStep /\\ stage[Main] = \"checkpoint\"", expand = ["MainStep", "PutStep", "BatchAppend", "PutReturn"] }
+MainResume = { formula = "MainStep /\\ stage[Main] = \"resume\"", expand = ["MainStep", "PutStep", "BatchAppend", "PutReturn"] }
+WorkerGetCall = { formula = "\\E p \\in Workers : WorkerStep(p) /\\ stage[p] = \"get\" /\\ Call(p, \"get\")", expand = ["WorkerStep", "PutStep", "BatchAppend", "PutReturn", "DequeueStep", "Call"] }
+WorkerGetDequeue = { formula = "\\E p \\in Workers : WorkerStep(p) /\\ stage[p] = \"get\" /\\ DequeueStep(p)", expand = ["WorkerStep", "PutStep", "BatchAppend", "PutReturn", "DequeueStep", "Call"] }
+WorkerReturn = { formula = "\\E p \\in Workers : WorkerStep(p) /\\ stage[p] \\in {\"got\", \"empty\"}", expand = ["WorkerStep", "PutStep", "BatchAppend", "PutReturn", "DequeueStep", "Call"] }
+WorkerPut = { formula = "\\E p \\in Workers : WorkerStep(p) /\\ stage[p] = \"put\"", expand = ["WorkerStep", "PutStep", "BatchAppend", "PutReturn", "DequeueStep", "Call"] }
+WorkerAppend = { formula = "\\E p \\in Workers : WorkerStep(p) /\\ stage[p] = \"append\"", expand = ["WorkerStep", "PutStep", "BatchAppend", "PutReturn", "DequeueStep", "Call"] }
+WorkerPutReturn = { formula = "\\E p \\in Workers : WorkerStep(p) /\\ stage[p] = \"putReturn\"", expand = ["WorkerStep", "PutStep", "BatchAppend", "PutReturn", "DequeueStep", "Call"] }
+WorkerFinish = { formula = "\\E p \\in Workers : WorkerStep(p) /\\ stage[p] = \"finish\"", expand = ["WorkerStep", "PutStep", "BatchAppend", "PutReturn", "DequeueStep", "Call"] }
+WriterStep = { formula = "BackgroundStep(Writer)", expand = ["BackgroundStep", "WriterStep"] }
+ReaderStep = { formula = "BackgroundStep(Reader)", expand = ["BackgroundStep", "ReaderStep"] }
+CleanerClean = { formula = "BackgroundStep(Cleaner) /\\ Clean", expand = ["BackgroundStep", "Clean", "CleanerExit"] }
+CleanerExit = { formula = "BackgroundStep(Cleaner) /\\ CleanerExit", expand = ["BackgroundStep", "Clean", "CleanerExit"] }
+SpuriousWakeupMonitor = { formula = "(\\E p \\in Threads : SpuriousWakeup(p)) /\\ UNCHANGED stage /\\ waiters' # waiters", expand = ["SpuriousWakeup"] }
+SpuriousWakeupCleaner = { formula = "SpuriousWakeup(Cleaner) /\\ UNCHANGED stage /\\ cleaner' # cleaner", expand = ["SpuriousWakeup"] }
+
+[properties]
+DeadlockFree = { formula = "DeadlockFree", expand = ["DeadlockFree"] }

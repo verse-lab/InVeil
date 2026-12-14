@@ -1,0 +1,5 @@
+theory = { ref = "FlashProtocol.configuredTheory", args = [] }
+
+[sorts]
+node = { size = 2 }
+data = { size = 2 }

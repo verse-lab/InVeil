@@ -1,0 +1,8 @@
+theory = "TransactionCommitPaxosCommitConcrete.configuredTheory"
+
+[sorts]
+rm = { size = 2 }
+acceptor = { size = 2 }
+majority = { size = 1 }
+ballot = { size = 2 }
+promiseSet = { size = 64 }

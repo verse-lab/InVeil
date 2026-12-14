@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Check assembled Lean proofs or replay TLAPS submissions. No agent or API credentials required."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory, TemporaryFile
+
+ROOT = Path(__file__).resolve().parents[1]
+#: The reduced LTL library configuration of this worktree, set by the patch that scripts/ltl-workspace
+#: applies. A saved package that needs a reduced configuration names it in a file of the same name.
+CONFIGURATION = ROOT / "LTL_CONFIGURATION"
+sys.path.insert(0, str(ROOT / "src"))
+
+from inveil import tlaps  # noqa: E402
+from inveil.lean import smgmt_environment  # noqa: E402
+
+
+def replay_lakefile(root: Path) -> Path:
+    # Lake caches -K options by config filename. Keep ordinary builds independent.
+    target = root / ".lake" / "InVeilReplay.lean"
+    source = root / "lakefile.lean"
+    if not target.exists() or target.read_bytes() != source.read_bytes():
+        target.parent.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=target.parent) as folder:
+            copy = Path(folder) / target.name
+            shutil.copyfile(source, copy)
+            copy.replace(target)
+    return target.relative_to(root)
+
+
+def check_inveil(name: str, safety: str, files: list[Path], timeout: int) -> None:
+    lake = ["lake", "-Kreplay=true", "-f", str(replay_lakefile(ROOT))]
+    commands = []
+    if safety:
+        commands.append([*lake, "build", safety])
+    for path in files:
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        commands.append([*lake, "lean", str(path.relative_to(ROOT))])
+    if not commands:
+        raise ValueError(f"no proof files indexed for {name}")
+    env = {**os.environ, **smgmt_environment(ROOT)}
+    env.setdefault("LEAN_NUM_THREADS", "4")
+    if name == "zookeeper-protocol-direct":
+        env["INVEIL_REPLAY_FOLDED_FIELDS"] = "1"
+    for cmd in commands:
+        print("+", *cmd, flush=True)
+        with TemporaryFile(mode="w+") as output:
+            proc = subprocess.run(
+                cmd,
+                cwd=ROOT,
+                env=env,
+                timeout=timeout,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                check=False,
+            )
+            output.seek(0)
+            errors = []
+            last = ""
+            for line in output:
+                if line.strip():
+                    last = line.strip()
+                if (
+                    "declaration uses `sorry`" in line
+                    or ": error" in line
+                    or "not proved" in line
+                ):
+                    errors.append(line.strip()[:600])
+            if proc.returncode or errors:
+                raise RuntimeError(
+                    "\n".join(errors[:8]) or last or f"exit {proc.returncode}"
+                )
+
+
+def check_tlaps(pkg: Path, timeout: int) -> None:
+    root = tlaps.tlaps_bench_root()
+    canonical = pkg / "context"
+    task = canonical / "benchmark.tla"
+    header = re.search(r"----+\s+MODULE\s+(\w+)", task.read_text())
+    units = re.findall(r"BEGIN AGENT PROOF (\S+)", task.read_text())
+    if not header or not units:
+        raise ValueError("missing module or proof units")
+    filename = header[1] + ".tla"
+    task.rename(canonical / filename)
+    work = pkg / "submission"
+    shutil.copytree(canonical, work)
+    shutil.copyfile(pkg / "solution.tla", work / filename)
+    command = [
+        str(root / ".venv/bin/python"),
+        "-c",
+        tlaps._CHECK_SHIM,
+        "check",
+        str(work / filename),
+        "--mode",
+        "proof-from-scratch",
+        "--benchmark-dir",
+        str(canonical),
+        "--timeout",
+        str(timeout),
+        "--no-git-track",
+    ]
+    env = tlaps._java_env()
+    # The temporary submission is outside the harness's library search path.
+    env.setdefault("COMMUNITY_LIB", str(root / "lib/community"))
+    proc = subprocess.run(
+        command,
+        cwd=root,
+        check=False,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=timeout + 300,
+    )
+    verdicts, cheats, _, errors = tlaps.parse_check_output(proc.stdout, units)
+    if proc.returncode or not verdicts or not all(verdicts.values()) or cheats:
+        if "CHECK-TIMEOUT: module verification budget exhausted" in proc.stdout:
+            errors.append(f"module exceeded {timeout}s. Increase --timeout to retry.")
+        errors.extend(
+            sorted(
+                set(
+                    re.findall(
+                        r'^Error: Unknown module "[^"\n]+"', proc.stdout, re.MULTILINE
+                    )
+                )
+            )
+        )
+        raise RuntimeError(
+            f"{errors or cheats or proc.stdout[-500:]}\n{proc.stderr[-500:]}"
+        )
+
+
+def configuration_of(folder: Path) -> str:
+    """The LTL library configuration that ``folder`` names, or "" for the full library."""
+    marker = folder / CONFIGURATION.name
+    return marker.read_text().strip() if marker.is_file() else ""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("suite", choices=["proofs", "tlaps"])
+    parser.add_argument(
+        "names",
+        nargs="*",
+        help="package IDs, or omit for every solved submission "
+        "(in an LTL library worktree, for the packages of its configuration)",
+    )
+    parser.add_argument(
+        "--timeout", type=int, help="seconds per check (InVeil 14400, TLAPS 3600)"
+    )
+    args = parser.parse_args()
+    if args.timeout is None:
+        args.timeout = 14400 if args.suite == "proofs" else 3600
+    if args.timeout < 1:
+        parser.error("--timeout must be positive")
+    results = ROOT / "results"
+    key = "proof" if args.suite == "proofs" else "directory"
+    indexes = [results / "TLAPS-Bench" / args.suite / "index.csv"]
+    indexes.extend(sorted((results / "ablation").glob(f"*/{args.suite}/index.csv")))
+    if args.suite == "proofs":
+        indexes.append(results / "bft/proofs/index.csv")
+    rows = []
+    packages: dict[str, Path] = {}
+    for index in indexes:
+        with index.open() as stream:
+            for row in csv.DictReader(stream):
+                name = row[key]
+                package = index.parent / name
+                if packages.setdefault(name, package) != package:
+                    parser.error(f"ambiguous package name: {name}")
+                rows.append(row)
+    configuration = configuration_of(ROOT) if args.suite == "proofs" else ""
+    if args.names:
+        names = args.names
+    elif configuration:
+        names = [
+            row[key]
+            for row in rows
+            if row.get("table") == "ltl_library"
+            and row["configuration"] == configuration
+        ]
+    else:
+        names = [
+            row[key]
+            for row in rows
+            if row.get("status", "solved") == "solved"
+            and not configuration_of(packages[row[key]])
+        ]
+    names = list(dict.fromkeys(names))
+    if not names or set(names) - packages.keys():
+        parser.error(
+            f"choose a {args.suite} package listed in the experiment indexes under results/"
+        )
+    failures = 0
+    by_name = {row[key]: row for row in rows}
+    for name in names:
+        required = configuration_of(packages[name])
+        if required and required != configuration:
+            option = required.replace("_", "-")
+            print(
+                f"{name}: needs the {option} LTL library configuration. Create a worktree with "
+                f"`python3 scripts/ltl-workspace {option} DIRECTORY` and replay there.",
+                file=sys.stderr,
+            )
+            failures += 1
+            continue
+        try:
+            if args.suite == "proofs":
+                row = by_name[name]
+                goals = [ROOT / f for f in row["goals"].split(";") if f]
+                check_inveil(name, row["safety"], goals, args.timeout)
+            else:
+                with TemporaryDirectory(prefix="inveil-replay-") as tmp:
+                    pkg = Path(tmp).resolve() / "package"
+                    shutil.copytree(packages[name], pkg)
+                    check_tlaps(pkg, args.timeout)
+            print(f"{name}: verified", flush=True)
+        except Exception as exc:  # noqa: BLE001 - continue checking the remaining packages
+            print(f"{name}: {exc}", file=sys.stderr)
+            failures += 1
+    return int(failures > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

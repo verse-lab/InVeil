@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Allocator",
+    "model": "Allocator.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/Allocator/Allocator.tla",
+    "units": {
+      "Mutex": [
+        "Allocator/Allocator_InitMutex.tla",
+        "Allocator/Allocator_NextMutex.tla"
+      ],
+      "TypeInvariant": [
+        "Allocator/Allocator_InitTypeInvariant.tla",
+        "Allocator/Allocator_NextTypeInvariant.tla"
+      ]
+    }
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

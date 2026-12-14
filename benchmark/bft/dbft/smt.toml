@@ -1,0 +1,33 @@
+# TLAPS/Veil SMT comparison for Dbft.lean (see PORTING_NOTES.md): every disjunct of Next.
+# DbftSmt.tla is ours: the source's ASSUME named, the port's added assumption, sort facts and the
+# view-bounded actions only.
+sources = [
+  "reference/dbft.tla",
+  "reference/smt/DbftSmt.tla",
+]
+imports = ["DbftSmt"]
+facts = ["SourceAssumes", "Added", "ConstantSorts"]
+expand = ["N", "F", "M", "IsPrimary", "GetPrimary", "GetNewView", "CountCommitted",
+          "MoreThanFNodesCommitted", "PrepareRequestSentOrReceived"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "StateSorts", expand = ["StateSorts"] }
+
+[actions]
+RMSendPrepareRequest = { formula = '\E r \in RM : RMSendPrepareRequest(r)', expand = ["RMSendPrepareRequest"] }
+RMSendPrepareResponse = { formula = '\E r \in RM : RMSendPrepareResponse(r)', expand = ["RMSendPrepareResponse"] }
+RMSendCommit = { formula = '\E r \in RM : RMSendCommit(r)', expand = ["RMSendCommit"] }
+RMAcceptBlock = { formula = '\E r \in RM : RMAcceptBlock(r)', expand = ["RMAcceptBlock"] }
+RMSendChangeView = { formula = '\E r \in RM : RMSendChangeView(r)', expand = ["RMSendChangeView"] }
+RMReceiveChangeView = { formula = '\E r \in RM : RMReceiveChangeViewB(r)', expand = ["RMReceiveChangeViewB", "RMReceiveChangeView"] }
+RMBeBad = { formula = '\E r \in RM : RMBeBad(r)', expand = ["RMBeBad"] }
+RMFaultySendCV = { formula = '\E r \in RM : RMFaultySendCV(r)', expand = ["RMFaultySendCV"] }
+RMFaultyDoCV = { formula = '\E r \in RM : RMFaultyDoCVB(r)', expand = ["RMFaultyDoCVB", "RMFaultyDoCV"] }
+RMFaultySendPReq = { formula = '\E r \in RM : RMFaultySendPReq(r)', expand = ["RMFaultySendPReq"] }
+RMFaultySendPResp = { formula = '\E r \in RM : RMFaultySendPResp(r)', expand = ["RMFaultySendPResp"] }
+RMFaultySendCommit = { formula = '\E r \in RM : RMFaultySendCommit(r)', expand = ["RMFaultySendCommit"] }
+RMDie = { formula = '\E r \in RM : RMDie(r)', expand = ["RMDie"] }
+Terminating = { formula = 'Terminating', expand = ["Terminating"] }
+
+[properties]
+InvTwoBlocksAccepted = { formula = "InvTwoBlocksAccepted", expand = ["InvTwoBlocksAccepted"] }
+InvFaultNodesCount = { formula = "InvFaultNodesCount", expand = ["InvFaultNodesCount"] }

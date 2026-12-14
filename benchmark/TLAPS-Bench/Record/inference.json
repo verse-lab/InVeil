@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "RecordConcrete",
+    "model": "Record.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.refinement.check.lean"
+    },
+    "refinement_goal": {
+      "name": "SVSpec",
+      "abstract_model": "SimpleVotingTarget.lean",
+      "abstract_module": "SimpleVotingTarget",
+      "map": "RefinementMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/Record/Record.tla",
+    "units": {
+      "SVSpec": "Record/Record_SV_Spec.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/Record/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.refinement.check.lean"
+  }
+}

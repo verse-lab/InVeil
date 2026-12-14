@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "HashicorpRaft",
+    "model": "HashicorpRaft.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "FiniteInst.lean",
+      "profile": "FiniteInst.check.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "3c2c23c1e53b08f3c33192853d173d58caf2f5e5",
+    "module": "HashicorpRaft/HashicorpRaft.tla",
+    "units": {
+      "LeaderCompleteness": "HashicorpRaft/HashicorpRaft_LeaderCompletenessCorrect.tla",
+      "StateMachineSafety": "HashicorpRaft/HashicorpRaft_StateMachineSafetyCorrect.tla",
+      "CommittedEntriesPreserved": "HashicorpRaft/HashicorpRaft_CommittedEntriesPreservedCorrect.tla",
+      "LogMatching": "HashicorpRaft/HashicorpRaft_LogMatchingCorrect.tla",
+      "ElectionSafety": "HashicorpRaft/HashicorpRaft_ElectionSafetyCorrect.tla",
+      "ConfigurationSafety": "HashicorpRaft/HashicorpRaft_ConfigurationSafetyCorrect.tla"
+    },
+    "notes": "benchmark/ablation/given_inv/HashicorpRaft/PORTING_NOTES.md"
+  }
+}

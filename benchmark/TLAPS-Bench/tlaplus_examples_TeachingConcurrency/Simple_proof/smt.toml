@@ -1,0 +1,15 @@
+sources = ["Simple.tla", "Simple_proofDefs.tla", "SimpleSmt.tla"]
+imports = ["SimpleSmt"]
+facts = ["NAssump"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "PortStateTypes", expand = ["PortStateTypes"] }
+expand = ["ProcSet"]
+
+[actions]
+a = { formula = '\E p \in ProcSet : a(p)', expand = ["a"] }
+b = { formula = '\E p \in ProcSet : b(p)', expand = ["b"] }
+Terminating = { formula = "Terminating", expand = ["Terminating", "vars"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }
+Inv = { formula = "Inv", expand = ["Inv", "TypeOK"] }

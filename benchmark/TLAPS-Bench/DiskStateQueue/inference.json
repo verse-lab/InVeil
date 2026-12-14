@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "DiskStateQueue",
+    "model": "DiskStateQueue.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/DiskStateQueue/DiskStateQueueProof.tla",
+    "units": {
+      "DeadlockFree": "DiskStateQueue/DiskStateQueueProof_DeadlockFreedom.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/DiskStateQueue/PORTING_NOTES.md"
+  }
+}

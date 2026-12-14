@@ -1,0 +1,29 @@
+sources = ["Walgit.tla", "WalgitProofDefs.tla", "SequencesExt.tla", "FiniteSetsExt.tla", "Functions.tla", "Folds.tla", "BagsExt.tla"]
+imports = ["WalgitProofDefs"]
+facts = ["FiniteDomains", "DistinctLabels", "SentinelDomain"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TRUE", expand = [] }
+
+[actions]
+StartReplica = { formula = "\\E r \\in Replicas : StartReplica(r)", expand = ["IsCaughtUp", "RefreshManifest", "StartReplica", "TransitionToReady", "TransitionToReplayWAL", "auxVars", "storeVars"] }
+ReplayWAL = { formula = "\\E r \\in Replicas : ReplayWAL(r)", expand = ["JoinDisjoint", "CompleteReplay", "ConcatEntries", "IllegalState", "LoadCheckpoint", "NextSegmentRef", "OpAfterReplay", "ReadCheckpoint", "ReadLogSegment", "ReplayNextSegment", "ReplayWAL", "ShouldCompleteReplay", "ShouldLoadCheckpoint", "ShouldLoadNextSegment", "StateAfterReplay", "auxVars", "storeVars"] }
+StartReplicate = { formula = "\\E r \\in Replicas : StartReplicate(r)", expand = ["IsCaughtUp", "RefreshManifest", "StartReplicate", "TransitionToReplayWAL", "auxVars", "storeVars"] }
+WriteCheckpoint = { formula = "\\E r \\in Replicas : WriteCheckpoint(r)", expand = ["JoinDisjoint", "CheckpointEntries", "ValidCheckpointSeq", "WriteCheckpoint"] }
+CommitCheckpoint = { formula = "\\E r \\in Replicas : CommitCheckpoint(r)", expand = ["CommitCheckpoint", "TransitionToReady", "TrimmedSegments", "auxVars"] }
+StartPublish = { formula = "\\E r \\in Replicas : \\E v \\in SUBSET Values : StartPublish(r, v)", expand = ["IsCaughtUp", "StartPublish", "storeVars"] }
+ClaimFreeLogSlot = { formula = "\\E r \\in Replicas : ClaimFreeLogSlot(r)", expand = ["JoinDisjoint", "ClaimFreeLogSlot", "Entries"] }
+CheckSlot = { formula = "\\E r \\in Replicas : CheckSlot(r)", expand = ["CheckSlot", "RefreshManifest", "auxVars", "storeVars"] }
+CasManifestRefresh = { formula = "\\E r \\in Replicas : CasManifest(r) /\\ rManifest[r].version /= manifest.version", expand = ["JoinDisjoint", "CasManifest", "ConcatEntries", "RefreshManifest", "TransitionToReady"] }
+CasManifestCommit = { formula = "\\E r \\in Replicas : CasManifest(r) /\\ rManifest[r].version = manifest.version /\\ rManifest[r] # None", expand = ["JoinDisjoint", "CasManifest", "ConcatEntries", "RefreshManifest", "TransitionToReady"] }
+CasManifestCommitNone = { formula = "\\E r \\in Replicas : CasManifest(r) /\\ rManifest[r].version = manifest.version /\\ rManifest[r] = None", expand = ["JoinDisjoint", "CasManifest", "ConcatEntries", "RefreshManifest", "TransitionToReady"] }
+DeleteOwnLogSegment = { formula = "\\E r \\in Replicas : DeleteOwnLogSegment(r)", expand = ["DeleteOwnLogSegment", "RemoveKey", "auxVars"] }
+DeleteOneBurnedLogSegment = { formula = "\\E r \\in Replicas : DeleteOneBurnedLogSegment(r)", expand = ["DeleteOneBurnedLogSegment", "RemoveKey", "TransitionToReady", "auxVars"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["BurnedType", "CheckpointIdType", "CheckpointRefType", "LogSegmentRefType", "ManifestType", "TypeOK", "ValidCheckpointType", "ValidEntriesType", "ValidLogSegmentType", "ValidPendingSegment"] }
+ValidReplicas = { formula = "ValidReplicas", expand = ["ValidReplicas"] }
+ValidManifest = { formula = "ValidManifest", expand = ["MaxOrDef", "ValidManifest"] }
+ValidLogSegments = { formula = "ValidLogSegments", expand = ["ReadLogSegment", "ValidLogSegments"] }
+ReplicaStateIsCommittedPrefix = { formula = "ReplicaStateIsCommittedPrefix", expand = ["IsPrefixOfComitted", "ReplicaStateIsCommittedPrefix"] }
+ManifestRepresentsCommittedState = { formula = "ManifestRepresentsCommittedState", expand = ["ManifestRepresentsCommittedState", "ReadLogSegment"] }
+ConsistentReads = { formula = "ConsistentReads", expand = ["ConsistentReads"] }

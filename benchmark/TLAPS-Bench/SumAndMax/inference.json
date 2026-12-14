@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "SumAndMaxConcrete",
+    "model": "SumAndMax.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "SumAndMax/SumAndMax.tla",
+    "units": {
+      "Correctness": "SumAndMax/SumAndMax_Correctness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/SumAndMax/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

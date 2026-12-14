@@ -1,0 +1,16 @@
+# SMT comparison of the bare Veil model with the upstream TLA+ actions
+# (scripts/benchmark/tlaps_smt_compare.py; see PORTING_NOTES.md). tlapm cannot load
+# reference/learning_switch.tla when it is extended (tuple-pattern set filters), so the TLAPS
+# side reads reference/smt/LearningSwitchSmt.tla, the same definitions with those filters
+# written with projections (its header says why they are equal).
+sources = ["reference/smt/LearningSwitchSmt.tla"]
+imports = ["LearningSwitchSmt"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+
+[actions]
+NewPacket = { formula = '\E ps, pd \in Node : NewPacket(ps, pd)', expand = ["NewPacket"] }
+Forward = { formula = '\E ps, pd, sw0, sw1, nondet \in Node : Forward(ps, pd, sw0, sw1, nondet)', expand = ["Forward"] }
+
+[properties]
+Safety = { formula = "Safety", expand = ["Safety"] }

@@ -1,0 +1,13 @@
+sources = ["Channel.tla", "InnerFIFO.tla", "InnerFIFO_proofDefs.tla", "InnerFIFOSmt.tla"]
+imports = ["InnerFIFOSmt"]
+init = { formula = "Init", expand = ["Init", "InChan!Init", "OutChan!Init", "InChan!TypeInvariant", "OutChan!TypeInvariant"] }
+context = { formula = "PortStateTypes", expand = ["PortStateTypes"] }
+
+[actions]
+SSend = { formula = '\E msg \in Message : SSend(msg)', expand = ["SSend", "InChan!Send"] }
+BufRcv = { formula = "BufRcv", expand = ["BufRcv", "InChan!Rcv"] }
+BufSend = { formula = "BufSend", expand = ["BufSend", "OutChan!Send"] }
+RRcv = { formula = "RRcv", expand = ["RRcv", "OutChan!Rcv"] }
+
+[properties]
+TypeInvariant = { formula = "TypeInvariant", expand = ["TypeInvariant", "InChan!TypeInvariant", "OutChan!TypeInvariant"] }

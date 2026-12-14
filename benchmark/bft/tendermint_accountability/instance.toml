@@ -1,0 +1,15 @@
+# The validation profile's instance (Validate.check.lean), the TLC run
+# reference/tlc/MC_n4f2v1r0c.cfg: N = 4, T = 1, Corr = {c0, c1} (proc 0, 1), Faulty = {f2, f3}
+# (proc 2, 3), ValidValues = {v0}, InvalidValues = {}, MaxRound = 0, Proposer = <<c0>>.
+# Values: v0 = value 0, NilValue = value 1. RoundsOrNil = -1..0 is rnd 0..1
+# (roundOf i = i - 1). A proposal message is a key of 2 * 4 * 2 * 2 = 32 (round, src,
+# proposal, validRound); a prevote/precommit is a key of 2 * 4 * 2 = 16 (round, src, id).
+instantiation = "TendermintAccountabilityConcrete.n4v1r0Sorts"
+theory = "TendermintAccountabilityConcrete.n4f2v1r0cTheory"
+
+[sorts]
+proc = { size = 4 }
+value = { size = 2 }
+rnd = { size = 2 }
+propMsg = { ref = "TendermintAccountabilityConcrete.PropMsg422" }
+preMsg = { ref = "TendermintAccountabilityConcrete.PreMsg422" }

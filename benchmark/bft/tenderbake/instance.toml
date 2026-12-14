@@ -1,0 +1,4 @@
+# MC_safety uses node IDs 0..4. configuredSorts fixes the dependent record
+# carriers to that domain and configuredTheoryZero interprets Hash as 0.
+instantiation = { ref = "Tenderbake.configuredSorts" }
+theory = { ref = "Tenderbake.configuredTheoryZero" }

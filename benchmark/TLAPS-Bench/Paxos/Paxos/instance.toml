@@ -1,0 +1,7 @@
+theory = "Paxos.configuredTheory"
+
+[sorts]
+acceptor = { size = 1 }
+value = { size = 2 }
+quorum = { size = 1 }
+ballot = { size = 2 }

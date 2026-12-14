@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "FlashProtocol",
+    "model": "FlashProtocol.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "ReqProgress",
+      "DirProgress",
+      "UniProgress",
+      "InvProgress",
+      "RpProgress",
+      "WbProgress",
+      "ShWbProgress",
+      "NakcProgress"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "84344c86410c31dd06f3b145228210bb46c8d0cf",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_FlashProtocol/FlashWithMutex.tla",
+    "units": {
+      "TypeOK": "tlaplus_examples_FlashProtocol/FlashWithMutex_TypeCorrect.tla",
+      "CacheDataProp": "tlaplus_examples_FlashProtocol/FlashWithMutex_CacheDataCorrect.tla",
+      "MemDataProp": "tlaplus_examples_FlashProtocol/FlashWithMutex_MemDataCorrect.tla",
+      "Lemma_1": "tlaplus_examples_FlashProtocol/FlashWithMutex_Lemma_1_Correct.tla",
+      "Lemma_2": "tlaplus_examples_FlashProtocol/FlashWithMutex_Lemma_2_Correct.tla",
+      "Lemma_3": "tlaplus_examples_FlashProtocol/FlashWithMutex_Lemma_3_Correct.tla",
+      "Lemma_4": "tlaplus_examples_FlashProtocol/FlashWithMutex_Lemma_4_Correct.tla",
+      "ReqProgress": "tlaplus_examples_FlashProtocol/FlashWithMutex_ReqProgressCorrect.tla",
+      "DirProgress": "tlaplus_examples_FlashProtocol/FlashWithMutex_DirProgressCorrect.tla",
+      "UniProgress": "tlaplus_examples_FlashProtocol/FlashWithMutex_UniProgressCorrect.tla",
+      "InvProgress": "tlaplus_examples_FlashProtocol/FlashWithMutex_InvProgressCorrect.tla",
+      "RpProgress": "tlaplus_examples_FlashProtocol/FlashWithMutex_RpProgressCorrect.tla",
+      "WbProgress": "tlaplus_examples_FlashProtocol/FlashWithMutex_WbProgressCorrect.tla",
+      "ShWbProgress": "tlaplus_examples_FlashProtocol/FlashWithMutex_ShWbProgressCorrect.tla",
+      "NakcProgress": "tlaplus_examples_FlashProtocol/FlashWithMutex_NakcProgressCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/FlashProtocol/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "temporal_profile": "Validate.liveness.check.lean"
+  }
+}

@@ -1,0 +1,12 @@
+sources = ["BubbleSortModel.tla", "BubbleSortDefs.tla"]
+imports = ["BubbleSortDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = "A \\in [1..N -> Int] /\\ A0 \\in [1..N -> Int] /\\ i \\in Int /\\ j \\in Int /\\ pc \\in {\"Lbl_1\", \"Lbl_2\", \"Done\"}"
+facts = ["NAssumption"]
+
+[actions]
+Lbl_1 = { formula = "Lbl_1", expand = ["Lbl_1"] }
+Lbl_2 = { formula = "Lbl_2", expand = ["Lbl_2"] }
+
+[properties]
+line202 = { formula = "pc = \"Done\" => IsSorted(A) /\\ IsPermOf(A, A0)", expand = ["IsSorted", "IsSortedTo", "IsPermOf", "Perms", "**"] }

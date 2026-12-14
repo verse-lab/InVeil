@@ -1,0 +1,11 @@
+# The validation profile's instance (Validate.check.lean), the TLC run
+# reference/tlc/MC_n3t0f0.cfg: N = 3, T = 0, F = 0, CORRECT = {r0, r1, r2}
+# (replica 0..2), FAULTY = {}, ROUNDS = 1..2 (roundIdx 0..1, roundOf i = i + 1),
+# values 0, 1, -1 as val 0, 1, 2.
+instantiation = { ref = "BenOr83Concrete.configuredSorts", args = ["replica", "val", "roundIdx"] }
+theory = "BenOr83Concrete.n3t0f0Theory"
+
+[sorts]
+replica = { size = 3 }
+val = { size = 3 }
+roundIdx = { size = 2 }

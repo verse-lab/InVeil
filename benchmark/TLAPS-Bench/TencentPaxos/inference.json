@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "TencentPaxos",
+    "model": "TencentPaxos.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_TencentPaxos/TPaxosWithProof.tla",
+    "units": {
+      "Consistency": "tlaplus_examples_TencentPaxos/TPaxosWithProof_Consistent.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/TencentPaxos/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

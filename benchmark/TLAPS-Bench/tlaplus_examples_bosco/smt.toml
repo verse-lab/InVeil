@@ -1,0 +1,23 @@
+sources = ["boscoModel.tla", "boscoDefs.tla"]
+imports = ["boscoDefs"]
+facts = ["ParamsInNat", "ResilienceCondition", "MoreNplus3Tdiv2Def", "MoreNminusTdiv2Def"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'pc \in [Corr -> {"V0", "V1", "S0", "S1", "D0", "D1", "U0", "U1"}] /\ sent \subseteq P \X M /\ rcvd \in [Corr -> SUBSET (P \X M)]', expand = [] }
+expand = ["P", "M", "Corr", "Faulty", "moreNplus3Tdiv2", "moreNminusTdiv2"]
+
+[actions]
+UponV0 = { formula = "\\E self \\in Corr : Receive(self) /\\ UponV0(self)", expand = ["Receive", "UponV0"] }
+UponV1 = { formula = "\\E self \\in Corr : Receive(self) /\\ UponV1(self)", expand = ["Receive", "UponV1"] }
+UponOneStep0 = { formula = "\\E self \\in Corr : Receive(self) /\\ UponOneStep0(self)", expand = ["Receive", "UponOneStep0", "rcvd0", "rcvd1", "rcvd01"] }
+UponOneStep1 = { formula = "\\E self \\in Corr : Receive(self) /\\ UponOneStep1(self)", expand = ["Receive", "UponOneStep1", "rcvd0", "rcvd1", "rcvd01"] }
+UponUnderlying0 = { formula = "\\E self \\in Corr : Receive(self) /\\ UponUnderlying0(self)", expand = ["Receive", "UponUnderlying0", "rcvd0", "rcvd1", "rcvd01"] }
+UponUnderlying1 = { formula = "\\E self \\in Corr : Receive(self) /\\ UponUnderlying1(self)", expand = ["Receive", "UponUnderlying1", "rcvd0", "rcvd1", "rcvd01"] }
+UponUnderlyingUndecided = { formula = "\\E self \\in Corr : Receive(self) /\\ UponUnderlyingUndecided(self)", expand = ["Receive", "UponUnderlyingUndecided", "rcvd0", "rcvd1", "rcvd01"] }
+ReceiveOnly = { formula = "\\E self \\in Corr : Receive(self) /\\ (pc' = pc /\\ sent' = sent)", expand = ["Receive"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }
+Lemma3_0 = { formula = "Lemma3_0", expand = ["Lemma3_0"] }
+Lemma3_1 = { formula = "Lemma3_1", expand = ["Lemma3_1"] }
+Lemma4_0 = { formula = "Lemma4_0", expand = ["Lemma4_0"] }
+Lemma4_1 = { formula = "Lemma4_1", expand = ["Lemma4_1"] }

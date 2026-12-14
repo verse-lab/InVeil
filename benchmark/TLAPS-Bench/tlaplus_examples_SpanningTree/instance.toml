@@ -1,0 +1,4 @@
+theory = "SpanTreeConcrete.configuredTheory"
+
+[sorts]
+node = { size = 3 }

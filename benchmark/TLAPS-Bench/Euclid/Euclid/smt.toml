@@ -1,0 +1,12 @@
+sources = ["EuclidModel.tla", "EuclidDefs.tla"]
+imports = ["EuclidDefs", "Integers"]
+init = { formula = "Init", expand = ["Init"] }
+context = "x \\in Int /\\ y \\in Int"
+facts = ["NumberAssumption"]
+
+[actions]
+decY = "x < y /\\ y' = y - x /\\ x' = x"
+decX = "y < x /\\ x' = x - y /\\ y' = y"
+
+[properties]
+ResultCorrect = { formula = "ResultCorrect", expand = ["ResultCorrect", "GCD", "Maximum", "Divisors", "|"] }

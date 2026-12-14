@@ -1,0 +1,5 @@
+theory = "BarriersBarriersConcrete.configuredTheory"
+
+[sorts]
+proc = { size = 2 }
+procSet = { size = 4 }

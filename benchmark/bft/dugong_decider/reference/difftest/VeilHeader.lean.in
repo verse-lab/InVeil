@@ -1,0 +1,20 @@
+
+/-! Differential test, Veil side: the package's executable rule (Support.lean) on the same DAGs. -/
+namespace VeilDiff
+open DugExec
+
+structure Dag where
+  name : String
+  row : String
+  n : Nat
+  f : Nat
+  c : Nat
+  byz : List Nat
+  np : Nat
+  R : Nat
+  p : Nat
+  m : Nat
+  offs : List Nat
+  blocks : List (Nat × Nat × Nat × List Nat)
+  views : List (List Nat)
+

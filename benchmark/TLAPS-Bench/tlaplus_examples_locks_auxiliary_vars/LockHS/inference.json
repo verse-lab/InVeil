@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "LocksAuxiliaryVarsLockHSConcrete",
+    "model": "LockHS.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "refinement_goal": {
+      "name": "PetersonSpec",
+      "abstract_model": "RefinementTarget.lean",
+      "abstract_module": "LocksAuxiliaryVarsPetersonConcrete",
+      "map": "RefinementMap.lean"
+    },
+    "theorem_goal": [
+      "StutterConstantCondition"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_locks_auxiliary_vars/LockHS.tla",
+    "units": {
+      "PetersonSpec": "tlaplus_examples_locks_auxiliary_vars/LockHS_P_Spec.tla",
+      "StutterConstantCondition": "tlaplus_examples_locks_auxiliary_vars/LockHS_line31.tla"
+    }
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

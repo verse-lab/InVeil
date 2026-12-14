@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Create a worktree with a reduced LTL library configuration of the ablation."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import platform
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PATCHES = ROOT / "benchmark" / "ablation" / "liveness" / "configurations"
+CONFIGURATIONS = ("no-theorems", "no-proof-mode", "syntax-only")
+SETUP = (
+    ["lake", "exe", "cache", "get"],
+    ["lake", "build", "VeilHarness", "VeilHarness.PlainGrind", "VeilRefinement", "VeilChain"],
+    ["./scripts/install-lean-beam"],
+)
+
+
+def run(command: list[str], cwd: Path) -> None:
+    print("+", " ".join(command), flush=True)
+    subprocess.run(command, cwd=cwd, check=True)
+
+
+def relink(source: Path, target: Path) -> None:
+    """Point the copied links that lead into ``source``, such as Lean Beam's, at the same place in ``target``."""
+    prefix = str(source) + os.sep
+    for folder, dirs, files in os.walk(target):
+        for name in dirs + files:
+            path = os.path.join(folder, name)
+            if os.path.islink(path) and (destination := os.readlink(path)).startswith(prefix):
+                os.unlink(path)
+                os.symlink(os.path.join(target, destination[len(prefix):]), path)
+
+
+def main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("configuration", choices=CONFIGURATIONS)
+    parser.add_argument("directory", type=Path, help="the new worktree")
+    parser.add_argument("--lake-from", type=Path, metavar="CHECKOUT",
+                        help="start from a copy of this checkout's .lake, which saves downloading and building Mathlib")
+    parser.add_argument("--no-setup", action="store_true", help="create and patch the worktree without building it")
+    args = parser.parse_args(argv)
+    target = args.directory.expanduser().absolute()
+    if target.exists():
+        parser.error(f"{target} already exists")
+    if args.lake_from and not (args.lake_from / ".lake").is_dir():
+        parser.error(f"{args.lake_from} has no .lake directory")
+
+    # The worktree starts from the current commit, without uncommitted changes.
+    run(["git", "worktree", "add", "--detach", str(target), "HEAD"], cwd=ROOT)
+    run(["git", "apply", str(PATCHES / f"{args.configuration}.patch")], cwd=target)
+    if args.lake_from:
+        # Copy-on-write where the file system supports it. Lake then fetches and
+        # rebuilds only the packages whose pins differ, such as Veil and Lentil.
+        # On macOS, /bin/cp is the system copy, which clones files with -c even when GNU cp comes first in PATH.
+        source = (args.lake_from.expanduser() / ".lake").resolve()
+        copy = ["/bin/cp", "-cR"] if platform.system() == "Darwin" else ["cp", "-a", "--reflink=auto"]
+        run([*copy, str(source), str(target / ".lake")], cwd=target)
+        relink(source, target / ".lake")
+    if not args.no_setup:
+        for command in SETUP:
+            run(command, cwd=target)
+
+    print(f"\nWorktree with the {args.configuration} configuration: {target}")
+    if args.no_setup:
+        print("Set it up with the commands in README.md before using it.")
+    print(f"Replay its proofs:  cd {target} && python3 scripts/replay proofs")
+    print(f"Remove it:          git worktree remove --force {target}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

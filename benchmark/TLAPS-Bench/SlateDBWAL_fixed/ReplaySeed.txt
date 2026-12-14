@@ -1,0 +1,29 @@
+  -- State 47 of the pinned TLC WitnessSpec.
+  manifests := FinMap.put
+    (FinMap.put (FinMap.put (FinMap.put manifests 2 (ManifestReading.mk 2 1 1))
+      3 (ManifestReading.mk 3 2 1)) 4 (ManifestReading.mk 4 3 1))
+    5 (ManifestReading.mk 5 3 5)
+  wal := walPut (walPut (walPut walEmpty 1 LFence 1 dVal) 3 LFence 2 dVal) 4 LFence 3 dVal
+  snapshots := FinMap.put snapshots 4 (TSeq.append (TSeq.empty : valueSeq) dVal)
+  wState WR := if writerIdx WR = 1 then LValidateBeforeNotFound else LReady
+  wEpoch WR := ((writerIdx WR) + 1 : Int)
+  wmNil WR := false
+  wmId WR := (if writerIdx WR = 2 then 5 else (writerIdx WR) + 2 : Int)
+  wmEpoch WR := ((writerIdx WR) + 1 : Int)
+  wmReplay WR := (if writerIdx WR = 2 then 5 else 1 : Int)
+  wNext WR := ((writerIdx WR) + 3 : Int)
+  machineData WR := if writerIdx WR = 1 then (TSeq.empty : valueSeq)
+    else TSeq.append (TSeq.empty : valueSeq) dVal
+  wReplay WR := (if writerIdx WR = 1 then 2 else 0 : Int)
+  gcType G := LWalGc
+  gcState G := LDelete
+  gcLastWal G := (4 : Int)
+  gcbNil G := false
+  gcbMid G := (0 : Int)
+  gcbVer G := (0 : Int)
+  gcmNil G := false
+  gcmId G := (5 : Int)
+  gcmEpoch G := (3 : Int)
+  gcmReplay G := (5 : Int)
+  used V := decide (V = dVal)
+  history := TSeq.append (TSeq.empty : historySeq) ((2 : Int), dVal)

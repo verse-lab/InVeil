@@ -1,0 +1,4 @@
+theory = "SpanningConcrete.configuredTheory"
+
+[sorts]
+proc = { size = 3 }

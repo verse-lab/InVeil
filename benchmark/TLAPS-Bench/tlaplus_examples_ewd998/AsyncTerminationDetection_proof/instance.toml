@@ -1,0 +1,4 @@
+theory = "Ewd998AsyncTerminationDetectionConcrete.configuredTheory"
+
+[sorts]
+node = { size = 2 }

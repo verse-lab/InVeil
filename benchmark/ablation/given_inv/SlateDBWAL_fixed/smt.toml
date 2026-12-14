@@ -1,0 +1,37 @@
+expand_premises = false
+sources = ["FiniteSetsExt.tla", "Folds.tla", "Functions.tla", "source/SlateDBWAL.tla", "source/SlateDBWALProofDefs.tla"]
+imports = ["SlateDBWALProofDefs"]
+facts = ["FiniteDomains", "DistinctLabels", "SentinelDomain"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["storeVars", "writerVars", "gcVars", "auxVars"]
+
+[actions]
+StartWriter = { formula = "\\E w \\in Writers : StartWriter(w)", expand = ["StartWriter"] }
+FindNextWalId = { formula = "\\E w \\in Writers : FindNextWalId(w)", expand = ["FindNextWalId"] }
+ClaimEpoch = { formula = "\\E w \\in Writers : ClaimEpoch(w)", expand = ["ClaimEpoch"] }
+CheckBoundary = { formula = "\\E w \\in Writers : CheckBoundary(w)", expand = ["CheckBoundary"] }
+WriteFenceWalEntry = { formula = "\\E w \\in Writers : WriteFenceWalEntry(w)", expand = ["WriteFenceWalEntry"] }
+ValidateEpochBeforeWalFenceRetry = { formula = "\\E w \\in Writers : ValidateEpochBeforeWalFenceRetry(w)", expand = ["ValidateEpochBeforeWalFenceRetry"] }
+ValidateEpochBeforeReplay = { formula = "\\E w \\in Writers : ValidateEpochBeforeReplay(w)", expand = ["ValidateEpochBeforeReplay"] }
+LoadSnapshot = { formula = "\\E w \\in Writers : LoadSnapshot(w)", expand = ["LoadSnapshot"] }
+ReplayWAL = { formula = "\\E w \\in Writers : ReplayWAL(w)", expand = ["ReplayWAL"] }
+ValidateEpochAfterReplay = { formula = "\\E w \\in Writers : ValidateEpochAfterReplay(w)", expand = ["ValidateEpochAfterReplay"] }
+ValidateBeforeNotFound = { formula = "\\E w \\in Writers : ValidateBeforeNotFound(w)", expand = ["ValidateBeforeNotFound"] }
+AppendEntryToWAL = { formula = "\\E w \\in Writers : \\E v \\in Values : AppendEntryToWAL(w, v)", expand = ["AppendEntryToWAL"] }
+WriteSnapshot = { formula = "\\E w \\in Writers : WriteSnapshot(w)", expand = ["WriteSnapshot"] }
+CommitSnapshot = { formula = "\\E w \\in Writers : CommitSnapshot(w)", expand = ["CommitSnapshot"] }
+StartGC = { formula = "\\E gc \\in GarbageCollectors : StartGC(gc)", expand = ["StartGC"] }
+LoadGcBoundary = { formula = "\\E gc \\in GarbageCollectors : LoadGcBoundary(gc)", expand = ["LoadGcBoundary"] }
+ComputeMaxManifestId = { formula = "\\E gc \\in GarbageCollectors : ComputeMaxManifestId(gc)", expand = ["ComputeMaxManifestId"] }
+AdvanceGcBoundary = { formula = "\\E gc \\in GarbageCollectors : AdvanceGcBoundary(gc)", expand = ["AdvanceGcBoundary"] }
+DeleteManifest = { formula = "\\E gc \\in GarbageCollectors : DeleteManifest(gc)", expand = ["DeleteManifest"] }
+FindLastWalId = { formula = "\\E gc \\in GarbageCollectors : FindLastWalId(gc)", expand = ["FindLastWalId"] }
+DeleteWalEntry = { formula = "\\E gc \\in GarbageCollectors : DeleteWalEntry(gc)", expand = ["DeleteWalEntry"] }
+DeleteSnapshot = { formula = "\\E gc \\in GarbageCollectors : DeleteSnapshot(gc)", expand = ["DeleteSnapshot"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }
+ValidWriters = { formula = "ValidWriters", expand = ["ValidWriters"] }
+ConsistentMachineData = { formula = "ConsistentMachineData", expand = ["ConsistentMachineData"] }
+ManifestRepresentsCommittedLog = { formula = "ManifestRepresentsCommittedLog", expand = ["ManifestRepresentsCommittedLog"] }

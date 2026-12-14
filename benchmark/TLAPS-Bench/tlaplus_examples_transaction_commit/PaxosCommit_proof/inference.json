@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "TransactionCommitPaxosCommitConcrete",
+    "model": "PaxosCommit_proof.lean",
+    "invariants": "concrete-invariants.lean",
+    "temporal": [
+      "TypeOK_Init"
+    ],
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_transaction_commit/PaxosCommit_proof.tla",
+    "units": {
+      "TypeOK_Init": "tlaplus_examples_transaction_commit/PaxosCommit_proof_TypeOK_Init.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_transaction_commit/PaxosCommit_proof/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

@@ -1,0 +1,23 @@
+# TLAPS/Veil SMT comparison for MongoLoglessDynamicRaft.lean (see PORTING_NOTES.md).
+# reference/smt/MongoLoglessDynamicRaft_smt.tla is ours: sort facts only.
+# reference/smt/Randomization.tla is TLC's standard module with TABs expanded.
+sources = [
+  "reference/MongoLoglessDynamicRaft.tla",
+  "reference/smt/Randomization.tla",
+  "reference/smt/MongoLoglessDynamicRaft_smt.tla",
+]
+imports = ["MongoLoglessDynamicRaft_smt"]
+facts = ["ConstantSorts"]
+expand = ["Quorums", "QuorumsAt", "IsNewerConfig", "IsNewerOrEqualConfig", "CanVoteForConfig",
+          "QuorumsOverlap", "ConfigIsCommitted"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "StateSorts", expand = ["StateSorts"] }
+
+[actions]
+Reconfig = { formula = '\E s \in Server, newConfig \in SUBSET Server : Reconfig(s, newConfig)', expand = ["Reconfig"] }
+SendConfig = { formula = '\E s, t \in Server : SendConfig(s, t)', expand = ["SendConfig"] }
+BecomeLeader = { formula = '\E i \in Server : \E Q \in Quorums(config[i]) : BecomeLeader(i, Q)', expand = ["BecomeLeader"] }
+UpdateTerms = { formula = '\E s, t \in Server : UpdateTerms(s, t)', expand = ["UpdateTerms", "UpdateTermsExpr"] }
+
+[properties]
+OnePrimaryPerTerm = { formula = "OnePrimaryPerTerm", expand = ["OnePrimaryPerTerm"] }

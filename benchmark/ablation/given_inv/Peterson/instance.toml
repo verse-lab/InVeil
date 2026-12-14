@@ -1,0 +1,2 @@
+# The source fixes ProcSet to {0, 1}. Both carriers are declared in the protocol.
+[sorts]

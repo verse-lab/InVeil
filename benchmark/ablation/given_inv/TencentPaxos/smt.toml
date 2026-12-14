@@ -1,0 +1,14 @@
+sources = ["TPaxosWithProofDefs.tla", "TPaxosWithProofModel.tla"]
+imports = ["TPaxosWithProofDefs"]
+facts = ["QuorumAssumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["None", "NP", "Ballot", "State", "Message", "Quorum", "Bals", "PIndex"]
+
+[actions]
+Prepare = { formula = "\\E p \\in Participant : \\E b \\in Bals(p) : Prepare(p, b)", expand = ["Prepare", "Send"] }
+OnMessage = { formula = "\\E p \\in Participant : OnMessage(p)", expand = ["OnMessage", "UpdateState", "Max"] }
+Accept = { formula = "\\E p \\in Participant : \\E b \\in Ballot : \\E v \\in Value : Accept(p, b, v)", expand = ["Accept", "Send"] }
+
+[properties]
+Consistency = { formula = "Consistency", expand = ["Consistency", "Chosen", "ChosenIn", "VotedForIn"] }

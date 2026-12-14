@@ -1,0 +1,17 @@
+sources = ["KeyValueStore.tla", "KeyValueStore_proofDefs.tla"]
+imports = ["KeyValueStore_proofDefs"]
+facts = []
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TRUE", expand = [] }
+expand = ["NoVal", "Store", "TypeInvariant", "TxLifecycle"]
+
+[actions]
+OpenTx = { formula = "\\E t \\in TxId : OpenTx(t)", expand = ["OpenTx"] }
+Add = { formula = "\\E t \\in TxId : \\E k \\in Key : \\E v \\in Val : Add(t, k, v)", expand = ["Add"] }
+Update = { formula = "\\E t \\in TxId : \\E k \\in Key : \\E v \\in Val : Update(t, k, v)", expand = ["Update"] }
+Remove = { formula = "\\E t \\in TxId : \\E k \\in Key : Remove(t, k)", expand = ["Remove"] }
+RollbackTx = { formula = "\\E t \\in TxId : RollbackTx(t)", expand = ["RollbackTx"] }
+CloseTx = { formula = "\\E t \\in TxId : CloseTx(t)", expand = ["CloseTx"] }
+
+[properties]
+Inv = { formula = "Inv", expand = ["Inv"] }

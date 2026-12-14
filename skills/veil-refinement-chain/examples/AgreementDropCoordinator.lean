@@ -1,0 +1,51 @@
+import VeilRefinement.Frontend
+
+veil module Agreement
+
+individual leftVote : Bool
+individual rightVote : Bool
+individual recorded : Bool
+individual published : Bool
+
+#gen_state
+
+after_init {
+  leftVote := false
+  rightVote := false
+  recorded := false
+  published := false
+}
+
+action VoteLeft {
+  leftVote := true
+}
+
+action VoteRight {
+  rightVote := true
+}
+
+action Decide {
+  require leftVote
+  require rightVote
+  require ¬ recorded
+  recorded := true
+}
+
+action Publish {
+  require recorded
+  published := true
+}
+
+invariant [decision_has_votes] recorded → leftVote ∧ rightVote
+
+safety [publish_after_decision] published → recorded
+
+-- INVEIL_INVARIANTS
+
+#gen_spec
+
+-- INVEIL_CHECK
+
+#register_module
+
+end Agreement

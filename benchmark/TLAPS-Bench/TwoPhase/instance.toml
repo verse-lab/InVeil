@@ -1,0 +1,4 @@
+theory = "TwoPhase.configuredTheory"
+
+[sorts]
+rm = { size = 3 }

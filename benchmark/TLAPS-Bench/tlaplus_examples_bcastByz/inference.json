@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "BcastByzConcrete",
+    "model": "bcastByz.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "theorem_goal": [
+      "FCConstraints_TypeOK_Init",
+      "FCConstraints_TypeOK_IndInv_Unforg_NoBcast",
+      "FCConstraints_TypeOK_IndInv_Unforg_NoBcast_TLC"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_bcastByz/bcastByz.tla",
+    "units": {
+      "FCConstraints_TypeOK_SpecNoBcast": "tlaplus_examples_bcastByz/bcastByz_FCConstraints_TypeOK_SpecNoBcast.tla",
+      "Unforg": "tlaplus_examples_bcastByz/bcastByz_Unforg_Step4.tla",
+      "FCConstraints_TypeOK_Init": "tlaplus_examples_bcastByz/bcastByz_FCConstraints_TypeOK_Init.tla",
+      "FCConstraints_TypeOK_IndInv_Unforg_NoBcast": "tlaplus_examples_bcastByz/bcastByz_FCConstraints_TypeOK_IndInv_Unforg_NoBcast.tla",
+      "FCConstraints_TypeOK_IndInv_Unforg_NoBcast_TLC": "tlaplus_examples_bcastByz/bcastByz_FCConstraints_TypeOK_IndInv_Unforg_NoBcast_TLC.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_bcastByz/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

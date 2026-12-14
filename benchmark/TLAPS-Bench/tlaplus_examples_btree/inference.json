@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "BtreeConcrete",
+    "model": "btree.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_btree/btree.tla",
+    "units": {
+      "TypeOk": "tlaplus_examples_btree/btree_TypeOkCorrect.tla",
+      "InnersMustHaveLast": "tlaplus_examples_btree/btree_InnersMustHaveLastCorrect.tla",
+      "LeavesCantHaveLast": "tlaplus_examples_btree/btree_LeavesCantHaveLastCorrect.tla",
+      "KeyOrderPreserved": "tlaplus_examples_btree/btree_KeyOrderPreservedCorrect.tla",
+      "KeysInLeavesAreUnique": "tlaplus_examples_btree/btree_KeysInLeavesAreUniqueCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_btree/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

@@ -1,0 +1,5 @@
+instantiation = { ref = "SpecifyingSystemsAlternatingBitConcrete.configuredSorts", args = ["data"] }
+theory = "SpecifyingSystemsAlternatingBitConcrete.configuredTheory"
+
+[sorts]
+data = { size = 2 }

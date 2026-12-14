@@ -1,0 +1,5 @@
+theory = "RecordConcrete.configuredTheory"
+
+[sorts]
+participant = { size = 2 }
+ballot = { size = 3 }

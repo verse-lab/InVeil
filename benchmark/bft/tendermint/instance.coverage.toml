@@ -1,0 +1,23 @@
+instantiation = { ref = "TendermintSingle.configuredSorts", args = ["replica", "rnd", "value"] }
+
+[sorts]
+replica = { size = 4 }
+rnd = { size = 4 }
+value = { size = 2 }
+
+[constants]
+replicaCount = 3
+faultBound = 1
+maxRound = 2
+
+[bindings]
+allReplicas = "TendermintSingle.correctF1"
+corr = "TendermintSingle.correctF1"
+faulty = "TendermintSingle.faultyF0"
+validValues = "TendermintSingle.validSingleton"
+invalidValues = "TendermintSingle.invalidNone"
+proposer = "TendermintSingle.coverageProposer"
+roundNumber = "TendermintSingle.numericRound"
+zeroRound = "TendermintSingle.initialRound"
+nilRound = "TendermintSingle.absentRound"
+nilValue = "TendermintSingle.absentValue"

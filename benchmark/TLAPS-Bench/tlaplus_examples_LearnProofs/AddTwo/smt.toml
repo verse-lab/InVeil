@@ -1,0 +1,11 @@
+sources = ["AddTwoModel.tla", "AddTwoDefs.tla"]
+imports = ["AddTwoDefs", "Integers"]
+init = { formula = "Init", expand = ["Init"] }
+context = "x \\in Int"
+
+[actions]
+addTwo = { formula = "Next", expand = ["Next"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }
+Even = { formula = "Even", expand = ["Even"] }

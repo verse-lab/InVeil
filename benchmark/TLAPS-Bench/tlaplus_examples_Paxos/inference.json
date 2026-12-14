@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "TlaplusPaxosConsensusConcrete",
+    "model": "Consensus.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "LivenessTheorem"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_Paxos/Consensus.tla",
+    "units": {
+      "Inv": "tlaplus_examples_Paxos/Consensus_Invariance.tla",
+      "LivenessTheorem": "tlaplus_examples_Paxos/Consensus_LivenessTheorem.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_Paxos/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "temporal_profile": "Validate.liveness.check.lean"
+  }
+}

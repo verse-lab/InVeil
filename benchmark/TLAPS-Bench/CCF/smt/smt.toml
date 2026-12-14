@@ -1,0 +1,324 @@
+# Stage this mapping beside the pinned TLA+ inputs described in PORTING_NOTES.md.
+sources = [
+  "CCFSmtTypes.tla",
+  "CCFProofDefs.tla",
+  "ccfraft.tla",
+  "Network.tla",
+  "abs.tla",
+  "SequencesExt.tla",
+  "FiniteSetsExt.tla",
+  "Relation.tla",
+  "Folds.tla",
+  "Functions.tla"
+]
+imports = ["CCFSmtTypes"]
+facts = ["ServerSetAssumption", "DistinctProtocolLabels", "OrderedNetwork"]
+
+# Selective DEF expansion keeps each governing source formula intact.
+# Fully expanding the initializer, configuration change, and append
+# handling hits a type synthesis error in this version of TLAPM.
+[init]
+formula = "Init /\\ ~committedLogViolated"
+expand = [
+  "Init",
+  "InitReconfigurationVars",
+  "InitMessagesVars",
+  "InitCandidateVars",
+  "InitLeaderVars",
+  "InitPreVoteStatus"
+]
+
+[context]
+formula = "StateTypes /\\ TrackCommittedLog"
+expand = [
+  "StateTypes",
+  "TrackCommittedLog",
+  "EntryRecords",
+  "MessageRecords",
+  "LeadershipStates",
+  "MembershipStates"
+]
+
+[actions.Timeout]
+formula = "\\E i \\in Servers : Timeout(i)"
+expand = [
+  "BecomeCandidate",
+  "BecomePreVoteCandidate",
+  "HasTypeSignature",
+  "MaxCommittableIndex",
+  "MembershipStates",
+  "Timeout",
+  "leaderVars",
+  "logVars",
+  "messageVars",
+  "reconfigurationVars"
+]
+
+[actions.BecomeCandidateFromPreVoteCandidate]
+formula = "\\E i \\in Servers : BecomeCandidateFromPreVoteCandidate(i)"
+expand = [
+  "BecomeCandidate",
+  "BecomeCandidateFromPreVoteCandidate",
+  "HasTypeSignature",
+  "MaxCommittableIndex",
+  "MembershipStates",
+  "Quorums",
+  "leaderVars",
+  "logVars",
+  "messageVars",
+  "reconfigurationVars"
+]
+
+[actions.BecomeLeader]
+formula = "\\E i \\in Servers : BecomeLeader(i)"
+expand = [
+  "BecomeLeader",
+  "ConfigurationsToIndex",
+  "HasTypeSignature",
+  "MaxCommittableIndex",
+  "Quorums",
+  "candidateVars",
+  "messageVars"
+]
+
+[actions.ClientRequest]
+formula = "\\E i \\in Servers : ClientRequest(i)"
+expand = [
+  "ClientRequest",
+  "candidateVars",
+  "leaderVars",
+  "messageVars",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.SignCommittableMessages]
+formula = "\\E i \\in Servers : SignCommittableMessages(i)"
+expand = [
+  "SignCommittableMessages",
+  "candidateVars",
+  "leaderVars",
+  "messageVars",
+  "reconfigurationVars"
+]
+
+[actions.ChangeConfiguration]
+formula = "\\E i \\in Servers : ChangeConfiguration(i)"
+expand = ["ChangeConfiguration"]
+
+[actions.AppendRetiredCommitted]
+formula = "\\E i \\in Servers : AppendRetiredCommitted(i)"
+expand = [
+  "AllRetired",
+  "AllRetiredCommittedTxns",
+  "AppendRetiredCommitted",
+  "RetirementIndexLog",
+  "candidateVars",
+  "leaderVars",
+  "messageVars",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.AdvanceCommitIndex]
+formula = "\\E i \\in Servers : AdvanceCommitIndex(i)"
+expand = [
+  "AdvanceCommitIndex",
+  "CalcMembershipState",
+  "GetServerSet",
+  "HasTypeSignature",
+  "HighestConfigurationWithNode",
+  "IsRetiredCommittedLog",
+  "LastConfigurationToIndex",
+  "MaxCommittableIndex",
+  "NextConfigurationIndex",
+  "NextRetirementCompleted",
+  "PlausibleSucessorNodes",
+  "Quorums",
+  "RetirementIndexLog",
+  "Send",
+  "candidateVars",
+  "leaderVars",
+  "messageVars"
+]
+
+[actions.CheckQuorum]
+formula = "\\E i \\in Servers : CheckQuorum(i)"
+expand = [
+  "CheckQuorum",
+  "candidateVars",
+  "leaderVars",
+  "logVars",
+  "messageVars",
+  "reconfigurationVars"
+]
+
+[actions.SigTermProposeVote]
+formula = "\\E i \\in Servers : SigTermProposeVote(i)"
+expand = [
+  "GetServerSet",
+  "HighestConfigurationWithNode",
+  "PlausibleSucessorNodes",
+  "Send",
+  "SigTermProposeVote",
+  "candidateVars",
+  "leaderVars",
+  "logVars",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.RequestVote]
+formula = "\\E i, j \\in Servers : RequestVote(i, j)"
+expand = [
+  "CommittableIndices",
+  "IsInServerSet",
+  "LastCommittableIndex",
+  "LastCommittableTerm",
+  "RequestVote",
+  "Send",
+  "leaderVars",
+  "logVars",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.AppendEntries]
+formula = "\\E i, j \\in Servers : AppendEntries(i, j)"
+expand = [
+  "AppendEntries",
+  "AppendEntriesBatchsize",
+  "IsInServerSet",
+  "Send",
+  "candidateVars",
+  "logVars",
+  "min",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.RcvDropIgnoredMessage]
+formula = "\\E i, j \\in Servers : RcvDropIgnoredMessage(i, j)"
+expand = [
+  "Discard",
+  "DropIgnoredMessage",
+  "IsInServerSet",
+  "RcvDropIgnoredMessage",
+  "candidateVars",
+  "leaderVars",
+  "logVars",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.RcvUpdateTerm]
+formula = "\\E i, j \\in Servers : RcvUpdateTerm(i, j)"
+expand = [
+  "RcvUpdateTerm",
+  "UpdateTerm",
+  "candidateVars",
+  "leaderVars",
+  "logVars",
+  "messageVars"
+]
+
+[actions.RcvRequestVoteRequest]
+formula = "\\E i, j \\in Servers : RcvRequestVoteRequest(i, j)"
+expand = [
+  "HandleRequestVoteRequest",
+  "HasTypeSignature",
+  "MaxCommittableIndex",
+  "MaxCommittableTerm",
+  "RcvRequestVoteRequest",
+  "Reply",
+  "candidateVars",
+  "leaderVars",
+  "logVars",
+  "reconfigurationVars"
+]
+
+[actions.RcvRequestVoteResponse]
+formula = "\\E i, j \\in Servers : RcvRequestVoteResponse(i, j)"
+expand = [
+  "Discard",
+  "DropResponseWhenNotInState",
+  "DropStaleResponse",
+  "HandleRequestVoteResponse",
+  "LeadershipStates",
+  "RcvRequestVoteResponse",
+  "candidateVars",
+  "leaderVars",
+  "logVars",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.RcvAppendEntriesRequest]
+formula = "\\E i, j \\in Servers : RcvAppendEntriesRequest(i, j)"
+expand = [
+  "AcceptAppendEntriesRequest",
+  "CalcMembershipState",
+  "ConfigurationsToIndex",
+  "FindHighestPossibleMatch",
+  "HandleAppendEntriesRequest",
+  "HasTypeReconfiguration",
+  "HasTypeSignature",
+  "IsRetiredCommittedLog",
+  "LastConfigurationToIndex",
+  "MaxCommittableIndex",
+  "MaxCommittableIndexAt",
+  "NextRetirementCompleted",
+  "RcvAppendEntriesRequest",
+  "RejectAppendEntriesRequest",
+  "Reply",
+  "RetirementIndexLog",
+  "ReturnToFollowerState",
+  "StartTerm",
+  "candidateVars",
+  "leaderVars",
+  "logVars",
+  "max",
+  "min",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.RcvAppendEntriesResponse]
+formula = "\\E i, j \\in Servers : RcvAppendEntriesResponse(i, j)"
+expand = [
+  "Discard",
+  "DropResponseWhenNotInState",
+  "DropStaleResponse",
+  "FindHighestPossibleMatch",
+  "HandleAppendEntriesResponse",
+  "LeadershipStates",
+  "RcvAppendEntriesResponse",
+  "candidateVars",
+  "leaderVars",
+  "logVars",
+  "max",
+  "min",
+  "reconfigurationVars",
+  "serverVars"
+]
+
+[actions.RcvProposeVoteRequest]
+formula = "\\E i, j \\in Servers : RcvProposeVoteRequest(i, j)"
+expand = [
+  "BecomeCandidate",
+  "Discard",
+  "HasTypeSignature",
+  "MaxCommittableIndex",
+  "MembershipStates",
+  "RcvProposeVoteRequest",
+  "leaderVars",
+  "logVars",
+  "reconfigurationVars"
+]
+
+[properties.LogInv]
+formula = "LogInv"
+expand = ["LogInv", "Committed", "IsPrefix"]
+
+[properties.CommittedLogAppendOnlyProp]
+formula = "~committedLogViolated"

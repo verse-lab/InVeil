@@ -1,0 +1,16 @@
+sources = ["EWD687a.tla", "EWD687a_proofDefs.tla", "FiniteSetTheorems.tla", "FiniteSetsExt.tla", "Folds.tla", "Functions.tla", "GraphTheorems.tla", "Graphs.tla", "NaturalsInduction.tla", "Relation.tla", "SequencesExt.tla", "WellFoundedInduction.tla"]
+imports = ["EWD687a"]
+facts = ["EdgeFacts"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["InEdges", "OutEdges", "NotAnEdge", "neutral"]
+
+[actions]
+SendMsg = { formula = "\\E p \\in Procs : SendMsg(p)", expand = ["SendMsg"] }
+RcvAck = { formula = "\\E p \\in Procs : RcvAck(p)", expand = ["RcvAck"] }
+SendAck = { formula = "\\E p \\in Procs : SendAck(p)", expand = ["SendAck"] }
+RcvMsg = { formula = "\\E p \\in Procs : RcvMsg(p)", expand = ["RcvMsg"] }
+Idle = { formula = "\\E p \\in Procs : Idle(p)", expand = ["Idle"] }
+
+[properties]
+DT1Inv = { formula = "DT1Inv", expand = ["DT1Inv"] }

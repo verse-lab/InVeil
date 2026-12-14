@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "LearningSwitchConcrete",
+    "model": "LearningSwitch.lean",
+    "setup": "Support.lean"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

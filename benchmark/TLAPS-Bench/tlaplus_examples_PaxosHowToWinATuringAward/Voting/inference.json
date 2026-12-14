@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "PaxosTuringVotingConcrete",
+    "model": "Voting.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.check.lean"
+    },
+    "refinement_goal": {
+      "name": "ConsensusRefinement",
+      "abstract_model": "ConsensusTarget.lean",
+      "abstract_module": "PaxosTuringConsensusConcrete",
+      "map": "ConsensusMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_PaxosHowToWinATuringAward/Voting.tla",
+    "units": {
+      "Inv": "tlaplus_examples_PaxosHowToWinATuringAward/Voting_Invariance.tla",
+      "ConsensusRefinement": "tlaplus_examples_PaxosHowToWinATuringAward/Voting_Implementation.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_PaxosHowToWinATuringAward/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Ewd998AsyncTerminationDetectionConcrete",
+    "model": "AsyncTerminationDetection_proof.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "Live"
+    ],
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.check.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_ewd998/AsyncTerminationDetection_proof.tla",
+    "units": {
+      "Safe": "tlaplus_examples_ewd998/AsyncTerminationDetection_proof_Safety.tla",
+      "Quiescence": "tlaplus_examples_ewd998/AsyncTerminationDetection_proof_Stability.tla",
+      "Live": "tlaplus_examples_ewd998/AsyncTerminationDetection_proof_Liveness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_ewd998/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "temporal_profile": "Validate.liveness.check.lean"
+  }
+}

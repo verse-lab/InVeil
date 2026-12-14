@@ -1,0 +1,35 @@
+{
+  "schema": 3,
+  "mode": "decompose",
+  "sources": ["Relations.lean"],
+  "components": [
+    {
+      "name": "panel",
+      "actions": ["Heat", "Chill"],
+      "view": ["hot", "cold"],
+      "invariant": [{"name": "exclusive_lamps", "clause": "¬ (hot S ∧ cold S)", "export": true}],
+      "initial": "panelInitial",
+      "guarantee": "exclusiveReading",
+      "frame": "panelFrame",
+      "proofs": {
+        "initial": {"smt": []}, "own": {"smt": []},
+        "environment": {"smt": []}, "guarantee": {"smt": []}
+      }
+    },
+    {
+      "name": "recorder",
+      "actions": ["Capture"],
+      "view": ["hot", "cold", "sampleHot", "sampleCold"],
+      "invariant": [{"name": "consistent_sample"}],
+      "imports": ["panel.exclusive_lamps"],
+      "initial": "recorderInitial",
+      "guarantee": "captureReading",
+      "frame": "recorderFrame",
+      "proofs": {
+        "initial": {"smt": []}, "own": {"smt": []},
+        "environment": {"smt": []}, "guarantee": {"smt": []}
+      }
+    }
+  ],
+  "connections": {"cover": {"initializer": {"smt": []}}}
+}

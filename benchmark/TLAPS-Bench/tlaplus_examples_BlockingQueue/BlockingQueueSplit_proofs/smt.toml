@@ -1,0 +1,13 @@
+sources = ["BlockingQueue.tla", "BlockingQueueSplit.tla", "BlockingQueueSplit_proofsDefs.tla"]
+imports = ["BlockingQueueSplit_proofsDefs"]
+facts = ["Assumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'buffer \in Seq(Producers) /\ waitSetP \subseteq Producers /\ waitSetC \subseteq Consumers', expand = [] }
+
+[actions]
+Put = { formula = '\E p \in Producers : Put(p, p)', expand = ["Put", "NotifyOther", "Wait"] }
+Get = { formula = '\E c \in Consumers : Get(c)', expand = ["Get", "NotifyOther", "Wait"] }
+stutter = { formula = "UNCHANGED <<buffer, waitSetC, waitSetP>>", expand = [] }
+
+[properties]
+Invariant = { formula = "A!Invariant", expand = ["A!Invariant"] }

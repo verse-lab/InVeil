@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "BarriersBarriersConcrete",
+    "model": "Barriers.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "refinement_goal": {
+      "name": "BarrierSpec",
+      "abstract_model": "RefinementTarget.lean",
+      "abstract_module": "BarriersAbstractConcrete",
+      "map": "RefinementMap.lean"
+    },
+    "theorem_goal": [
+      "BarrierExclusion",
+      "BarrierExclusion2"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_barriers/Barriers.tla",
+    "units": {
+      "Gate1Bounds": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "Gate2Bounds": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "RendezvousCount": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "Gate1HasLeavingProcess": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "Gate2HasLeavingProcess": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "OneGateClosed": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "EarlyExcludesLate": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "LateExcludesEarly": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "Gate1AtMostPhaseSize": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "Gate1ClosedInEarlyPhase": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "AtA4": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "Gate2AtMostPhaseSize": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "Gate2ClosedInLatePhase": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "AtA10": "tlaplus_examples_barriers/Barriers_Invariant.tla",
+      "FlushInv": "tlaplus_examples_barriers/Barriers_FlushInvariant.tla",
+      "BarrierExclusion": "tlaplus_examples_barriers/Barriers_BarrierExclusion.tla",
+      "BarrierExclusion2": "tlaplus_examples_barriers/Barriers_BarrierExclusion2.tla",
+      "BarrierSpec": "tlaplus_examples_barriers/Barriers_B_Spec.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_barriers/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

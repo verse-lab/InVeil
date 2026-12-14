@@ -1,0 +1,11 @@
+sources = ["Channel.tla", "Channel_proofDefs.tla"]
+imports = ["Channel_proofDefs", "Integers"]
+init = { formula = "Init", expand = ["Init", "TypeInvariant"] }
+context = { formula = 'chan \in [val : Data, rdy : Int, ack : Int]', expand = [] }
+
+[actions]
+Send = { formula = '\E d \in Data : Send(d)', expand = ["Send"] }
+Rcv = { formula = "Rcv", expand = ["Rcv"] }
+
+[properties]
+TypeInvariant = { formula = "TypeInvariant", expand = ["TypeInvariant"] }

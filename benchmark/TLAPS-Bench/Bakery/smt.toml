@@ -1,0 +1,20 @@
+sources = ["Bakery.tla", "BakeryDefs.tla", "BakeryModel.tla"]
+imports = ["BakeryDefs"]
+facts = []
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["Procs", "ProcSet"]
+
+[actions]
+ncs = { formula = "\\E p \\in Procs : ncs(p)", expand = ["ncs"] }
+e1 = { formula = "\\E p \\in Procs : e1(p)", expand = ["e1"] }
+e2 = { formula = "\\E p \\in Procs : e2(p)", expand = ["e2"] }
+e3 = { formula = "\\E p \\in Procs : e3(p)", expand = ["e3"] }
+e4 = { formula = "\\E p \\in Procs : e4(p)", expand = ["e4"] }
+w1 = { formula = "\\E p \\in Procs : w1(p)", expand = ["w1"] }
+w2 = { formula = "\\E p \\in Procs : w2(p)", expand = ["w2"] }
+cs = { formula = "\\E p \\in Procs : cs(p)", expand = ["cs"] }
+exitL = { formula = "\\E p \\in Procs : exit(p)", expand = ["exit"] }
+
+[properties]
+MutualExclusion = { formula = "MutualExclusion", expand = ["MutualExclusion"] }

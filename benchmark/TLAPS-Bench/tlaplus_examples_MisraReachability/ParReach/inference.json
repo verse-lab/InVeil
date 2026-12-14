@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "MisraParReachConcrete",
+    "model": "ParReach.lean",
+    "temporal": [
+      "Refinement"
+    ],
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_MisraReachability/ParReachProofs.tla",
+    "units": {
+      "Refinement": "tlaplus_examples_MisraReachability/ParReachProofs_line18.tla"
+    }
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

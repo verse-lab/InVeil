@@ -1,0 +1,11 @@
+directory,reference_module,local_context
+cahill-s-serializable-snapshot-isolation-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/CahillSSI/CahillSerializability.tla,given invariant
+etcd-raft-given,https://github.com/specular-org/TLAPS-Bench/blob/4da913bb37a02396ec492c2998a8ee977b9c74ef/benchmark/proof-from-scratch-module/etcd_raft/etcd_raft.tla,given invariant
+flash-cache-coherence-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/tlaplus_examples_FlashProtocol/FlashWithMutex.tla,given invariant
+hashicorp-raft-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/HashicorpRaft/HashicorpRaft.tla,given invariant
+ivy-tlb-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/ivy_examples_tlb/ivy_examples_tlb.tla,given invariant
+mongodb-distributed-transactions-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/MongoDB/MultiShardTxnSnapshot.tla,given invariant
+openaddressing-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/OpenAddressing/OpenAddressing.tla,given invariant
+slatedb-wal-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/SlateDBWAL/SlateDBWALProof.tla,given invariant
+tlc-diskstatequeue-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/DiskStateQueue/DiskStateQueueProof.tla,given invariant
+walgit-wal-given,https://github.com/specular-org/TLAPS-Bench/blob/056dc50d220c68ddab026d8a9457820a6bbea3de/benchmark/proof-from-scratch-module/Walgit/WalgitProof.tla,given invariant

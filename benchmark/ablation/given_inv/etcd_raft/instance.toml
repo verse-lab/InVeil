@@ -1,0 +1,5 @@
+instantiation = { ref = "etcd_raft.configuredSorts", args = ["server"] }
+theory = "etcd_raft.configuredTheory"
+
+[sorts]
+server = { size = 2 }

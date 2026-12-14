@@ -1,0 +1,30 @@
+# TLAPS/Veil SMT comparison for TendermintAgreement.lean (see PORTING_NOTES.md).
+# TendermintAgreementSmt.tla is ours: the named ASSUME, the port's added assumptions, and sort facts only.
+sources = [
+  "reference/TendermintAcc_004_draft.tla",
+  "reference/typedefs.tla",
+  "reference/smt/TendermintAgreementSmt.tla",
+]
+imports = ["TendermintAgreementSmt"]
+facts = ["SourceN", "Added", "ConstantSorts"]
+expand = ["AllProcs", "Rounds", "NilRound", "RoundsOrNil", "Values", "NilValue", "ValuesOrNil", "Id",
+          "IsValid", "THRESHOLD1", "THRESHOLD2", "ProposeMsgs", "PreMsgs"]
+init = { formula = "Init", expand = ["Init", "AllFaultyProposals", "AllFaultyPrevotes", "AllFaultyPrecommits",
+                                     "BenignRoundsInMessages"] }
+context = { formula = "StateSorts", expand = ["StateSorts"] }
+
+[actions]
+InsertProposal = { formula = '\E p \in Corr : InsertProposal(p)', expand = ["InsertProposal", "BroadcastProposal"] }
+UponProposalInPropose = { formula = '\E p \in Corr : UponProposalInPropose(p)', expand = ["UponProposalInPropose", "BroadcastPrevote"] }
+UponProposalInProposeAndPrevote = { formula = '\E p \in Corr : UponProposalInProposeAndPrevote(p)', expand = ["UponProposalInProposeAndPrevote", "BroadcastPrevote"] }
+UponQuorumOfPrevotesAny = { formula = '\E p \in Corr : UponQuorumOfPrevotesAny(p)', expand = ["UponQuorumOfPrevotesAny", "BroadcastPrecommit"] }
+UponProposalInPrevoteOrCommitAndPrevote = { formula = '\E p \in Corr : UponProposalInPrevoteOrCommitAndPrevote(p)', expand = ["UponProposalInPrevoteOrCommitAndPrevote", "BroadcastPrecommit"] }
+UponQuorumOfPrecommitsAny = { formula = '\E p \in Corr : UponQuorumOfPrecommitsAny(p)', expand = ["UponQuorumOfPrecommitsAny", "StartRound"] }
+UponProposalInPrecommitNoDecision = { formula = '\E p \in Corr : UponProposalInPrecommitNoDecision(p)', expand = ["UponProposalInPrecommitNoDecision"] }
+OnTimeoutPropose = { formula = '\E p \in Corr : OnTimeoutPropose(p)', expand = ["OnTimeoutPropose", "BroadcastPrevote"] }
+OnQuorumOfNilPrevotes = { formula = '\E p \in Corr : OnQuorumOfNilPrevotes(p)', expand = ["OnQuorumOfNilPrevotes", "BroadcastPrecommit"] }
+OnRoundCatchup = { formula = '\E p \in Corr : OnRoundCatchup(p)', expand = ["OnRoundCatchup", "StartRound"] }
+
+[properties]
+Agreement = { formula = "Agreement", expand = ["Agreement"] }
+Validity = { formula = "Validity", expand = ["Validity"] }

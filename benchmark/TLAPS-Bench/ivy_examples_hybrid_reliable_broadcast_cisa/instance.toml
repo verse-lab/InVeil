@@ -1,0 +1,6 @@
+theory = "IvyReliableBroadcastConcrete.configuredTheory"
+
+[sorts]
+node = { size = 5 }
+quorumA = { size = 1 }
+quorumB = { size = 1 }

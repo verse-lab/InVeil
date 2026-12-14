@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "PaxosTuringVotingConcreteTheorems",
+    "model": "Theorems.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "TheoremsExecution.lean",
+      "profile": "Validate.theorems.check.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_PaxosHowToWinATuringAward/Voting_proof.tla",
+    "units": {
+      "AllSafeAtZero_T": "tlaplus_examples_PaxosHowToWinATuringAward/Voting_proof_AllSafeAtZero_T.tla",
+      "ChoosableThm_T": "tlaplus_examples_PaxosHowToWinATuringAward/Voting_proof_ChoosableThm_T.tla",
+      "ShowsSafety_T": "tlaplus_examples_PaxosHowToWinATuringAward/Voting_proof_ShowsSafety_T.tla"
+    }
+  },
+  "validation": {
+    "profile": "Validate.theorems.check.lean"
+  }
+}

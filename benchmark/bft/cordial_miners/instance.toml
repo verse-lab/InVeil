@@ -1,0 +1,13 @@
+# The TLC instance reference/tlc/MC_n2.cfg: Proc = 1..2 as proc 0..1, f = 0, w = 1 (rounds 0..5,
+# wave 1), Blocks = {"Empty", "b1"} as block 1 and block 0, ChooseLeader(1) = 2 (proc 1).
+# VertexSet is the cfg's MCVertexSet: the round-0 DummyVertex(q), and at each round 1..5 the vertex of
+# each source with block b1 and the round-before vertices as parents, Support's `Vx 2 1`.
+instantiation = "CordialMinersConcrete.n2w1Sorts"
+theory = "CordialMinersConcrete.n2w1Theory"
+
+[sorts]
+proc = { size = 2 }
+rnd = { size = 6 }
+wave = { size = 1 }
+block = { size = 2 }
+vertex = { ref = "CordialMinersConcrete.VxN2W1" }

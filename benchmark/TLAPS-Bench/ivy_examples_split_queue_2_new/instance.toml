@@ -1,0 +1,4 @@
+theory = "IvySplitQueue.configuredTheory"
+
+[sorts]
+index = { size = 3 }

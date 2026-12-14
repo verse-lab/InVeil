@@ -1,0 +1,11 @@
+sources = ["QuicksortModel.tla", "QuicksortDefs.tla"]
+imports = ["QuicksortDefs"]
+facts = ["ValAssump"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'seq \in Seq(Int) /\ seq0 \in Seq(Int) /\ U \subseteq SUBSET Int /\ pc \in {"a", "Done"}', expand = [] }
+
+[actions]
+a = { formula = "a", expand = ["a", "Partitions", "Automorphisms", "PermsOf", "Max", "Min"] }
+
+[properties]
+PCorrect = { formula = "PCorrect", expand = ["PCorrect", "PermsOf", "Automorphisms"] }

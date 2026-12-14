@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "PetersonPetersonConcrete",
+    "model": "Peterson.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "Liveness"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "Peterson/Peterson.tla",
+    "units": {
+      "MutualExclusion": "Peterson/Peterson_MutualExclusion.tla",
+      "Liveness": "Peterson/Peterson_Liveness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/Peterson/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "temporal_profile": "Validate.liveness.check.lean"
+  }
+}

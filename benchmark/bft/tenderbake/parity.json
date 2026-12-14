@@ -1,0 +1,61 @@
+{
+  "matched": true,
+  "depth": 5,
+  "inputs": {
+    "reference/Tenderbake.tla": "33fafbb598da91680065a6024eb187e9e671593cd796e4bd8976ecc8f9d85e1d",
+    "reference/Hash.tla": "7813064c1268e3583d458f4f565e7af8c7fa491f31c3b2cb1badaeff392141a0",
+    "reference/MC_safety.tla": "fc9f841f6f9c5275f620677d22c271e91ec1c9f39bb990fe6dbc5622da7520a2",
+    "MC_parity.tla": "eee22f12d88bc92b8c9100c5ab267b32c21cf55e2f679771af2bd1b7e79783c3",
+    "tlc.cfg": "79bb103445c5112350b3df377e1442b02666f549e2d990f0e29e7a71e80dbf96",
+    "Tenderbake.lean": "0aaa6f5811e01889d1fc49fee28fa88327a2680ec0bc9816c4d50473e1285e22",
+    "Validate.check.lean": "50e9ee6f4cd866b691698366263cc65d5d38f3c17b3343eaf399adbdf86a7b14",
+    "Support.lean": "4496a2cf7b7b80e9ae6f628fda2c5d3b7a15a5c1bf15778f53dcf20d0c748a60"
+  },
+  "tlc": {
+    "version": "2026.11.19.180144 (rev: bc1b506)",
+    "jar_sha256": "fdffef247f563ef6edbfd44958d2a82db79e7564e07cb673262d896353fa6713",
+    "levels": [
+      1,
+      11,
+      83,
+      642,
+      4489,
+      27116
+    ],
+    "distinct_through_bound": 32342,
+    "level_offset": 1,
+    "violated": null
+  },
+  "veil": {
+    "levels": [
+      1,
+      11,
+      83,
+      642,
+      4489,
+      27116
+    ],
+    "distinct_through_bound": 32342,
+    "status": "no_violation_found",
+    "exhaustive": false,
+    "errors": [],
+    "action_coverage": {
+      "Propose": 38653,
+      "Propose_handle": 235614,
+      "Preendorse": 16570,
+      "Preendorse_handle": 70074,
+      "Endorse": 689,
+      "Endorse_handle": 55110,
+      "Endorse_advance": 32672,
+      "ObserveP_handle": 55397,
+      "ObserveP_PE_handle": 55397,
+      "ObserveP_PE": 55762,
+      "ObservePE_handle": 32933,
+      "ObservePE_E_handle": 32933,
+      "ObservePE_E": 40131,
+      "ObserveE": 28109,
+      "ObserveE_advance": 33479,
+      "OnTimeoutPullChain": 161715
+    }
+  }
+}

@@ -1,0 +1,4 @@
+theory = "GermanControlConcrete.configuredTheory"
+
+[sorts]
+node = { size = 2 }

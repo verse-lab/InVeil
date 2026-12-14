@@ -1,0 +1,4 @@
+theory = "MissionariesAndCannibalsProofConcrete.configuredTheory"
+
+[sorts]
+person = { size = 6 }

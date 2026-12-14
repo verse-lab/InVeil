@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "GermanControlConcrete",
+    "model": "GermanControl.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "84344c86410c31dd06f3b145228210bb46c8d0cf",
+    "module": "tlaplus_examples_GermanProtocol/GermanControlBenchmarks.tla",
+    "units": {
+      "Coherence": "tlaplus_examples_GermanProtocol/GermanControlBenchmarks_Coherence.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_GermanProtocol/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

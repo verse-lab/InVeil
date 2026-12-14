@@ -1,0 +1,10 @@
+# An instance for the mypyvy comparison (PORTING_NOTES.md): node 0..1 (the one quorum is both nodes,
+# MinQuorum (Fin 2)), value 0..1, round 0..2 with none = round 0 and le the order of Fin 3.
+instantiation = "PaxosEpr.n2v2r3Sorts"
+theory = "PaxosEpr.n2v2r3Theory"
+
+[sorts]
+node = { size = 2 }
+value = { size = 2 }
+quorum = { ref = "MinQuorum", args = ["node"] }
+round = { size = 3 }

@@ -1,0 +1,23 @@
+[
+  {"action": "ChangeConfiguration", "args": {"i": 0}, "after": "retiringConfiguration", "within": 1},
+  {"action": "SignCommittableMessages", "args": {"i": 0}, "within": 1},
+  {"action": "AppendEntries", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvAppendEntriesRequest", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvAppendEntriesResponse", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "AppendEntries", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvAppendEntriesRequest", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvAppendEntriesResponse", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "AdvanceCommitIndex", "args": {"i": 0}, "within": 1},
+  {"action": "AppendEntries", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvAppendEntriesRequest", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvAppendEntriesResponse", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "AppendRetiredCommitted", "args": {"i": 0}, "within": 1},
+  {"action": "SignCommittableMessages", "args": {"i": 0}, "within": 1},
+  {"action": "AppendEntries", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvAppendEntriesRequest", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvAppendEntriesResponse", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "AppendEntries", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvAppendEntriesRequest", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvAppendEntriesResponse", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "AdvanceCommitIndex", "args": {"i": 0}, "within": 1, "after": "retirementCompletedInScenario"}
+]

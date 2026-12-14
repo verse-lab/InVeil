@@ -1,0 +1,11 @@
+theory = "CahillSSI.CahillExecution.configuredTheory"
+
+[sorts]
+txn = { size = 3 }
+key = { size = 1 }
+event = { ref = "CahillSSI.CahillExecution.event" }
+historySeq = { ref = "CahillSSI.CahillExecution.historySeq" }
+txnSet = { ref = "CahillSSI.CahillExecution.txnSet" }
+lockMap = { ref = "CahillSSI.CahillExecution.lockMap" }
+waitMap = { ref = "CahillSSI.CahillExecution.waitMap" }
+txnPath = { ref = "CahillSSI.CahillExecution.txnPath" }

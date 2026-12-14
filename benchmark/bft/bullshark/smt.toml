@@ -1,0 +1,38 @@
+# TLAPS/Veil SMT comparison for Bullshark.lean (see PORTING_NOTES.md): every action of Next.
+# The TLAPS side is the repaired copy of the source (reference/tlc/EventuallySyncBullSharkSpecifcation.tla,
+# with INSTANCE GPCOrderingSpecification, v.edges and u.edges read as strongedges, Next's receive
+# quantifier over all of ProcessorSet, and NextRoundTn without UNCHANGED LeaderConsensus!vars) with
+# its three RECURSIVE operators declared as constants with their definitions as ASSUMEs
+# (reference/smt/BullsharkNoRec.tla: tlapm stops on RECURSIVE), the leader-consensus module and
+# SequenceOps. BullsharkSmt.tla is ours: the named ASSUMEs, the added assumption and sort facts only.
+sources = [
+  "reference/smt/BullsharkNoRec.tla",
+  "reference/GPCOrderingSpecification.tla",
+  "reference/SequenceOps.tla",
+  "reference/smt/BullsharkSmt.tla",
+]
+imports = ["BullsharkSmt"]
+facts = ["SourceAssumes", "Added", "ConstantSorts", "UntilRoundVertexDef", "PathDef", "StrongPathDef"]
+expand = ["f", "ProcessorSet", "WaveSet", "RoundSet", "VertexSet", "ZeroRoundVertexSet", "ZeroRoundVertex", "NilVertex", "InAddedVertex",
+          "UntilAddedVertex", "NoPathVertices", "WaveLeader", "ReachableWaveLeaders", "CreateVertex",
+          "Broadcast", "TryCommiting", "LeaderConsensus!vars", "LeaderConsensus!max",
+          "LeaderConsensus!ProcessorSet", "LeaderConsensus!WaveSet"]
+init = { formula = "Init", expand = ["Init", "InitBlocksToPropose", "InitBroadcastNetwork", "InitBroadcastRecord",
+         "InitBuffer", "InitDag", "InitRound", "InitFaulty", "LeaderConsensus!Init",
+         "LeaderConsensus!InitCommitWithRef", "LeaderConsensus!InitDecidedWave",
+         "LeaderConsensus!InitLeaderReachability", "LeaderConsensus!InitLeaderSeq",
+         "LeaderConsensus!InitFaulty"] }
+context = { formula = "StateSorts", expand = ["StateSorts", "Blocks", "Vtx"] }
+
+[actions]
+ProposeTn = { formula = '\E p \in ProcessorSet, b \in BlockSet : ProposeTn(p, b)', expand = ["ProposeTn"] }
+NextRoundTn = { formula = '\E p \in ProcessorSet : (\E b \in BlockSet : TRUE) /\ NextRoundTn(p)', expand = ["NextRoundTn", "LeaderConsensus!UpdateDecidedWaveTn"] }
+ReceiveVertexTn = { formula = '\E p \in ProcessorSet : \E q \in ProcessorSet, r \in RoundSet, v \in VertexSet : (\E b \in BlockSet : TRUE) /\ ReceiveVertexTn(p, q, r, v)', expand = ["ReceiveVertexTn"] }
+AddVertexTn = { formula = '\E p \in ProcessorSet, v \in VertexSet : (\E b \in BlockSet : TRUE) /\ AddVertexTn(p, v)', expand = ["AddVertexTn", "LeaderConsensus!UpdateWaveTn"] }
+ProcessFailureTn = { formula = '\E p \in ProcessorSet : (\E b \in BlockSet : TRUE) /\ ProcessFailureTn(p)', expand = ["ProcessFailureTn", "LeaderConsensus!ProcessFailureTn"] }
+FaultyBcastTn = { formula = '\E p \in ProcessorSet, r \in RoundSet, v \in VertexSet : (\E b \in BlockSet : TRUE) /\ FaultyBcastTn(p, v, r)', expand = ["FaultyBcastTn"] }
+
+[properties]
+DagConsistency = { formula = "DagConsistency", expand = ["DagConsistency"] }
+LeaderConsistency = { formula = "LeaderConsistency", expand = ["LeaderConsistency", "LeaderConsensus!IsPrefix"] }
+LeaderMonotonicity = { formula = "LeaderMonotonicity", expand = ["LeaderMonotonicity", "LeaderConsensus!IsPrefix"] }

@@ -1,0 +1,607 @@
+import results.«TLAPS-Bench».proofs.«etcd-raft-safety-chain».Original
+
+veil module etcd_raft_v6
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 40000000
+set_option synthInstance.maxHeartbeats 1000000
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 4000000
+set_option synthInstance.maxHeartbeats 1000000
+
+private def maxInt (a b : Int) : Int := if a ≤ b then b else a
+private def minInt (a b : Int) : Int := if a ≤ b then a else b
+
+type server
+type serverSet
+type logSeq
+
+enum role = {Follower, Candidate, Leader}
+
+export etcd_raft_v0 (EntryKind)
+namespace EntryKind
+export etcd_raft_v0.EntryKind (ValueEntry ConfigEntry)
+end EntryKind
+
+export etcd_raft_v0 (MsgKind)
+namespace MsgKind
+export etcd_raft_v0.MsgKind (RequestVoteRequest RequestVoteResponse AppendEntriesRequest AppendEntriesResponse)
+end MsgKind
+
+export etcd_raft_v0 (SubKind)
+namespace SubKind
+export etcd_raft_v0.SubKind (App Heartbeat Snapshot NoSub)
+end SubKind
+
+export etcd_raft_v0 (Entry)
+namespace Entry
+export etcd_raft_v0.Entry (mk term kind val)
+end Entry
+
+type message
+
+immutable function makeMessage : MsgKind → SubKind → Int → Int → Int → Bool → Int → Int → logSeq → Int → Bool → Int → server → server → message
+immutable function mtype : message → MsgKind
+immutable function msubtype : message → SubKind
+immutable function mterm : message → Int
+immutable function mlastLogTerm : message → Int
+immutable function mlastLogIndex : message → Int
+immutable function mvoteGranted : message → Bool
+immutable function mprevLogIndex : message → Int
+immutable function mprevLogTerm : message → Int
+immutable function mentries : message → logSeq
+immutable function mcommitIndex : message → Int
+immutable function msuccess : message → Bool
+immutable function mmatchIndex : message → Int
+immutable function msource : message → server
+immutable function mdest : message → server
+
+-- A `commitHistory` record `[server |-> s, term |-> t, entries |-> e]`.
+type commitRec
+
+immutable function makeCommit : server → Int → logSeq → commitRec
+immutable function cserver : commitRec → server
+immutable function cterm : commitRec → Int
+immutable function centries : commitRec → logSeq
+
+-- An `electionHistory` record `[server |-> s, term |-> t, entries |-> e]`.
+type electionRec
+
+immutable function makeElection : server → Int → logSeq → electionRec
+immutable function eserver : electionRec → server
+immutable function eterm : electionRec → Int
+immutable function eentries : electionRec → logSeq
+
+/-! Finite server sets are `TLA.FinSet` (`VeilRefinement/TLA/FinSet.lean`):
+the operations membership, `{}`, insertion, removal, intersection and
+`Cardinality`; their laws are the `set_*` assumptions below. Hand proofs see
+`serverSet` as `Finset server` (`prove_on_instantiation` below); SMT sees the
+sort, the operations and the assumptions. `setIndex`
+and `setAt` number a set's members. -/
+instantiate ss : TLA.FinSet server serverSet
+-- Majority quorums of the fixed configuration `initServer`, abstracted to their intersection law.
+immutable relation quorum : serverSet → Bool
+/-! Logs are TLA+ sequences, `TLA.TSeq` (`VeilRefinement/TLA/Sequences.lean`):
+1-based, `SubSeq` of length max(0, hi-lo+1), reads outside a log's domain
+unspecified. Hand proofs see `logSeq` as `List Entry` (`prove_on_instantiation`
+below); SMT sees the sort and the sequence assumptions below. -/
+instantiate lq : TLA.TSeq Entry logSeq
+open TLA
+immutable function termAt : logSeq → Int → Int
+immutable function lastTermOf : logSeq → Int
+
+immutable individual initServer : serverSet
+-- The server `votedFor` / `durVotedFor` hold while their `…Def` bit is false
+-- (`Nil`).
+immutable individual nilServer : server
+
+type commitSet
+type electionSet
+instantiate committed : TLA.FinSet commitRec commitSet
+instantiate elected : TLA.FinSet electionRec electionSet
+
+-- Ghost: every message ever delivered (monotone), and the pending set.
+relation sentMsg : message → Bool
+relation pendMsg : message → Bool
+
+function currentTerm : server → Int
+function pcRole : server → role
+function votedFor : server → server
+relation votedForDef : server → Bool
+
+function logs : server → logSeq
+function commitIndex : server → Int
+
+function votesGranted : server → serverSet
+
+function matchIndex : server → server → Int
+
+function durTerm : server → Int
+function durVotedFor : server → server
+relation durVotedForDef : server → Bool
+function durLogLen : server → Int
+function durLogEntries : server → logSeq
+function durCommitIndex : server → Int
+
+-- `VARIABLE commitHistory, electionHistory`: sets of
+-- `[server |-> s, term |-> t, entries |-> e]` records.
+individual commits : commitSet
+individual elections : electionSet
+
+-- Lean's default instances do not reach this fourteen-argument field.
+private abbrev MessageConstructor (server logSeq message : Type) :=
+  MsgKind → SubKind → Int → Int → Int → Bool → Int → Int → logSeq →
+    Int → Bool → Int → server → server → message
+
+local instance {server logSeq message : Type} [Inhabited message] :
+    Inhabited (MessageConstructor server logSeq message) :=
+  ⟨fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ => default⟩
+
+local instance {server logSeq message : Type} [Nonempty message] :
+    Nonempty (MessageConstructor server logSeq message) := by
+  obtain ⟨m⟩ := (inferInstance : Nonempty message)
+  exact ⟨fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ => m⟩
+
+#gen_state
+
+prove_on_instantiation { logSeq := List etcd_raft_v0.Entry, serverSet := Finset server }
+
+ghost relation commitHistory (c : commitRec) := FinSet.mem c commits
+ghost relation electionHistory (e : electionRec) := FinSet.mem e elections
+
+attribute [local nextSimp, local smtSimp] commitHistory electionHistory
+
+assumption [commits_empty] ∀ c : commitRec, ¬ FinSet.mem c (FinSet.empty : commitSet)
+assumption [commits_insert] ∀ (h : commitSet) (c d : commitRec),
+  FinSet.mem d (FinSet.insert c h) ↔ d = c ∨ FinSet.mem d h
+assumption [elections_empty] ∀ e : electionRec, ¬ FinSet.mem e (FinSet.empty : electionSet)
+assumption [elections_insert] ∀ (h : electionSet) (e f : electionRec),
+  FinSet.mem f (FinSet.insert e h) ↔ f = e ∨ FinSet.mem f h
+
+assumption [message_fields] ∀ tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest,
+  mtype (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = tag ∧
+  msubtype (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = subtype ∧
+  mterm (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = term ∧
+  mlastLogTerm (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = lastLogTerm ∧
+  mlastLogIndex (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = lastLogIndex ∧
+  mvoteGranted (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = voteGranted ∧
+  mprevLogIndex (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = prevLogIndex ∧
+  mprevLogTerm (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = prevLogTerm ∧
+  mentries (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = entries ∧
+  mcommitIndex (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = commitIndex ∧
+  msuccess (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = success ∧
+  mmatchIndex (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = matchIndex ∧
+  msource (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = source ∧
+  mdest (makeMessage tag subtype term lastLogTerm lastLogIndex voteGranted prevLogIndex prevLogTerm entries commitIndex success matchIndex source dest) = dest
+
+assumption [commitRec_fields] ∀ cserverArg ctermArg centriesArg,
+  cserver (makeCommit cserverArg ctermArg centriesArg) = cserverArg ∧
+  cterm (makeCommit cserverArg ctermArg centriesArg) = ctermArg ∧
+  centries (makeCommit cserverArg ctermArg centriesArg) = centriesArg
+
+assumption [electionRec_fields] ∀ eserverArg etermArg eentriesArg,
+  eserver (makeElection eserverArg etermArg eentriesArg) = eserverArg ∧
+  eterm (makeElection eserverArg etermArg eentriesArg) = etermArg ∧
+  eentries (makeElection eserverArg etermArg eentriesArg) = eentriesArg
+
+assumption [quorum_intersect] ∀ (A B : serverSet), quorum A → quorum B →
+  ∃ s : server, FinSet.mem s A ∧ FinSet.mem s B
+
+assumption [set_empty] ∀ x : server, ¬ FinSet.mem x (FinSet.empty : serverSet)
+assumption [set_insert] ∀ (x y : server) (s : serverSet), FinSet.mem x (FinSet.insert y s) ↔ x = y ∨ FinSet.mem x s
+
+assumption [seq_length_nonneg] ∀ (s : logSeq), 0 ≤ TSeq.len s
+assumption [seq_empty_length] TSeq.len (TSeq.empty : logSeq) = 0
+assumption [seq_append_length] ∀ (s : logSeq) e, TSeq.len (TSeq.append s e) = TSeq.len s + 1
+assumption [seq_append_before] ∀ (s : logSeq) e (k : Int), 1 ≤ k → k ≤ TSeq.len s →
+  TSeq.nth (TSeq.append s e) k = TSeq.nth s k
+assumption [seq_append_last] ∀ (s : logSeq) e, TSeq.nth (TSeq.append s e) (TSeq.len s + 1) = e
+assumption [seq_concat_length] ∀ (s t : logSeq), TSeq.len (TSeq.concat s t) = TSeq.len s + TSeq.len t
+assumption [seq_concat_left] ∀ (s t : logSeq) (k : Int), 1 ≤ k → k ≤ TSeq.len s →
+  TSeq.nth (TSeq.concat s t) k = TSeq.nth s k
+assumption [seq_concat_right] ∀ (s t : logSeq) (k : Int), TSeq.len s < k → k ≤ TSeq.len s + TSeq.len t →
+  TSeq.nth (TSeq.concat s t) k = TSeq.nth t (k - TSeq.len s)
+assumption [subseq_length] ∀ (s : logSeq) lo hi, 0 ≤ hi - lo + 1 → TSeq.len (TSeq.subSeq s lo hi) = hi - lo + 1
+assumption [subseq_length_empty] ∀ (s : logSeq) lo hi, hi - lo + 1 < 0 → TSeq.len (TSeq.subSeq s lo hi) = 0
+
+-- The totalized read also ties together repeated out-of-domain source reads.
+assumption [subseq_entry_total] ∀ (s : logSeq) lo hi (k : Int), 1 ≤ k → k ≤ hi - lo + 1 →
+  TSeq.nth (TSeq.subSeq s lo hi) k = TSeq.nth s (lo + k - 1)
+
+-- Plain source application keeps its uninterpreted out-of-domain result.
+assumption [term_at_def] ∀ l i, termAt l i = (TSeq.nth l i).term
+-- The source explicitly specifies zero only for LastTerm(<<>>).
+assumption [last_term_def] ∀ l, lastTermOf l = if TSeq.len l = 0 then 0 else termAt l (TSeq.len l)
+
+theory ghost relation isPrefixSeq (a b : logSeq) :=
+  TSeq.len a ≤ TSeq.len b ∧ ∀ k : Int, 1 ≤ k → k ≤ TSeq.len a → TSeq.nth a k = TSeq.nth b k
+theory ghost relation hasNoConflict (l ents : logSeq) (index : Int) :=
+  index ≤ TSeq.len l + 1 ∧ ∀ k : Int, 1 ≤ k → k ≤ TSeq.len ents →
+    index + k - 1 ≤ TSeq.len l → (TSeq.nth l (index + k - 1)).term = (TSeq.nth ents k).term
+
+after_init {
+  sentMsg M := false
+  pendMsg M := false
+  currentTerm S := (0 : Int)
+  pcRole S := Follower
+  votedFor S := nilServer
+  votedForDef S := false
+  logs S := TSeq.empty
+  commitIndex S := (0 : Int)
+  votesGranted S := FinSet.empty
+  matchIndex S T := (0 : Int)
+  -- `InitDurableState` mirrors the state just established.
+  durTerm S := (0 : Int)
+  durVotedFor S := nilServer
+  durVotedForDef S := false
+  durLogLen S := (0 : Int)
+  durLogEntries S := TSeq.empty
+  durCommitIndex S := (0 : Int)
+  -- `Init == ProtocolInit /\ commitHistory = {} /\ electionHistory = {}`
+  commits := FinSet.empty
+  elections := FinSet.empty
+}
+
+action Timeout (i : server) {
+  require pcRole i = Follower ∨ pcRole i = Candidate
+  require FinSet.mem i initServer
+  pcRole i := Candidate
+  currentTerm i := (currentTerm i + 1 : Int)
+  votedFor i := i
+  votedForDef i := true
+  votesGranted i := FinSet.empty
+}
+
+action RequestVote (i : server) (j : server) {
+  require pcRole i = Candidate
+  require FinSet.mem j initServer
+  if i ≠ j then
+    let sent : message :=
+      makeMessage (.RequestVoteRequest) (.NoSub) (currentTerm i) (lastTermOf (logs i)) (TSeq.len (logs i)) false 0 0 TSeq.empty 0 false 0 i j
+    pendMsg sent := true
+  else
+    let sent : message :=
+      makeMessage (.RequestVoteResponse) (.NoSub) (currentTerm i) 0 0 true 0 0 TSeq.empty 0 false 0 i i
+    pendMsg sent := true
+}
+
+-- `AppendEntries(i, j, <<b,e>>)` for `b, e ∈ matchIndex[i][j]+1 .. Len(log[i])+1`.
+-- The two range endpoints are existentially chosen in `NextAsync`, so they are
+-- `:|` bindings rather than action parameters.
+action AppendEntries (i : server) (j : server) {
+  let b : Int :| matchIndex i j + 1 ≤ b ∧ b ≤ TSeq.len (logs i) + 1
+  let e : Int :| matchIndex i j + 1 ≤ e ∧ e ≤ TSeq.len (logs i) + 1
+  require b ≤ e
+  require i ≠ j
+  require pcRole i = Leader
+  require FinSet.mem j initServer
+  let prevLogIndex : Int := b - 1
+  let prevLogTerm : Int := if prevLogIndex > 0 ∧ prevLogIndex ≤ TSeq.len (logs i)
+                     then termAt (logs i) prevLogIndex else 0
+  let lastEntry : Int := if TSeq.len (logs i) ≤ e - 1 then TSeq.len (logs i) else e - 1
+  let sent : message :=
+    makeMessage (.AppendEntriesRequest) (.App) (currentTerm i) 0 0 false prevLogIndex prevLogTerm (TSeq.subSeq (logs i) b lastEntry) (if commitIndex i ≤ lastEntry then commitIndex i else lastEntry) false 0 i j
+  pendMsg sent := true
+}
+
+-- `Heartbeat(i, j)` is the helper at range `<<1,1>>`: `prevLogIndex = 0`,
+-- `lastEntry = 0`, no entries, and the heartbeat commit rule.
+action Heartbeat (i : server) (j : server) {
+  require i ≠ j
+  require pcRole i = Leader
+  require FinSet.mem j initServer
+  let sent : message :=
+    makeMessage (.AppendEntriesRequest) (.Heartbeat) (currentTerm i) 0 0 false 0 0 TSeq.empty (if commitIndex i ≤ matchIndex i j then commitIndex i else matchIndex i j) false 0 i j
+  pendMsg sent := true
+}
+
+-- `SendSnapshot(i, j, index)` is the helper at range `<<1, index+1>>`.
+action SendSnapshot (i : server) (j : server) {
+  let index : Int :| 1 ≤ index ∧ index ≤ commitIndex i
+  require i ≠ j
+  require pcRole i = Leader
+  require FinSet.mem j initServer
+  let lastEntry : Int := if TSeq.len (logs i) ≤ index then TSeq.len (logs i) else index
+  let sent : message :=
+    makeMessage (.AppendEntriesRequest) (.Snapshot) (currentTerm i) 0 0 false 0 0 (TSeq.subSeq (logs i) 1 lastEntry) (if commitIndex i ≤ lastEntry then commitIndex i else lastEntry) false 0 i j
+  pendMsg sent := true
+}
+
+action AppendEntriesToSelf (i : server) {
+  require pcRole i = Leader
+  let sent : message :=
+    makeMessage (.AppendEntriesResponse) (.App) (currentTerm i) 0 0 false 0 0 TSeq.empty 0 true (TSeq.len (logs i)) i i
+  pendMsg sent := true
+}
+
+action BecomeLeader (i : server) {
+  require pcRole i = Candidate
+  -- `votesGranted[i] ∈ Quorum(GetConfig(i))`
+  require quorum (votesGranted i)
+  pcRole i := Leader
+  matchIndex i J := (if J = i then TSeq.len (logs i) else 0 : Int)
+  -- RecordEvents: `i` goes from `Candidate` (`# Leader`) to `Leader`, and no
+  -- other server's `state` changes. `currentTerm` and `log` are unchanged,
+  -- so their primed values are the current ones. No `commitIndex` changes.
+  let event : electionRec :=
+    makeElection i (currentTerm i) (logs i)
+  elections := FinSet.insert event elections
+}
+
+-- `NextAsync` instantiates `ClientRequest(i, 0)` only.
+action ClientRequest (i : server) {
+  require pcRole i = Leader
+  logs i := TSeq.append (logs i) { term := currentTerm i, kind := .ValueEntry, val := 0 }
+}
+
+action AdvanceCommitIndex (i : server) {
+  require pcRole i = Leader
+  -- Any quorum-matched index (the maximal one in the target).
+  let n : Int :| 0 ≤ n ∧ n ≤ TSeq.len (logs i) ∧ (n = 0 ∨
+    ∃ Q : serverSet, quorum Q ∧ ∀ k, FinSet.mem k Q → matchIndex i k ≥ n)
+  let newCommitIndex : Int := if n ≠ 0 ∧ termAt (logs i) n = currentTerm i then n else commitIndex i
+  let oldCommit : Int := commitIndex i
+  commitIndex i := (if commitIndex i ≤ newCommitIndex then newCommitIndex else commitIndex i : Int)
+  if commitIndex i > oldCommit then
+    let event : commitRec :=
+      makeCommit i (currentTerm i) (TSeq.subSeq (logs i) 1 (commitIndex i))
+    commits := FinSet.insert event commits
+}
+
+action Ready (i : server) {
+  -- PersistState(i)
+  durTerm i := currentTerm i
+  durVotedFor i := votedFor i
+  durVotedForDef i := votedForDef i
+  durLogLen i := TSeq.len (logs i)
+  durLogEntries i := logs i
+  durCommitIndex i := commitIndex i
+  -- SendPendingMessages(i) moves every pending copy from this source.
+  sentMsg M := sentMsg M ∨ (pendMsg M ∧ msource M = i)
+  pendMsg M := pendMsg M ∧ msource M ≠ i
+}
+
+-- `BecomeFollowerOfTerm(i, currentTerm[i])`: the term is unchanged, so
+-- `votedFor` is too.
+action StepDownToFollower (i : server) {
+  require pcRole i = Leader ∨ pcRole i = Candidate
+  pcRole i := Follower
+}
+
+action Restart (i : server) {
+  let oldCommit : Int := commitIndex i
+  pcRole i := Follower
+  votesGranted i := FinSet.empty
+  matchIndex i J := (0 : Int)
+  pendMsg M := pendMsg M ∧ msource M ≠ i
+  currentTerm i := durTerm i
+  commitIndex i := durCommitIndex i
+  votedFor i := durVotedFor i
+  votedForDef i := durVotedForDef i
+  logs i := durLogEntries i
+  -- RecordEvents, read on the post-state: `commitIndex'[i]`,
+  -- `currentTerm'[i]` and `log'[i]` are the durable copies just restored.
+  -- `state'[i] = Follower`, so no election is recorded.
+  if commitIndex i > oldCommit then
+    let event : commitRec :=
+      makeCommit i (currentTerm i) (TSeq.subSeq (logs i) 1 (commitIndex i))
+    commits := FinSet.insert event commits
+}
+
+/-! `ReceiveDirect(m)`. `UpdateTerm` applies to every message type and is
+disjoint from the handlers, which all require `(mterm m) ≤ currentTerm[i]`. The
+handlers themselves are split into one action per source disjunct wherever the
+disjuncts can overlap. -/
+
+action Receive_UpdateTerm {
+  let m : message :| sentMsg m
+  let i := (mdest m)
+  require (mterm m) > currentTerm i
+  let oldTerm := currentTerm i
+  currentTerm i := (mterm m)
+  pcRole i := Follower
+  if oldTerm ≠ (mterm m) then
+    votedFor i := nilServer
+    votedForDef i := false
+  -- `messages` is unchanged, so `m` can still be processed.
+}
+
+action Receive_HandleRequestVoteRequest {
+  let m : message :| sentMsg m
+  require (mtype m) = .RequestVoteRequest
+  let i := (mdest m)
+  let j := (msource m)
+  require (mterm m) ≤ currentTerm i
+  let logOk := if (mlastLogTerm m) > lastTermOf (logs i) ∨
+    ((mlastLogTerm m) = lastTermOf (logs i) ∧ (mlastLogIndex m) ≥ TSeq.len (logs i)) then true else false
+  let grant := if (mterm m) = currentTerm i ∧ logOk ∧
+    (¬ votedForDef i ∨ votedFor i = j) then true else false
+  let sent : message :=
+    makeMessage (.RequestVoteResponse) (.NoSub) (currentTerm i) 0 0 grant 0 0 TSeq.empty 0 false 0 i j
+  pendMsg sent := true
+  if grant then
+    votedFor i := j
+    votedForDef i := true
+}
+
+action Receive_HandleRequestVoteResponse {
+  let m : message :| sentMsg m
+  require (mtype m) = .RequestVoteResponse
+  let i := (mdest m)
+  let j := (msource m)
+  require (mterm m) = currentTerm i
+  if (mvoteGranted m) then
+    votesGranted i := FinSet.insert j (votesGranted i)
+}
+
+action Receive_HandleAppendEntriesResponse {
+  let m : message :| sentMsg m
+  require (mtype m) = .AppendEntriesResponse
+  let i := (mdest m)
+  let j := (msource m)
+  require (mterm m) = currentTerm i
+  if (msuccess m) then
+    matchIndex i j := (if matchIndex i j ≤ mmatchIndex m then mmatchIndex m else matchIndex i j : Int)
+}
+
+action Receive_RejectAppendEntriesRequest {
+  let m : message :| sentMsg m
+  require (mtype m) = .AppendEntriesRequest
+  let i := (mdest m)
+  let j := (msource m)
+  require (mterm m) ≤ currentTerm i
+  let logOk := if (mprevLogIndex m) = 0 ∨
+    ((mprevLogIndex m) > 0 ∧ (mprevLogIndex m) ≤ TSeq.len (logs i) ∧
+     (mprevLogTerm m) = termAt (logs i) (mprevLogIndex m)) then true else false
+  require (mterm m) < currentTerm i ∨
+    ((mterm m) = currentTerm i ∧ pcRole i = Follower ∧ ¬ logOk)
+  let sent : message :=
+    makeMessage (.AppendEntriesResponse) (.App) (currentTerm i) 0 0 false 0 0 TSeq.empty 0 false 0 i j
+  pendMsg sent := true
+}
+
+-- `ReturnToFollowerState` leaves `messageVars` unchanged: the request stays in
+-- the bag.
+action Receive_ReturnToFollowerState {
+  let m : message :| sentMsg m
+  require (mtype m) = .AppendEntriesRequest
+  let i := (mdest m)
+  require (mterm m) ≤ currentTerm i
+  require (mterm m) = currentTerm i
+  require pcRole i = Candidate
+  pcRole i := Follower
+}
+
+action Receive_AppendEntriesAlreadyDone {
+  let m : message :| sentMsg m
+  require (mtype m) = .AppendEntriesRequest
+  let i := (mdest m)
+  let j := (msource m)
+  require (mterm m) ≤ currentTerm i
+  let logOk := if (mprevLogIndex m) = 0 ∨
+    ((mprevLogIndex m) > 0 ∧ (mprevLogIndex m) ≤ TSeq.len (logs i) ∧
+     (mprevLogTerm m) = termAt (logs i) (mprevLogIndex m)) then true else false
+  require (mterm m) = currentTerm i
+  require pcRole i = Follower
+  require logOk
+  let index : Int := (mprevLogIndex m) + 1
+  let oldCommit : Int := commitIndex i
+  require index ≤ oldCommit ∨
+    (index > oldCommit ∧
+      ((mentries m) = TSeq.empty ∨
+        ((mentries m) ≠ TSeq.empty ∧
+         (mprevLogIndex m) + TSeq.len (mentries m) ≤ TSeq.len (logs i) ∧
+         hasNoConflict (logs i) (mentries m) index)))
+  if index ≤ oldCommit then
+    if (msubtype m) = .Heartbeat then
+      commitIndex i := (if oldCommit ≤ mcommitIndex m then mcommitIndex m else oldCommit : Int)
+  else
+    let cand : Int := if mcommitIndex m ≤ (mprevLogIndex m) + TSeq.len (mentries m)
+      then mcommitIndex m else (mprevLogIndex m) + TSeq.len (mentries m)
+    commitIndex i := (if oldCommit ≤ cand then cand else oldCommit : Int)
+  let sent : message :=
+    makeMessage (.AppendEntriesResponse) ((msubtype m)) (currentTerm i) 0 0 false 0 0 TSeq.empty 0 true (if (msubtype m) = .Heartbeat ∨ index > oldCommit then (mprevLogIndex m) + TSeq.len (mentries m) else oldCommit) i j
+  pendMsg sent := true
+  -- RecordEvents, read on the post-state (`currentTerm` and `log` unchanged).
+  if commitIndex i > oldCommit then
+    let event : commitRec :=
+      makeCommit i (currentTerm i) (TSeq.subSeq (logs i) 1 (commitIndex i))
+    commits := FinSet.insert event commits
+}
+
+action Receive_ConflictAppendEntriesRequest {
+  let m : message :| sentMsg m
+  require (mtype m) = .AppendEntriesRequest
+  let i := (mdest m)
+  require (mterm m) ≤ currentTerm i
+  let logOk := if (mprevLogIndex m) = 0 ∨
+    ((mprevLogIndex m) > 0 ∧ (mprevLogIndex m) ≤ TSeq.len (logs i) ∧
+     (mprevLogTerm m) = termAt (logs i) (mprevLogIndex m)) then true else false
+  require (mterm m) = currentTerm i
+  require pcRole i = Follower
+  require logOk
+  let index : Int := (mprevLogIndex m) + 1
+  require (mentries m) ≠ TSeq.empty
+  require index > commitIndex i
+  -- Negation of HasNoConflict: the gap is too large or an entry term differs.
+  require index > TSeq.len (logs i) + 1 ∨
+    ∃ k : Int, 1 ≤ k ∧ k ≤ TSeq.len (mentries m) ∧
+      (index + k - 1 ≤ TSeq.len (logs i) ∧
+        (TSeq.nth (logs i) (index + k - 1)).term ≠ (TSeq.nth (mentries m) k).term)
+  logs i := TSeq.subSeq (logs i) 1 (TSeq.len (logs i) - 1)
+}
+
+action Receive_NoConflictAppendEntriesRequest {
+  let m : message :| sentMsg m
+  require (mtype m) = .AppendEntriesRequest
+  let i := (mdest m)
+  require (mterm m) ≤ currentTerm i
+  let logOk := if (mprevLogIndex m) = 0 ∨
+    ((mprevLogIndex m) > 0 ∧ (mprevLogIndex m) ≤ TSeq.len (logs i) ∧
+     (mprevLogTerm m) = termAt (logs i) (mprevLogIndex m)) then true else false
+  require (mterm m) = currentTerm i
+  require pcRole i = Follower
+  require logOk
+  let index : Int := (mprevLogIndex m) + 1
+  require (mentries m) ≠ TSeq.empty
+  require index > commitIndex i
+  require hasNoConflict (logs i) (mentries m) index
+  -- Integer subtraction is the source arithmetic, without truncation.
+  logs i := TSeq.concat (logs i)
+    (TSeq.subSeq (mentries m) (TSeq.len (logs i) + 2 - index) (TSeq.len (mentries m)))
+}
+
+safety [LogInv]
+  ∀ (i j : server) (k : Int), 1 ≤ k → k ≤ commitIndex i → k ≤ commitIndex j →
+    TSeq.nth (logs i) k = TSeq.nth (logs j) k
+
+safety [MoreThanOneLeaderInv]
+  ∀ (i j : server),
+    currentTerm i = currentTerm j ∧ pcRole i = Leader ∧ pcRole j = Leader → i = j
+
+-- Maximum comparison expanded extensionally; empty index sets have max 0.
+safety [ElectionSafetyInv]
+  ∀ (i j : server) (n : Int), pcRole i = Leader → 1 ≤ n → n ≤ TSeq.len (logs j) →
+    termAt (logs j) n = currentTerm i → n ≤ TSeq.len (logs i) ∧ termAt (logs i) n = currentTerm i
+
+safety [LogMatchingInv]
+  ∀ (i j : server) (n k : Int), 1 ≤ k → k ≤ n → n ≤ TSeq.len (logs i) → n ≤ TSeq.len (logs j) →
+    termAt (logs i) n = termAt (logs j) n → TSeq.nth (logs i) k = TSeq.nth (logs j) k
+
+safety [QuorumLogInv]
+  ∀ (i : server) (S : serverSet), quorum S →
+    ∃ j, FinSet.mem j S ∧ commitIndex i ≤ TSeq.len (logs j) ∧
+      ∀ k : Int, 1 ≤ k → k ≤ commitIndex i → TSeq.nth (logs j) k = TSeq.nth (logs i) k
+
+-- `\E Q \in Quorum(GetConfig(i)) : \A j \in Q : …` is expanded as in
+-- `QuorumLogInv`.
+safety [MoreUpToDateCorrectInv]
+  ∀ (i : server) (Q : serverSet), quorum Q →
+    (∀ j, FinSet.mem j Q →
+      (lastTermOf (logs i) > lastTermOf (logs j) ∨
+       (lastTermOf (logs i) = lastTermOf (logs j) ∧ TSeq.len (logs i) ≥ TSeq.len (logs j)))) →
+    ∀ (j : server), commitIndex j ≤ TSeq.len (logs i) ∧
+      ∀ k : Int, 1 ≤ k → k ≤ commitIndex j → TSeq.nth (logs i) k = TSeq.nth (logs j) k
+
+-- `\A c \in commitHistory, e \in electionHistory :
+--     c.term < e.term => IsPrefix(c.entries, e.entries)`
+safety [LeaderCompletenessInv]
+  ∀ (c : commitRec), commitHistory c →
+    ∀ (e : electionRec), electionHistory e →
+    (cterm c) < (eterm e) → isPrefixSeq (centries c) (eentries e)
+
+safety [CommittedIsDurableInv]
+  ∀ (i : server), pcRole i = Leader → commitIndex i ≤ durLogLen i
+
+invariant [NumericDomains]
+  (∀ i, 0 ≤ currentTerm i ∧ 0 ≤ commitIndex i ∧
+    0 ≤ durTerm i ∧ 0 ≤ durLogLen i ∧ 0 ≤ durCommitIndex i) ∧
+  (∀ i j, 0 ≤ matchIndex i j) ∧
+  (∀ i (k : Int), 1 ≤ k → k ≤ TSeq.len (logs i) → 0 ≤ (TSeq.nth (logs i) k).term)
+
+#gen_spec
+
+#register_module
+
+end etcd_raft_v6

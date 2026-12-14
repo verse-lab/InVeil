@@ -1,0 +1,14 @@
+
+  unveil_named [free_means_unheld, held_seen]
+  case held_seen =>
+    intro _ N h
+    rcases h with h | h
+    · exact Or.inl h
+    · exact Or.inr (h_held_seen N h)
+  case unique_holder =>
+    intro hf _ N1 N2 h1 h2
+    rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
+    · exact h1 ▸ h2
+    · simp_all [h_free_means_unheld N2 hf]
+    · simp_all [h_free_means_unheld N1 hf]
+    · simp_all [h_free_means_unheld N1 hf]

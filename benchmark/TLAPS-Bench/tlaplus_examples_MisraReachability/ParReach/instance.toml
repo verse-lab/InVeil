@@ -1,0 +1,5 @@
+theory = "MisraParReachConcrete.configuredTheory"
+
+[sorts]
+node = { size = 3 }
+worker = { size = 2 }

@@ -1,0 +1,16 @@
+sources = ["AlternatingBit.tla", "AlternatingBit_proofDefs.tla", "AlternatingBitSmt.tla"]
+imports = ["AlternatingBitSmt"]
+init = { formula = "ABInit", expand = ["ABInit"] }
+context = { formula = "PortStateTypes", expand = ["PortStateTypes"] }
+
+[actions]
+SndNewValue = { formula = '\E d \in Data : SndNewValue(d)', expand = ["SndNewValue"] }
+ReSndMsg = { formula = "ReSndMsg", expand = ["ReSndMsg"] }
+RcvMsg = { formula = "RcvMsg", expand = ["RcvMsg"] }
+SndAck = { formula = "SndAck", expand = ["SndAck"] }
+RcvAck = { formula = "RcvAck", expand = ["RcvAck"] }
+LoseMsg = { formula = "LoseMsg", expand = ["LoseMsg", "Lose"] }
+LoseAck = { formula = "LoseAck", expand = ["LoseAck", "Lose"] }
+
+[properties]
+ABTypeInv = { formula = "ABTypeInv", expand = ["ABTypeInv"] }

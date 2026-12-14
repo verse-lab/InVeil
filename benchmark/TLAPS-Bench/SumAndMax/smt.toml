@@ -1,0 +1,11 @@
+sources = ["SumAndMaxModel.tla", "SumAndMaxDefs.tla"]
+imports = ["SumAndMaxDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = "sum \\in Int /\\ max \\in Int /\\ i \\in Int /\\ pc \\in {\"Lbl_1\", \"Done\"}"
+facts = ["NType", "aType"]
+
+[actions]
+Lbl_1 = { formula = "Lbl_1", expand = ["Lbl_1"] }
+
+[properties]
+Correctness = { formula = "Correctness", expand = ["Correctness"] }

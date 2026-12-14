@@ -1,0 +1,13 @@
+sources = ["VoucherLifeCycle.tla", "VoucherLifeCycle_proofDefs.tla"]
+imports = ["VoucherLifeCycle_proofDefs"]
+init = { formula = "VInit", expand = ["VInit"] }
+context = { formula = "VTypeOK", expand = ["VTypeOK"] }
+
+[actions]
+Issue = { formula = '\E v \in V : Issue(v)', expand = ["Issue"] }
+Transfer = { formula = '\E v \in V : Transfer(v)', expand = ["Transfer"] }
+Redeem = { formula = '\E v \in V : Redeem(v)', expand = ["Redeem"] }
+Cancel = { formula = '\E v \in V : Cancel(v)', expand = ["Cancel"] }
+
+[properties]
+Inv = { formula = "Inv", expand = ["Inv", "VTypeOK", "VConsistent"] }

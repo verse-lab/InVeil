@@ -1,0 +1,7 @@
+# The TLC instance reference/tlc/MC_N4T1F1.cfg: N = 4, T = 1, F = 1.
+# The model's only sorts are the enumerations of Locs and Values.
+
+[constants]
+N = 4
+T = 1
+F = 1

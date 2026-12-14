@@ -1,0 +1,3 @@
+theory = "SumAndMaxConcrete.configuredTheory"
+
+[sorts]

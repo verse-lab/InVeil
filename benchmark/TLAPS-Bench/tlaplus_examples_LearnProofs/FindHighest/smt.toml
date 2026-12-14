@@ -1,0 +1,13 @@
+sources = ["FindHighestModel.tla", "FindHighestDefs.tla"]
+imports = ["FindHighestDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = "f \\in Seq(Nat) /\\ h \\in Int /\\ i \\in Int /\\ pc \\in {\"lb\",\"Done\"}"
+
+[actions]
+lb = { formula = "lb", expand = ["lb", "max"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }
+InductiveInvariant = { formula = "InductiveInvariant", expand = ["InductiveInvariant"] }
+DoneIndexValue = { formula = "DoneIndexValue", expand = ["DoneIndexValue"] }
+Correctness = { formula = "Correctness", expand = ["Correctness"] }

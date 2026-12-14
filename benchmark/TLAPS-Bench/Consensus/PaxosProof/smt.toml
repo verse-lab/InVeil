@@ -1,0 +1,15 @@
+sources = ["PaxosProof/PaxosTuple.tla", "PaxosProof/Voting.tla", "PaxosProof/Consensus.tla", "PaxosProof/Sets.tla", "PaxosProofDefs.tla"]
+imports = ["PaxosProofDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = "maxBal \\in [Acceptor -> Int] /\\ maxVBal \\in [Acceptor -> Int] /\\ maxVal \\in [Acceptor -> (Value \\cup {None})]"
+facts = ["QuorumAssumption"]
+expand = ["Ballot", "None"]
+
+[actions]
+Phase1a = { formula = "\\E b \\in Ballot : Phase1a(b)", expand = ["Phase1a", "Send"] }
+Phase1b = { formula = "\\E a \\in Acceptor : Phase1b(a)", expand = ["Phase1b", "Send"] }
+Phase2a = { formula = "\\E b \\in Ballot, v \\in Value : Phase2a(b,v)", expand = ["Phase2a", "Send"] }
+Phase2b = { formula = "\\E a \\in Acceptor : Phase2b(a)", expand = ["Phase2b", "Send"] }
+
+[properties]
+StructOK1 = { formula = "StructOK1", expand = ["StructOK1", "votes"] }

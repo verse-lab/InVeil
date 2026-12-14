@@ -1,0 +1,32 @@
+# TLAPS/Veil SMT comparison for CordialMiners.lean (see PORTING_NOTES.md): every action of Next.
+# The TLAPS side is the repaired copy of the source (reference/tlc/CordialMinersSpecification.tla:
+# INSTANCE GPCOrderingSpecification, DummyVertex a record, x # u in Approves) with its RECURSIVE
+# Observes declared as a constant with its definition as an ASSUME (reference/smt/CordialMinersNoRec.tla:
+# tlapm stops on RECURSIVE), the leader-consensus module and SequenceOps. CordialMinersSmt.tla is
+# ours: the named ASSUMEs and sort facts only.
+sources = [
+  "reference/smt/CordialMinersNoRec.tla",
+  "reference/GPCOrderingSpecification.tla",
+  "reference/SequenceOps.tla",
+  "reference/smt/CordialMinersSmt.tla",
+]
+imports = ["CordialMinersSmt"]
+facts = ["SourceAssumes", "ConstantSorts", "ObservesDef"]
+expand = ["Proc", "Waves", "Rounds", "DummyVertex", "Approves", "Ratifies", "ReadyWave",
+          "RatifiableVertices", "RatifiableWaveLeaders", "LeaderConsensus!vars", "LeaderConsensus!max",
+          "LeaderConsensus!ProcessorSet", "LeaderConsensus!WaveSet"]
+init = { formula = "Init", expand = ["Init", "LeaderConsensus!Init",
+         "LeaderConsensus!InitCommitWithRef", "LeaderConsensus!InitDecidedWave",
+         "LeaderConsensus!InitLeaderReachability", "LeaderConsensus!InitLeaderSeq",
+         "LeaderConsensus!InitFaulty"] }
+context = { formula = "StateSorts", expand = ["StateSorts", "Vtx"] }
+
+[actions]
+ProcessFailureTn = { formula = '\E p \in Proc : ProcessFailureTn(p)', expand = ["ProcessFailureTn", "LeaderConsensus!ProcessFailureTn"] }
+AddVertexTn = { formula = '\E p \in Proc, v \in VertexSet : AddVertexTn(p, v)', expand = ["AddVertexTn", "LeaderConsensus!UpdateDecidedWaveTn"] }
+RatifyVertexTn = { formula = '\E p \in Proc, v \in VertexSet, A \in SUBSET(VertexSet) : RatifyVertexTn(p, v, A)', expand = ["RatifyVertexTn", "LeaderConsensus!UpdateWaveTn"] }
+
+[properties]
+SafetyInv = { formula = "SafetyInv", expand = ["SafetyInv"] }
+LeaderConsistency = { formula = "LeaderConsistency", expand = ["LeaderConsistency", "LeaderConsensus!IsPrefix"] }
+LeaderMonotonicity = { formula = "LeaderMonotonicity", expand = ["LeaderMonotonicity", "LeaderConsensus!IsPrefix"] }

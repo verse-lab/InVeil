@@ -1,0 +1,11 @@
+instantiation = { ref = "MongoDB.configuredSorts", args = ["key", "txid", "router", "shard"] }
+theory = { ref = "MongoDB.configuredTheory", args = ["router"] }
+
+[sorts]
+key = { size = 2 }
+txid = { size = 1 }
+router = { size = 1 }
+shard = { size = 2 }
+
+[bindings]
+allowedTimestamps = "MongoDB.initialTimestamps"

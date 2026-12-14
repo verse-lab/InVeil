@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "etcd_raft",
+    "model": "etcd_raft.lean",
+    "temporal": [
+      "CommitLiveness"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "3c2c23c1e53b08f3c33192853d173d58caf2f5e5",
+    "module": "benchmark/proof-from-scratch-module/etcd_raft/etcd_raft.tla",
+    "units": {
+      "CommitLiveness": "etcd_raft/etcd_raft_CommitLiveness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/etcd_raft/PORTING_NOTES.md"
+  }
+}

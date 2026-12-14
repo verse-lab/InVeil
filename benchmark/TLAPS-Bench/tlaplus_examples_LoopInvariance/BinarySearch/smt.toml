@@ -1,0 +1,11 @@
+sources = ["BinarySearchModel.tla", "BinarySearchDefs.tla"]
+imports = ["BinarySearchDefs"]
+facts = ["ValAssump"]
+init = { formula = "Init", expand = ["Init", "SortedSeqs"] }
+context = { formula = 'seq \in Seq(Int) /\ val \in Int /\ low \in Int /\ high \in Int /\ result \in Int /\ pc \in {"a", "Done"}', expand = [] }
+
+[actions]
+a = { formula = "a", expand = ["a"] }
+
+[properties]
+resultCorrect = { formula = "resultCorrect", expand = ["resultCorrect"] }

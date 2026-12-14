@@ -1,0 +1,17 @@
+# tlc.cfg: Server = {s1, s2}, MAXEPOCH = 3, and the request-value override.
+theory = "ZooKeeper.ZooKeeperExecution.configuredTheory"
+
+[sorts]
+server = { size = 2 }
+epoch = { size = 3 }
+serverSet = { ref = "ZooKeeper.ZooKeeperExecution.serverSet" }
+txn = { ref = "ZooKeeper.ZooKeeperExecution.txn" }
+message = { ref = "ZooKeeper.ZooKeeperExecution.message" }
+txnSeq = { ref = "ZooKeeper.ZooKeeperExecution.txnSeq" }
+msgSeq = { ref = "ZooKeeper.ZooKeeperExecution.msgSeq" }
+proposal = { ref = "ZooKeeper.ZooKeeperExecution.proposal" }
+proposalSet = { ref = "ZooKeeper.ZooKeeperExecution.proposalSet" }
+summarySet = { ref = "ZooKeeper.ZooKeeperExecution.summarySet" }
+
+[constants]
+RequestValue = 1

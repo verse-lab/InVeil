@@ -1,0 +1,11 @@
+sources = ["AsynchInterface.tla", "AsynchInterface_proofDefs.tla"]
+imports = ["AsynchInterface_proofDefs", "Integers"]
+init = { formula = "Init", expand = ["Init", "TypeInvariant"] }
+context = { formula = 'rdy \in Int /\ ack \in Int /\ val \in Data', expand = [] }
+
+[actions]
+Send = { formula = 'Send', expand = ["Send"] }
+Rcv = { formula = "Rcv", expand = ["Rcv"] }
+
+[properties]
+TypeInvariant = { formula = "TypeInvariant", expand = ["TypeInvariant"] }

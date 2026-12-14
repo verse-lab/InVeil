@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Start a fresh InVeil run from a Veil model or a benchmark package."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+if sys.version_info < (3, 10):  # noqa: UP036 - the system python3 can predate InVeil
+    sys.exit("InVeil needs Python 3.10 or newer.")
+
+from inveil import problem, safe_io  # noqa: E402
+from inveil.inductive import execution_source  # noqa: E402
+from inveil.inference import load_inference_manifest  # noqa: E402
+from inveil.lean import VeilRunnerError  # noqa: E402
+from inveil.lean_policy import strip_comments  # noqa: E402
+from inveil.manifest import mapping  # noqa: E402
+from inveil.pipeline.chain import safety_clauses  # noqa: E402
+from inveil.workspace import OUTPUT_DIR, PACKAGE_DIR, RUN_DIR_ENV  # noqa: E402
+
+
+def standalone(path: Path) -> tuple[dict, dict[str, bytes]]:
+    if path.suffix != ".lean":
+        raise ValueError("provide a .lean file or a benchmark directory containing inference.json")
+    source = path.read_text(encoding="utf-8")
+    code = strip_comments(source)
+    modules = re.findall(r"^veil module (\S+)[ \t]*$", code, re.M)
+    if len(modules) != 1:
+        raise ValueError("expected one 'veil module Name' declaration on its own line")
+    concrete: dict[str, str | list[str]] = {"module": modules[0], "model": path.name}
+    for kind in ("temporal", "theorem_goal"):
+        goals = re.findall(rf"^[ \t]*{kind}\s*(?:\([^)]*\)\s*)?\[\s*([\w']+)\s*\]", code, re.M)
+        if goals:
+            concrete[kind] = goals
+    if not safety_clauses(code) and not any(key in concrete for key in ("temporal", "theorem_goal")):
+        raise ValueError("expected a named safety, temporal or theorem_goal property. "
+                         "For a refinement task, pass its package directory.")
+    return {"concrete": concrete}, {path.name: execution_source(source).encode()}
+
+
+def benchmark(path: Path) -> tuple[dict, dict[str, bytes]]:
+    """Copy the declared problem inputs only, leaving previous runs and proofs behind."""
+    # Validate the new copy below. A previous run at the source path may have
+    # its own recorded problem, which load_inference_manifest would overlay.
+    manifest = mapping(json.loads(safe_io.read_text(path, Path("inference.json"))), "inference.json")
+    mapping(manifest.get("concrete"), "concrete")
+    data = {key: value for key, value in problem.sections(manifest).items() if value is not None}
+    for key in ("schema", "backend", "kind"):
+        data[key] = manifest.get(key)
+    if "upstream" in manifest:
+        data["upstream"] = manifest["upstream"]
+    files = {name: safe_io.read_bytes(path, Path(name)) for name in problem.file_names(data) if (path / name).is_file()}
+    return data, files
+
+
+def prepare(source: Path, output: Path | None) -> Path:
+    data, files = benchmark(source) if source.is_dir() else standalone(source)
+    data["concrete"]["invariants"] = "concrete-invariants.lean"
+    manifest = {"schema": 1, "backend": "veil", "kind": "inference", **data,
+                "baseline": {"invariants": "baseline-invariants.lean"}}
+    if output is None:
+        runs = Path.home() / "inveil-runs"
+        runs.mkdir(mode=0o700, exist_ok=True)
+        target = Path(tempfile.mkdtemp(prefix=f"{source.stem}-", dir=runs))
+    else:
+        target = output.expanduser().absolute()
+        target.mkdir(mode=0o700, parents=True)
+    package = target / OUTPUT_DIR / PACKAGE_DIR
+    package.mkdir(parents=True)
+    for name, body in files.items():
+        safe_io.write_bytes(package, Path(name), body)
+    safe_io.write_json(package, Path("inference.json"), manifest)
+    load_inference_manifest(package / "inference.json")
+    return target.resolve()
+
+
+def main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__, allow_abbrev=False,
+        epilog="Pass inference options after the source. See 'inveil run --help' for available options.",
+    )
+    parser.add_argument("source", type=Path, help="standalone .lean file or benchmark directory")
+    parser.add_argument("--output", type=Path, help="new run directory (default: a fresh folder in ~/inveil-runs)")
+    parser.add_argument("--prepare-only", action="store_true", help="write the input package without starting an agent")
+    if "--" in argv:
+        parser.error("remove the standalone '--' before inference options")
+    args, options = parser.parse_known_args(argv)
+    if options and not options[0].startswith("-"):
+        parser.error(f"unexpected argument: {options[0]}")
+    if options and args.prepare_only:
+        parser.error("run options cannot be used with --prepare-only")
+    try:
+        target = prepare(args.source.expanduser().resolve(), args.output)
+    except (OSError, ValueError, VeilRunnerError) as exc:
+        parser.error(str(exc))
+    print(f"Run directory: {target}", flush=True)
+    if not args.prepare_only:
+        os.environ.pop(RUN_DIR_ENV, None)
+        os.environ["INVEIL_PYTHON"] = sys.executable
+        os.chdir(target)
+        os.execv(ROOT / "inveil", ["inveil", "run", *options])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

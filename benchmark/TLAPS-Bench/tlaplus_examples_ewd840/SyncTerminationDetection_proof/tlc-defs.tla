@@ -1,0 +1,1 @@
+InitialStutter == UNCHANGED vars
