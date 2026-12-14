@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "AtomicBakeryAtomicBakeryWithoutSMTConcrete",
+    "model": "AtomicBakeryWithoutSMT.lean",
+    "invariants": "concrete-invariants.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/AtomicBakery/AtomicBakeryWithoutSMT.tla",
+    "units": {
+      "MutualExclusion": "AtomicBakery/AtomicBakeryWithoutSMT_Safety.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/AtomicBakery/AtomicBakeryWithoutSMT/PORTING_NOTES.md"
+  }
+}

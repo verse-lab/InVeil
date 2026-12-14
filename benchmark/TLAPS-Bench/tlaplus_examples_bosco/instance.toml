@@ -1,0 +1,5 @@
+instantiation = { ref = "BoscoConcrete.configuredSorts", args = ["proc"] }
+theory = "BoscoConcrete.configuredTheory"
+
+[sorts]
+proc = { size = 4 }

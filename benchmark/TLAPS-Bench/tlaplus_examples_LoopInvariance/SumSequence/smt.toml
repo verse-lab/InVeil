@@ -1,0 +1,11 @@
+sources = ["SumSequenceModel.tla", "SumSequenceDefs.tla", "SequencesExtTheorems.tla", "SequencesExt.tla", "FiniteSetsExt.tla"]
+imports = ["SumSequenceDefs"]
+facts = ["ValAssump"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'seq \in Seq(Int) /\ sum \in Int /\ n \in Int /\ pc \in {"a", "Done"}', expand = [] }
+
+[actions]
+a = { formula = "a", expand = ["a"] }
+
+[properties]
+PCorrect = { formula = "PCorrect", expand = ["PCorrect", "SeqSum"] }

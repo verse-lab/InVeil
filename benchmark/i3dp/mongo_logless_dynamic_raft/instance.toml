@@ -1,0 +1,9 @@
+# The validation profile's instance (Validate.check.lean), the TLC run
+# reference/tlc/MC_n3t2v2.cfg: Server = {n1, n2, n3} as node 0..2, sets of
+# servers as OrdList (Fin 3), InitTerm = 0, MaxTerm = 2, MaxConfigVersion = 2
+# (StateConstraint's bounds).
+instantiation = { ref = "MongoLoglessDynamicRaftConcrete.configuredSorts", args = ["node"] }
+theory = "MongoLoglessDynamicRaftConcrete.n3t2v2Theory"
+
+[sorts]
+node = { size = 3 }

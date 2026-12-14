@@ -1,0 +1,29 @@
+sources = ["Common.tla", "RandomAccessFile.tla", "BufferedRandomAccessFileModel.tla", "BufferedRandomAccessFileDefs.tla", "BufferedSmt.tla", "BufferedHistory.tla"]
+imports = ["BufferedHistory"]
+facts = ["ArbitrarySymbolIsDistinct", "SymbolsIsFinite", "SymbolsIsNonEmpty", "MaxOffsetIsNat", "BuffSzIsPositive"]
+init = { formula = "HistoryInit", expand = ["HistoryInit", "vars", "Init"] }
+context = { formula = "HistoryStateTypes", expand = ["HistoryStateTypes", "PortStateTypes", "Previous!PortStateTypes"] }
+expand = ["Offset", "SymbolOrArbitrary", "Min", "Max", "Array", "ArrayOfAnyLength", "ConstArray", "MkArray", "EmptyArray", "ArrayLen", "ArrayGet", "ArraySet", "ArraySlice", "ArrayConcat", "WriteToFile", "TruncateOrExtendFile", "RelevantBufferContent", "LogicalFileContent", "BufferedIndexes", "DiskF", "Inv2"]
+
+[actions]
+FlushBuffer = { formula = "(FlushBuffer) /\\ prev' = vars", expand = ["vars", "FlushBuffer"] }
+Seek = { formula = "(\\E x \\in Offset : Seek(x)) /\\ prev' = vars", expand = ["vars", "Seek", "FillBuffer"] }
+SetLength = { formula = "(\\E n \\in Offset : SetLength(n)) /\\ prev' = vars", expand = ["vars", "SetLength"] }
+Read1 = { formula = "(\\E v \\in SymbolOrArbitrary : Read1(v)) /\\ prev' = vars", expand = ["vars", "Read1"] }
+Write1 = { formula = "(\\E v \\in SymbolOrArbitrary : Write1(v)) /\\ prev' = vars", expand = ["vars", "Write1"] }
+Read = { formula = "(\\E len \\in 1..MaxOffset : \\E d \\in Array(SymbolOrArbitrary, len) : Read(d)) /\\ prev' = vars", expand = ["vars", "Read"] }
+WriteAtMost = { formula = "(\\E len \\in 1..MaxOffset : \\E d \\in Array(SymbolOrArbitrary, len) : WriteAtMost(d)) /\\ prev' = vars", expand = ["vars", "WriteAtMost"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }
+Inv1 = { formula = "Inv1", expand = ["Inv1"] }
+Inv3 = { formula = "Inv3", expand = ["Inv3"] }
+Inv4 = { formula = "Inv4", expand = ["Inv4"] }
+Inv5 = { formula = "Inv5", expand = ["Inv5"] }
+FlushBufferCorrect = { formula = "HistoryFlushBufferCorrect", expand = ["HistoryFlushBufferCorrect", "vars", "PairFlushBuffer"] }
+SeekCorrect = { formula = "HistorySeekCorrect", expand = ["HistorySeekCorrect", "vars", "PairSeek", "ProjectedSeek", "PairFillBuffer"] }
+SeekEstablishesInv2 = { formula = "HistorySeekEstablishesInv2", expand = ["HistorySeekEstablishesInv2", "vars", "PairSeek", "PairFillBuffer"] }
+Write1Correct = { formula = "HistoryWrite1Correct", expand = ["HistoryWrite1Correct", "vars", "PairWrite1", "ProjectedWrite"] }
+Read1Correct = { formula = "HistoryRead1Correct", expand = ["HistoryRead1Correct", "vars", "PairRead1", "ProjectedRead"] }
+WriteAtMostCorrect = { formula = "HistoryWriteAtMostCorrect", expand = ["HistoryWriteAtMostCorrect", "vars", "PairWriteAtMost", "ProjectedWrite"] }
+ReadCorrect = { formula = "HistoryReadCorrect", expand = ["HistoryReadCorrect", "vars", "PairRead", "ProjectedRead"] }

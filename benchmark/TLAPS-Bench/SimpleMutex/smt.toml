@@ -1,0 +1,13 @@
+sources = ["SimpleMutexModel.tla", "SimpleMutexDefs.tla"]
+imports = ["SimpleMutexDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["ProcSet"]
+
+[actions]
+a = { formula = '\E p \in ProcSet : a(p)', expand = ["a"] }
+b = { formula = '\E p \in ProcSet : b(p)', expand = ["b"] }
+cs = { formula = '\E p \in ProcSet : cs(p)', expand = ["cs"] }
+
+[properties]
+MutualExclusion = { formula = "MutualExclusion", expand = ["MutualExclusion"] }

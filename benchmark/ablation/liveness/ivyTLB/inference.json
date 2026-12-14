@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "ivyTLB",
+    "model": "ivyTLB.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "NonStarvation"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  }
+}

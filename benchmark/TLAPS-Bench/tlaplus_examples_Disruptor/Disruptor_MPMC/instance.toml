@@ -1,0 +1,7 @@
+instantiation = { ref = "DisruptorMPMCConcrete.configuredSorts", args = ["writer", "reader", "slot"] }
+theory = "DisruptorMPMCConcrete.configuredTheory"
+
+[sorts]
+writer = { size = 2 }
+reader = { size = 2 }
+slot = { size = 2 }

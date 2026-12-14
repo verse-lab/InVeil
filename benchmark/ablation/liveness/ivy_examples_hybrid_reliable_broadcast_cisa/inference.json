@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "IvyReliableBroadcastConcrete",
+    "model": "ivy_examples_hybrid_reliable_broadcast_cisa.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "Correctness",
+      "Relay"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  }
+}

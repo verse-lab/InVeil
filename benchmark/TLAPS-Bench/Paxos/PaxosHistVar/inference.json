@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "PaxosPaxosHistVarConcrete",
+    "model": "PaxosHistVar.lean",
+    "invariants": "concrete-invariants.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/Paxos/PaxosHistVar.tla",
+    "units": {
+      "Inv": "Paxos/PaxosHistVar_Invariant.tla",
+      "Consistency": "Paxos/PaxosHistVar_Consistent.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/Paxos/PORTING_NOTES.md"
+  }
+}

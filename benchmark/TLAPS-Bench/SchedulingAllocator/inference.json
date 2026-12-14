@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "SchedulingAllocator",
+    "model": "SchedulingAllocator.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.finite.check.lean",
+      "port_map": "PortMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_allocator/SchedulingAllocator_proof.tla",
+    "units": {
+      "ResourceMutex": "tlaplus_examples_allocator/SchedulingAllocator_proof_Mutex.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/SchedulingAllocator/PORTING_NOTES.md"
+  }
+}

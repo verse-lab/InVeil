@@ -1,0 +1,38 @@
+# Stage this file beside the pinned upstream modules. See PORTING_NOTES.md.
+sources = ["ivy_examples_tlbModel.tla", "ivy_examples_tlbDefs.tla", "IvyTLBTypes.tla"]
+imports = ["IvyTLBTypes"]
+facts = ["NonemptySets"]
+init = { formula = "Init", expand = ["Init", "Boot"] }
+context = { formula = "TypeOK", expand = ["TypeOK", "PcLabels"] }
+
+[actions]
+BootProcessor = { formula = '\E p \in Processor, m \in PMap : BootProcessor(p, m)', expand = ["BootProcessor", "Boot", "MainCheck"] }
+MainCheckTlb = { formula = '\E p \in Processor : MainCheckTlb(p)', expand = ["MainCheckTlb", "MainCheck", "MainChoose"] }
+ChooseInitiator = { formula = '\E p \in Processor : ChooseInitiator(p)', expand = ["ChooseInitiator", "MainChoose", "InitiatorDeactivate"] }
+SkipInitiator = { formula = '\E p \in Processor : SkipInitiator(p)', expand = ["SkipInitiator", "MainChoose", "MainHandleInterrupt"] }
+HandleInterrupt = { formula = '\E p \in Processor : HandleInterrupt(p)', expand = ["HandleInterrupt", "MainHandleInterrupt", "ResponderCheck", "MainCheck"] }
+BeginShootdown = { formula = '\E p \in Processor, m \in PMap : BeginShootdown(p, m)', expand = ["BeginShootdown", "InitiatorDeactivate", "InitiatorLockPmap"] }
+AcquirePmapLock = { formula = '\E p \in Processor : AcquirePmapLock(p)', expand = ["AcquirePmapLock", "InitiatorLockPmap", "InitiatorForSend", "Boot"] }
+SelectShootdownCpu = { formula = '\E p, cpu \in Processor : SelectShootdownCpu(p, cpu)', expand = ["SelectShootdownCpu", "InitiatorForSend", "InitiatorCheckCpuPmap"] }
+ExitShootdownCpuLoop = { formula = '\E p \in Processor : ExitShootdownCpuLoop(p)', expand = ["ExitShootdownCpuLoop", "InitiatorForSend", "InitiatorWaitForQuiescence", "Boot"] }
+CheckCpuPmap = { formula = '\E p \in Processor : CheckCpuPmap(p)', expand = ["CheckCpuPmap", "InitiatorCheckCpuPmap", "InitiatorLockAction", "InitiatorForSend"] }
+AcquireActionLockForCpu = { formula = '\E p \in Processor : AcquireActionLockForCpu(p)', expand = ["AcquireActionLockForCpu", "InitiatorLockAction", "InitiatorSetActionNeeded"] }
+SetActionNeeded = { formula = '\E p \in Processor : SetActionNeeded(p)', expand = ["SetActionNeeded", "InitiatorSetActionNeeded", "InitiatorUnlockAction"] }
+UnlockActionForCpu = { formula = '\E p \in Processor : UnlockActionForCpu(p)', expand = ["UnlockActionForCpu", "InitiatorUnlockAction", "InitiatorInterrupt"] }
+InterruptCpu = { formula = '\E p \in Processor : InterruptCpu(p)', expand = ["InterruptCpu", "InitiatorInterrupt", "InitiatorForSend"] }
+WaitForCpuQuiescence = { formula = '\E p, cpu \in Processor : WaitForCpuQuiescence(p, cpu)', expand = ["WaitForCpuQuiescence", "InitiatorWaitForQuiescence"] }
+ExitQuiescenceLoop = { formula = '\E p \in Processor : ExitQuiescenceLoop(p)', expand = ["ExitQuiescenceLoop", "InitiatorWaitForQuiescence", "InitiatorUpdateEntry"] }
+UpdatePageEntry = { formula = '\E p \in Processor, e \in PageEntry : UpdatePageEntry(p, e)', expand = ["UpdatePageEntry", "InitiatorUpdateEntry", "InitiatorMaybeRefreshOwnTlb"] }
+MaybeRefreshOwnTlb = { formula = '\E p \in Processor : MaybeRefreshOwnTlb(p)', expand = ["MaybeRefreshOwnTlb", "InitiatorMaybeRefreshOwnTlb", "InitiatorUnlockPmap"] }
+UnlockPmap = { formula = '\E p \in Processor : UnlockPmap(p)', expand = ["UnlockPmap", "InitiatorUnlockPmap", "InitiatorReactivate"] }
+ReactivateInitiator = { formula = '\E p \in Processor : ReactivateInitiator(p)', expand = ["ReactivateInitiator", "InitiatorReactivate", "MainHandleInterrupt"] }
+CheckActionNeeded = { formula = '\E p \in Processor : CheckActionNeeded(p)', expand = ["CheckActionNeeded", "ResponderCheck", "ResponderDeactivate", "MainCheck"] }
+DeactivateResponder = { formula = '\E p \in Processor : DeactivateResponder(p)', expand = ["DeactivateResponder", "ResponderDeactivate", "ResponderLockAction"] }
+AcquireResponderActionLock = { formula = '\E p \in Processor : AcquireResponderActionLock(p)', expand = ["AcquireResponderActionLock", "ResponderLockAction", "ResponderRefreshTlb"] }
+RefreshTlbFromPmap = { formula = '\E p \in Processor : RefreshTlbFromPmap(p)', expand = ["RefreshTlbFromPmap", "ResponderRefreshTlb", "ResponderClearActionNeeded"] }
+ClearActionNeeded = { formula = '\E p \in Processor : ClearActionNeeded(p)', expand = ["ClearActionNeeded", "ResponderClearActionNeeded", "ResponderUnlockAction"] }
+UnlockResponderAction = { formula = '\E p \in Processor : UnlockResponderAction(p)', expand = ["UnlockResponderAction", "ResponderUnlockAction", "ResponderReactivate"] }
+ReactivateResponder = { formula = '\E p \in Processor : ReactivateResponder(p)', expand = ["ReactivateResponder", "ResponderReactivate", "ResponderCheck"] }
+
+[properties]
+NoError = { formula = "NoError", expand = ["NoError"] }

@@ -1,0 +1,11 @@
+sources = ["SpanTree.tla", "SpanTree_proofDefs.tla"]
+imports = ["SpanTree_proofDefs"]
+facts = ["ConstantsAssumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'mom \in [Nodes -> Nodes] /\ dist \in [Nodes -> Int]', expand = [] }
+
+[actions]
+RelaxEdge = { formula = "Next", expand = ["Next", "Nbrs"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }

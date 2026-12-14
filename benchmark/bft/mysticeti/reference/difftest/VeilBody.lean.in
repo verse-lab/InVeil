@@ -1,0 +1,50 @@
+
+def jsonList (l : List String) : String := "[" ++ ", ".intercalate l ++ "]"
+
+def evalGo (d : Dag) (n np R S : Nat) [NeZero n] [NeZero np] (hS : 0 < S) : List String := Id.run do
+  let cf : Cfg n R S := ⟨(n : Int) - d.f, fun k => ⟨(d.p * k.val) % (R+1), Nat.mod_lt _ (by omega)⟩,
+    fun k => Fin.ofNat n (d.elect.getD k.val 0)⟩
+  let mut arr : Array (Bk n np R) := #[]
+  for (r, v, pl, rs) in d.blocks do
+    arr := arr.push (mk R r (Fin.ofNat n v) (Fin.ofNat np pl) (ofL (rs.map (fun j => arr[j]!))))
+  let idOf (b : Bk n np R) : Nat := (arr.toList.findIdx? (· == b)).getD 999999
+  let U : OrdList (Bk n np R) := ofL arr.toList
+  let mut out : List String := []
+  let mut vi := 0
+  for vl in d.views do
+    let V : OrdList (Bk n np R) := ofL (vl.map (fun j => arr[j]!))
+    for kk in List.finRange S do
+      let leadersOf (j : Fin S) := (arr.toList.filter (fun L => isLeaderE cf U j L)).map idOf
+      let leaders := leadersOf kk
+      let dc := leaders.filter (fun L => directCommitE cf U V arr[L]! (cf.slotRound kk))
+      let ds := directSkipE cf U V kk
+      let mut ci : List String := []
+      for j in List.finRange S do
+        for A in leadersOf j do
+          for L in leaders do
+            if certifiedInE cf U arr[A]! arr[L]! (cf.slotRound kk) then
+              ci := ci ++ [s!"[{A}, {L}]"]
+      -- decidedCommitE cf U V kk L is membership in (entry cf U V kk).1, decidedSkipE its .2
+      let e := entry cf U V kk
+      let commits := (e.1.map idOf).mergeSort
+      let verdicts := commits.map (fun L => s!"\{\"commit\": {L}}") ++
+        (if e.2 then ["\"skip\""] else [])
+      out := out ++ [s!"\{\"dag\": \"{d.name}\", \"view\": {vi}, \"slot\": {kk.val}, " ++
+        s!"\"leaders\": {jsonList ((leaders.mergeSort).map toString)}, " ++
+        s!"\"dc\": {jsonList ((dc.mergeSort).map toString)}, \"ds\": {ds}, \"ci\": {jsonList ci}, " ++
+        s!"\"verdicts\": {jsonList verdicts}}"]
+    vi := vi + 1
+  return out
+
+def evalDag (d : Dag) : List String :=
+  if h : 0 < d.n ∧ 0 < d.np ∧ 0 < d.p then
+    haveI : NeZero d.n := ⟨by omega⟩
+    haveI : NeZero d.np := ⟨by omega⟩
+    evalGo d d.n d.np d.R (d.R / d.p + 1) (Nat.succ_pos _)
+  else [s!"\{\"dag\": \"{d.name}\", \"error\": \"sizes\"}"]
+
+def main : IO Unit := do
+  for d in dags do
+    for l in evalDag d do IO.println l
+
+end VeilDiff

@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Export a fresh safety result and check it in an isolated Lean workspace."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import runpy
+import secrets
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from inveil import lake_setup  # noqa: E402
+from inveil.lean import run_command, smgmt_environment  # noqa: E402
+
+source_tools = runpy.run_path(str(ROOT / "scripts/safety-source"))
+
+CAPTURE = r"""
+open Lean Meta Elab Tactic
+elab "capture_statement " path:str : tactic => withMainContext do
+  let g ← getMainGoal
+  let fvs := (← getLCtx).foldl (init := #[]) fun xs d =>
+    if d.isImplementationDetail then xs else xs.push d.toExpr
+  let opts := (((← getOptions).setBool `pp.analyze true).setBool `pp.deepTerms true).setBool `pp.proofs true |>.setBool `pp.fullNames true
+  let fmt (e : Expr) : MetaM String := withOptions (fun _ => opts) do
+    return String.intercalate " " ((toString (← ppExpr e)).splitOn "\n" |>.map (·.trimAscii.toString))
+  let mut lines := #[]
+  for e in fvs do
+    let d ← e.fvarId!.getDecl
+    let val := toString d.userName ++ " : " ++ (← fmt d.type)
+    lines := lines.push (if d.binderInfo.isInstImplicit then "[" ++ val ++ "]" else "(" ++ val ++ ")")
+  lines := lines.push (← fmt (← g.getType))
+  IO.FS.writeFile (System.FilePath.mk EXPORT_DIRECTORY / path.getString) (String.intercalate "\n" lines.toList)
+
+"""
+
+
+def capture(text, step, directory):
+    def after(m):
+        name = step + "_" + m[1].replace("/", "_")
+        if not re.fullmatch(r"[\w.']+", name):
+            raise ValueError(f"unsupported leaf name {name}")
+        return m[0] + f'  capture_statement "{name}"\n'
+
+    text = re.sub(
+        r'^#chain_prove "([^"]+)" by\n(?:(?:(?:  .+| *)\n)*?  chain_prepare[^\n]*\n)?',
+        after,
+        text,
+        flags=re.MULTILINE,
+    )
+    helper = CAPTURE.replace(
+        "EXPORT_DIRECTORY", json.dumps(str(directory), ensure_ascii=False)
+    )
+    # The diagnostic file only collects contexts. The original file is compiled in full below.
+    keys = re.findall(r'^#chain_prove "([^"]+)"', text, re.MULTILINE)
+    selected = ",".join(step + "/" + k for k in keys)
+    text = text.replace(
+        "set_option chain.relativeProofNames",
+        f'set_option chain.onlyLeaves "{selected}"\nset_option chain.proofOnly true\nset_option chain.relativeProofNames',
+    )
+    return text.replace("\nsection\n", "\n" + helper + "\nsection\n", 1)
+
+
+def export(a):
+    out = a.out.resolve()
+    if (
+        not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", a.name)
+        or out.name != a.name
+        or out.parent.name != "Proofs"
+    ):
+        raise ValueError("expected --out ROOT/Proofs/Name matching --name")
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("use a new output directory")
+    a.out = out
+    a.premises = json.loads(a.premises.read_text())
+    if not isinstance(a.premises.get("rungs"), dict):
+        raise TypeError("expected certificate solver rungs")
+    root = out.parent.parent
+    theorem = a.name + "Safety"
+    source_tools["convert"](a)
+    env = lake_setup.apply(
+        lake_setup.environment(ROOT, timeout=180), smgmt_environment(ROOT)
+    )
+    nonce = secrets.token_hex(16)
+    # Confined commands resolve the pinned solver relative to the working directory.
+    solver = root / ".lake/packages/cvc5"
+    solver.parent.mkdir(parents=True, exist_ok=True)
+    if not solver.exists():
+        solver.symlink_to(ROOT / ".lake/packages/cvc5", target_is_directory=True)
+    if solver.resolve() != (ROOT / ".lake/packages/cvc5").resolve():
+        raise ValueError("unexpected cvc5 package")
+    with TemporaryDirectory(dir=root) as tmp:
+        build = Path(tmp)
+        env["LEAN_PATH"] = str(build) + os.pathsep + env["LEAN_PATH"]
+        env["PATH"] = (
+            str(Path(env["SMT_CVC5_PATH"]).parent)
+            + os.pathsep
+            + env.get("PATH", os.environ["PATH"])
+        )
+
+        def compile_file(f, probe=False):
+            rel = f.relative_to(root)
+            # Resolve native plugins from project imports only. Generated modules
+            # are loaded exclusively from this export's fresh build directory.
+            header = build / "Imports.lean"
+            imports = re.findall(
+                r"^import ([A-Za-z0-9_.]+)$", f.read_text(), re.MULTILINE
+            )
+            header.write_text(
+                "".join(f"import {i}\n" for i in imports if not i.startswith("Proofs."))
+            )
+            setup = lake_setup.module_setup(
+                header, root=ROOT, lean=env["LEAN"], env=None, timeout=a.timeout
+            )
+            if not setup:
+                raise ValueError(f"missing Lean setup for {f.name}")
+            setup_path = build / "module.setup.json"
+            setup_path.write_text(
+                json.dumps({**setup, "name": ".".join(rel.with_suffix("").parts)})
+            )
+            cmd = [
+                env["LEAN"],
+                "--setup",
+                str(setup_path),
+                "-Dveil.smt.finiteModelFind=false",
+                "-Dveil.smt.monoFallback=true",
+            ]
+            if not probe:
+                target = (build / rel).with_suffix(".olean")
+                target.parent.mkdir(exist_ok=True, parents=True)
+                cmd.extend(["-o", str(target)])
+            proc = run_command(
+                [*cmd, str(rel)], cwd=root, timeout=a.timeout, env=env, confine=[build]
+            )
+            if proc.returncode:
+                detail = [
+                    line
+                    for line in (proc.stdout + proc.stderr).splitlines()
+                    if re.search(r"(?:^|: )error(?:\(|:)", line)
+                ]
+                raise ValueError(
+                    f"{rel}: "
+                    + ("\n".join(detail) or proc.stderr or proc.stdout)[-1400:]
+                )
+            return proc.stdout
+
+        final = out / "Safety.lean"
+        text = final.read_text()
+        for name in re.findall(r"^import Proofs\.(\w+(?:\.\w+)*)$", text, re.MULTILINE):
+            f = out.parent.joinpath(*name.split(".")).with_suffix(".lean")
+            if f.resolve().parent not in [out, out / "Steps"]:
+                raise ValueError(f"unexpected generated import {name}")
+            src = f.read_text()
+            if re.search(r"^#chain_prove ", src, re.MULTILINE):
+                probe = root / f"Capture{nonce}.lean"
+                directory = build / "goals" / f.stem
+                directory.mkdir(parents=True)
+                try:
+                    with probe.open("x") as stream:
+                        stream.write(capture(src, f.stem, directory))
+                    compile_file(probe, True)
+                finally:
+                    probe.unlink(missing_ok=True)
+                signatures = {
+                    file.name: file.read_text()
+                    for file in directory.iterdir()
+                    if file.is_file() and not file.is_symlink()
+                }
+                src = source_tools["convert_leaves"](src, f.stem, signatures)
+                if re.search(r"^#chain_prove ", src, re.MULTILINE):
+                    raise ValueError(f"{f.name}: unsupported leaf tactic")
+                f.write_text(
+                    src.replace(
+                        "set_option veil.smt.trust false",
+                        "set_option veil.smt.trust false\nset_option linter.unusedVariables false\nopen Classical Veil",
+                    )
+                )
+            compile_file(f)
+        # The nonce belongs only to this run. Keep the distributable source stable.
+        final.write_text(
+            text.replace(
+                "#chain_audit ",
+                f'set_option chain.auditNonce "{nonce}" in\n#chain_audit ',
+            )
+        )
+        try:
+            output = compile_file(final)
+        finally:
+            final.write_text(text)
+        audits = [
+            json.loads(line)
+            for line in output.splitlines()
+            if line.startswith("{") and nonce in line
+        ]
+        if len(audits) != 1:
+            raise ValueError("missing or ambiguous final audit")
+        audit = audits[0]
+        if (
+            audit.get("kind") != "chain_audit"
+            or audit.get("nonce") != nonce
+            or audit.get("theorem") != theorem
+            or audit.get("accepted") is not True
+            or audit.get("rejected") != []
+            or audit.get("unchecked")
+        ):
+            raise ValueError("final audit failed")
+        return {"accepted": True, "theorem": theorem, "audit": audit}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for opt in ["manifest", "premises", "out"]:
+        parser.add_argument("--" + opt, type=Path, required=True)
+    parser.add_argument("--layer", required=True)
+    parser.add_argument("--name", required=True)
+    parser.add_argument("--timeout", type=int, default=7200)
+    a = parser.parse_args()
+    a.manifest = a.manifest.resolve()
+    try:
+        print(json.dumps(export(a)))
+    except (ValueError, TypeError, RuntimeError, OSError, KeyError, StopIteration) as e:
+        parser.exit(1, f"Safety export failed: {e}\n")
+
+
+if __name__ == "__main__":
+    main()

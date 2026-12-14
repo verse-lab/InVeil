@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run InVeil straight from this checkout (`pip install -e .` installs the same
+# command). Uses $INVEIL_PYTHON, else the newest python3.x >= 3.10 on PATH.
+for py in "${INVEIL_PYTHON:-}" python3.14 python3.13 python3.12 python3.11 python3.10 python3; do
+  if [ -n "$py" ] && "$py" -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then
+    checkout=$("$py" -c 'import os, sys; print(os.path.dirname(os.path.realpath(sys.argv[1])))' "$0")
+    PYTHONPATH="$checkout/src${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m inveil.cli "$@"
+  fi
+done
+echo "inveil: needs Python 3.10 or newer; set INVEIL_PYTHON" >&2
+exit 2

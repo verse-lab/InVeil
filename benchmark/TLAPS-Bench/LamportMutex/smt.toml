@@ -1,0 +1,18 @@
+sources = ["Folds.tla", "Functions.tla", "LamportMutex.tla", "LamportMutex_proofs.tla", "LamportMutex_proofsDefs.tla", "NaturalsInduction.tla", "SequenceTheorems.tla"]
+imports = ["LamportMutex"]
+facts = []
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TRUE", expand = [] }
+expand = ["Proc", "ReqMessage", "AckMessage", "RelMessage", "beats", "Broadcast"]
+
+[actions]
+Request = { formula = "\\E p \\in Proc : Request(p)", expand = ["Request"] }
+ReceiveRequest = { formula = "\\E p, q \\in Proc : ReceiveRequest(p, q)", expand = ["ReceiveRequest"] }
+ReceiveAck = { formula = "\\E p, q \\in Proc : ReceiveAck(p, q)", expand = ["ReceiveAck"] }
+Enter = { formula = "\\E p \\in Proc : Enter(p)", expand = ["Enter"] }
+Exit = { formula = "\\E p \\in Proc : Exit(p)", expand = ["Exit"] }
+ReceiveRelease = { formula = "\\E p, q \\in Proc : ReceiveRelease(p, q)", expand = ["ReceiveRelease"] }
+
+[properties]
+Mutex = { formula = "Mutex", expand = ["Mutex"] }
+BoundedNetwork = { formula = "BoundedNetwork", expand = ["BoundedNetwork"] }

@@ -1,0 +1,5 @@
+instantiation = { ref = "LamportMutex.configuredSorts", args = ["proc"] }
+theory = "LamportMutex.configuredTheory"
+
+[sorts]
+proc = { size = 2 }

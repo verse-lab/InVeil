@@ -1,0 +1,5 @@
+# Matches Processor, PMap and PageEntry in tlc.cfg.
+[sorts]
+processor = { size = 2 }
+pmap = { size = 2 }
+pageEntry = { size = 2 }

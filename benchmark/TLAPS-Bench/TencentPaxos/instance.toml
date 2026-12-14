@@ -1,0 +1,6 @@
+instantiation = { ref = "TencentPaxos.configuredSorts", args = ["value", "ballot"] }
+theory = "TencentPaxos.configuredTheory"
+
+[sorts]
+value = { size = 2 }
+ballot = { size = 4 }

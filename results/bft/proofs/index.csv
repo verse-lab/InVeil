@@ -1,0 +1,10 @@
+table,specification,configuration,proof,time_min,cost_usd,safety,goals
+bft,Ben-Or,inveil,ben-or-83,43.8,6.18,results/bft/proofs/ben-or-83/Safety.lean,
+bft,Tendermint,inveil,tendermint,25.9,4.71,results/bft/proofs/tendermint/Safety.lean,
+bft,HotStuff,inveil,hotstuff,21.6,3.58,results/bft/proofs/hotstuff/Safety.lean,
+bft,DAG-Rider,inveil,dag-rider,55.5,5.62,results/bft/proofs/dag-rider/Safety.lean,
+bft,Bullshark,inveil,bullshark,89.5,8.14,results/bft/proofs/bullshark/Safety.lean,
+bft,Cordial Miners,inveil,cordial-miners,60.7,7.70,results/bft/proofs/cordial-miners/Safety.lean,
+bft,Mysticeti,inveil,mysticeti,52.9,5.21,results/bft/proofs/mysticeti/Safety.lean,
+bft,Dugong,inveil,dugong-decider,35.0,8.23,results/bft/proofs/dugong-decider/Safety.lean,
+bft,Hydrozoan,inveil,hydrozoan,63.9,8.68,results/bft/proofs/hydrozoan/Safety.lean,

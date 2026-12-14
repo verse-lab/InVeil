@@ -1,0 +1,13 @@
+# The TLC instance reference/tlc/MC_n4w1b1_nobcast.cfg: ProcessorSet = {p1, ..., p4} as proc 0..3
+# (f = 1), NumWaves = 1 (rounds 0..4, wave 1), BlockSet = {b1} as block 0 ("Nil" block 1, "Empty"
+# block 2), ChooseLeader(1) = p2 (proc 1); vertices are Support's ladder Vx 4 1 1. FaultyBcastTn
+# takes no candidate in Veil, and the TLC run leaves it out.
+instantiation = "DagRiderConcrete.n4w1b1Sorts"
+theory = "DagRiderConcrete.n4w1b1Theory"
+
+[sorts]
+proc = { size = 4 }
+rnd = { size = 5 }
+wave = { size = 1 }
+block = { size = 3 }
+vertex = { ref = "DagRiderConcrete.VxN4W1B1" }

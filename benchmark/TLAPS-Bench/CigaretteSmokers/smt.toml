@@ -1,0 +1,13 @@
+sources = ["CigaretteSmokers.tla", "CigaretteSmokers_proofDefs.tla", "FiniteSetTheorems.tla", "Folds.tla", "Functions.tla", "NaturalsInduction.tla", "WellFoundedInduction.tla"]
+imports = ["CigaretteSmokers"]
+facts = ["OffersAssumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = []
+
+[actions]
+startSmoking = { formula = "startSmoking", expand = ["startSmoking"] }
+stopSmoking = { formula = "stopSmoking", expand = ["stopSmoking"] }
+
+[properties]
+AtMostOne = { formula = "AtMostOne", expand = ["AtMostOne"] }

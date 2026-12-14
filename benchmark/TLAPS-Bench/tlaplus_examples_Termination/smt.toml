@@ -1,0 +1,13 @@
+sources = ["Termination.tla", "Termination_proofDefs.tla", "TerminationSmt.tla"]
+imports = ["TerminationSmt"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "PortStateTypes", expand = ["PortStateTypes"] }
+expand = ["NumPending", "Consistent"]
+
+[actions]
+process = { formula = '\E self \in P : process(self)', expand = ["process"] }
+daemonVisit = { formula = "daemon /\\ (visited # P \\/ ~Consistent(P))", expand = ["daemon"] }
+daemonTerminate = { formula = "daemon /\\ visited = P /\\ Consistent(P)", expand = ["daemon"] }
+
+[properties]
+Safety = { formula = "Safety", expand = ["Safety"] }

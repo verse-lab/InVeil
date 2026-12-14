@@ -1,0 +1,17 @@
+sources = ["MemoryInterface.tla", "InternalMemory.tla", "InternalMemory_proofDefs.tla", "InternalMemorySmt.tla"]
+imports = ["InternalMemorySmt"]
+init = { formula = "IInit", expand = ["IInit"] }
+context = { formula = "PortStateTypes", expand = ["PortStateTypes"] }
+expand = ["MReq", "NoVal"]
+
+[actions]
+ReqRd = { formula = '\E p \in Proc : PortReqRd(p)', expand = ["PortReqRd"] }
+ReqWr = { formula = '\E p \in Proc : PortReqWr(p)', expand = ["PortReqWr"] }
+DoWr = { formula = '\E p \in Proc : buf[p] \in MReq /\ buf[p].op = "Wr" /\ Do(p)', expand = ["Do"] }
+DoRd = { formula = '\E p \in Proc : buf[p] \in MReq /\ buf[p].op = "Rd" /\ Do(p)', expand = ["Do"] }
+DoUnspecWr = { formula = '\E p \in Proc : buf[p] \notin MReq /\ buf[p].op = "Wr" /\ Do(p)', expand = ["Do"] }
+DoUnspecRd = { formula = '\E p \in Proc : buf[p] \notin MReq /\ buf[p].op # "Wr" /\ Do(p)', expand = ["Do"] }
+Rsp = { formula = '\E p \in Proc : Rsp(p)', expand = ["Rsp"] }
+
+[properties]
+TypeInvariant = { formula = "TypeInvariant", expand = ["TypeInvariant"] }

@@ -1,0 +1,15 @@
+sources = ["VoteProofModel.tla", "VoteProofDefs.tla", "Consensus.tla", "VoteSmt.tla"]
+imports = ["VoteSmt"]
+facts = ["QA", "AcceptorNonempty", "AcceptorFinite", "ValueNonempty"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "PortStateTypes", expand = ["PortStateTypes"] }
+expand = ["Ballot", "VotedFor", "DidNotVoteIn", "SafeAt"]
+
+[actions]
+IncreaseMaxBal = { formula = "\\E a \\in Acceptor, b \\in Ballot : IncreaseMaxBal(a, b)", expand = ["IncreaseMaxBal"] }
+VoteFor = { formula = "\\E a \\in Acceptor, b \\in Ballot, v \\in Value : VoteFor(a, b, v)", expand = ["VoteFor"] }
+
+stutter = { formula = "UNCHANGED vars", expand = ["vars"] }
+
+[properties]
+VInv = { formula = "VInv", expand = ["VInv", "TypeOK", "VInv2", "VInv3", "VInv4"] }

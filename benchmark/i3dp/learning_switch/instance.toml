@@ -1,0 +1,4 @@
+# The TLC instance reference/tlc/MC_n2.cfg: Node = {n1, n2} as node 0 and 1. No SYMMETRY and no
+# StateConstraint (the search closes without it).
+[sorts]
+node = { size = 2 }

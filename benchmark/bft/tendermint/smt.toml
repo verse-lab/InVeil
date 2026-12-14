@@ -1,0 +1,23 @@
+sources = ["reference/tendermint_single_indinv.tla", "reference/Resilience.tla"]
+imports = ["Resilience"]
+facts = ["DisjointRoles", "FiniteRoles", "ReplicaCount", "FaultLimit", "ReplicaLimit", "NilIsDistinct"]
+init = { formula = 'MaxRound \in Nat /\ Init', expand = ["Init"] }
+context = { formula = 'N \in Int /\ T \in Int /\ MaxRound \in Nat' }
+
+[actions]
+InsertProposal = { formula = '\E p \in Corr : InsertProposal(p) /\ UNCHANGED <<round, step, decision, locked_value, locked_round, valid_value, valid_round, msgs_prevote, msgs_precommit>>', expand = ["InsertProposal"] }
+UponProposalInPropose = { formula = '\E p \in Corr : UponProposalInPropose(p) /\ UNCHANGED <<round, decision, locked_value, locked_round, valid_value, valid_round, msgs_propose, msgs_precommit>>', expand = ["UponProposalInPropose"] }
+UponProposalInProposeAndPrevote = { formula = '\E p \in Corr : UponProposalInProposeAndPrevote(p) /\ UNCHANGED <<round, decision, locked_value, locked_round, valid_value, valid_round, msgs_propose, msgs_precommit>>', expand = ["UponProposalInProposeAndPrevote"] }
+UponQuorumOfPrevotesAny = { formula = '\E p \in Corr : UponQuorumOfPrevotesAny(p) /\ UNCHANGED <<round, decision, locked_value, locked_round, valid_value, valid_round, msgs_propose, msgs_prevote>>', expand = ["UponQuorumOfPrevotesAny"] }
+UponProposalInPrevoteOrCommitAndPrevote = { formula = '\E p \in Corr : UponProposalInPrevoteOrCommitAndPrevote(p) /\ UNCHANGED <<round, decision, msgs_propose, msgs_prevote>>', expand = ["UponProposalInPrevoteOrCommitAndPrevote"] }
+UponQuorumOfPrecommitsAny = { formula = '\E p \in Corr : UponQuorumOfPrecommitsAny(p) /\ UNCHANGED <<decision, locked_value, locked_round, valid_value, valid_round, msgs_propose, msgs_prevote, msgs_precommit>>', expand = ["UponQuorumOfPrecommitsAny"] }
+UponProposalInPrecommitNoDecision = { formula = '\E p \in Corr : UponProposalInPrecommitNoDecision(p) /\ UNCHANGED <<round, locked_value, locked_round, valid_value, valid_round, msgs_propose, msgs_prevote, msgs_precommit>>', expand = ["UponProposalInPrecommitNoDecision"] }
+OnTimeoutPropose = { formula = '\E p \in Corr : OnTimeoutPropose(p) /\ UNCHANGED <<round, decision, locked_value, locked_round, valid_value, valid_round, msgs_propose, msgs_precommit>>', expand = ["OnTimeoutPropose"] }
+OnQuorumOfNilPrevotes = { formula = '\E p \in Corr : OnQuorumOfNilPrevotes(p) /\ UNCHANGED <<round, decision, locked_value, locked_round, valid_value, valid_round, msgs_propose, msgs_prevote>>', expand = ["OnQuorumOfNilPrevotes"] }
+OnRoundCatchup = { formula = '\E p \in Corr : OnRoundCatchup(p) /\ UNCHANGED <<decision, locked_value, locked_round, valid_value, valid_round, msgs_propose, msgs_prevote, msgs_precommit>>', expand = ["OnRoundCatchup"] }
+FaultyStep = { formula = 'FaultyStep /\ UNCHANGED <<round, step, decision, locked_value, locked_round, valid_value, valid_round, last_action>>', expand = ["FaultyStep"] }
+
+[properties]
+Agreement = { formula = "Agreement", expand = ["Agreement"] }
+Validity = { formula = "Validity", expand = ["Validity"] }
+IndTypeOk = { formula = "IndTypeOk", expand = ["IndTypeOk"] }

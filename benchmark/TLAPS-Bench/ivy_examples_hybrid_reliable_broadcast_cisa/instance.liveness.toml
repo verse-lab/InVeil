@@ -1,0 +1,6 @@
+theory = "IvyReliableBroadcastConcrete.livenessTheory"
+
+[sorts]
+node = { size = 2 }
+quorumA = { size = 1 }
+quorumB = { size = 1 }

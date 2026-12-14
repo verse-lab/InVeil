@@ -1,0 +1,9 @@
+instantiation = { ref = "libomp.configuredSorts", args = ["thread", "task"] }
+theory = "libomp.configuredTheory"
+
+[sorts]
+thread = { size = 2 }
+task = { size = 2 }
+
+[constants]
+maxBarriers = 1

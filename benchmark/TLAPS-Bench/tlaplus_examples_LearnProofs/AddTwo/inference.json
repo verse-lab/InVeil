@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "LearnProofsAddTwoConcrete",
+    "model": "AddTwo.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_LearnProofs/AddTwo.tla",
+    "units": {
+      "TypeOK": "tlaplus_examples_LearnProofs/AddTwo_TypeInvariant.tla",
+      "Even": "tlaplus_examples_LearnProofs/AddTwo_Even.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_LearnProofs/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

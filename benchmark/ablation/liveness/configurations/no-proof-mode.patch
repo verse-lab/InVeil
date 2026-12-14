@@ -1,0 +1,1361 @@
+diff --git a/LTL_CONFIGURATION b/LTL_CONFIGURATION
+new file mode 100644
+index 00000000..54690570
+--- /dev/null
++++ b/LTL_CONFIGURATION
+@@ -0,0 +1 @@
++no_proof_mode
+diff --git a/VeilHarness.lean b/VeilHarness.lean
+index 62cbd8f1..822c75a9 100644
+--- a/VeilHarness.lean
++++ b/VeilHarness.lean
+@@ -1885,101 +1885,6 @@ conditions, which can repeatedly traverse those quantified premises. -/
+ /-- The hypothesis name of clause `clause` (`h_<clause>`). -/
+ def namedPremise (clause : Name) : Name := InVeil.premiseName clause
+ 
+-/- ## A temporal proof's invariant clauses by name
+-
+-`prove_temporal_by` enters Lentil's proof mode with the whole safety invariant
+-as `hInv : □⌜Invariants⌝`.  Taking that conjunction apart by position makes a
+-temporal proof depend on the declaration order of otherwise unrelated clauses.
+-`temporal_named_invariants [c₁, c₂]` adds one proof-mode hypothesis for
+-each selected clause, `h_<clause> : □⌜clause⌝`, while retaining `hInv`.
+-Omitting the list selects every clause.  This is an explicit tactic: a temporal
+-proof that does not call it is unaffected if a model's invariant has a shape
+-the tactic cannot split.  Selecting only the clauses the proof uses also avoids
+-projecting a large invariant in full.  The projections are generated from the
+-current module whenever the proof is checked, so a proof that uses the named
+-hypotheses survives other clauses being inserted, removed, or reordered. -/
+-
+-syntax (name := temporalNamedProjection) "__temporal_named_projection " ident : tactic
+-
+-open Lean Elab Tactic Meta in
+-@[tactic temporalNamedProjection]
+-def elabTemporalNamedProjection : Tactic := fun stx => withMainContext do
+-  let mod ← getCurrentModule (errMsg := m!"temporal_named_invariants runs inside a Veil module")
+-  let clauses := mod.invariants.map (·.name)
+-  let clause := stx[1].getId
+-  let some index := clauses.findIdx? (· == clause)
+-    | throwErrorAt stx[1] "temporal_named_invariants: no clause {clause}"
+-  let some decl := (← getLCtx).findFromUserName? `__temporal_invariant
+-    | throwError "temporal_named_invariants: its projection proof has no invariant hypothesis"
+-  let whole ← whnf decl.type
+-  let some parts := harnessSpine whole clauses.size
+-    | throwError "temporal_named_invariants: the invariant did not split into the module's clauses"
+-  let proof := (harnessProjections decl.toExpr parts)[index]!.2
+-  let goal ← getMainGoal
+-  unless ← isDefEq (← inferType proof) (← goal.getType) do
+-    throwError "temporal_named_invariants: the projection for {clause} has type {← inferType proof}, not {← goal.getType}"
+-  goal.assign proof
+-  replaceMainGoal []
+-
+-syntax (name := temporalNamedInvariants) "temporal_named_invariants" (" [" ident,* "]")? : tactic
+-
+-open Lean Elab Tactic Meta in
+-@[tactic temporalNamedInvariants]
+-def elabTemporalNamedInvariants : Tactic := fun stx => do
+-  let mod ← getCurrentModule (errMsg := m!"temporal_named_invariants runs inside a Veil module")
+-  let clauses := mod.invariants.map (·.name)
+-  let selected := if stx[1].isNone then clauses else
+-    clauses.filter fun clause => stx[1][1].getSepArgs.any (·.getId == clause)
+-  if !stx[1].isNone then
+-    for id in stx[1][1].getSepArgs do
+-      unless clauses.contains id.getId do
+-        throwErrorAt id "temporal_named_invariants: no clause {id.getId}; the clauses are {clauses.toList}"
+-  for clause in selected do
+-    withMainContext do
+-      let current ← getMainGoal
+-      let target ← Lentil.ProofMode.cleanupAnnotAndMore (← current.getType)
+-      let_expr Lentil.ProofMode.Entails σ hypsExpr goal := target
+-        | throwError "temporal_named_invariants: the goal is not a temporal proof-mode sequent"
+-      let some (hypType, hyps) ← Lentil.ProofMode.recognizeHypsList hypsExpr
+-        | throwError "temporal_named_invariants: failed to read the temporal hypotheses"
+-      let some (_, invPred) := hyps.find? (fun (name, _) => name == "hInv")
+-        | throwError "temporal_named_invariants: the temporal context has no `hInv` hypothesis"
+-      unless invPred.getAppFn.constName? == some ``Lentil.always do
+-        throwError "temporal_named_invariants: `hInv` is not always-prefixed"
+-      let invState := invPred.getAppArgs.back!
+-      unless invState.getAppFn.constName? == some ``Lentil.state_pred do
+-        throwError "temporal_named_invariants: `hInv` does not contain a state predicate"
+-      let invFn := invState.getAppArgs.back!
+-      let index := mod.invariants.findIdx (fun assertion => assertion.name == clause)
+-      let namedPred ← withLocalDeclD `st σ fun st => do
+-        -- With a single clause, reduction reaches its body. Keep the `getFrom st`
+-        -- projections that `unveil_temporal` replaces with field variables.
+-        let whole ← whnfR (mkApp invFn st)
+-        let some parts := harnessSpine whole mod.invariants.size
+-          | throwError "temporal_named_invariants: the invariant did not split into the module's clauses"
+-        let clauseFn ← mkLambdaFVars #[st] parts[index]!
+-        let statePred ← mkAppM ``Lentil.state_pred #[clauseFn]
+-        mkAppM ``Lentil.always #[statePred]
+-      let proof ← mkAppOptM ``Lentil.ProofMode.Entails_have_or_suffices
+-        #[some σ, some hypsExpr, some goal, some (toExpr (toString (namedPremise clause))), some namedPred]
+-      let premiseType ← mkAppM ``Lentil.ProofMode.Entails #[hypsExpr, namedPred]
+-      let appended ← Lentil.ProofMode.toHypsList hypType
+-        (hyps ++ [(toString (namedPremise clause), namedPred)])
+-      let continuationType ← mkAppM ``Lentil.ProofMode.Entails #[appended, goal]
+-      let premise ← mkFreshExprSyntheticOpaqueMVar premiseType
+-      let continuation ← mkFreshExprSyntheticOpaqueMVar continuationType
+-      current.assign (mkApp2 proof premise continuation)
+-      replaceMainGoal [premise.mvarId!, continuation.mvarId!]
+-    Tactic.focusAndDone <| evalTactic (← `(tactic| (
+-      tclear * - $(mkIdent `hInv);
+-      tmonotone;
+-      unfold Lentil.ProofMode.Entails;
+-      intro $(mkIdent `__temporal_execution) $(mkIdent `__temporal_index) $(mkIdent `__temporal_invariant);
+-      __temporal_named_projection $(mkIdent clause):ident)))
+-    Lentil.ProofMode.postDSimpAfterApplyingReflectionTheorem #[``List.cons_append, ``List.nil_append]
+-    evalTactic (← `(tactic|
+-      tdsimp only [$(mkIdent clause):ident] at $(mkIdent (namedPremise clause)):ident))
+-
+ /-- Expose named premises and the field-level goal.
+ Use `(fold_ghosts := true)` to keep ghost functions folded. -/
+ syntax (name := unveilNamed) "unveil_named" (" [" ident,* "]")?
+diff --git a/lake-manifest.json b/lake-manifest.json
+index c47f64f5..e57eb2c7 100644
+--- a/lake-manifest.json
++++ b/lake-manifest.json
+@@ -25,10 +25,10 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "",
+-   "rev": "fc8cbdc4111f25b8f34e5d6d7744fd7282120277",
++   "rev": "059ef325934f2fdaf01db2314d249701655139c5",
+    "name": "veil",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "inveil",
++   "inputRev": "inveil-ablation/lentil-no-proofmode-tactics",
+    "inherited": false,
+    "configFile": "lakefile.lean"},
+   {"url": "https://github.com/leanprover-community/plausible",
+@@ -105,10 +105,10 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "",
+-   "rev": "41520ae1408dc443734e3e7e171e8fa331270ee2",
++   "rev": "f42eea148fc0a840fd54d4085cc233df98ad9adb",
+    "name": "lentil",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "41520ae1408dc443734e3e7e171e8fa331270ee2",
++   "inputRev": "ablation/lentil-no-proofmode-tactics",
+    "inherited": true,
+    "configFile": "lakefile.lean"},
+   {"url": "https://github.com/verse-lab/Lasso.git",
+diff --git a/lakefile.lean b/lakefile.lean
+index 8386867e..e96a52e6 100644
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -7,7 +7,7 @@ package InVeil where
+   -- Also used by `lake lean` and `lake setup-file` for standalone proof and sketch files.
+   leanOptions := #[⟨`weak.veil.smt.finiteModelFind, false⟩, ⟨`weak.veil.smt.monoFallback, true⟩]
+ 
+-require veil from git "https://github.com/verse-lab/veil.git" @ "inveil"
++require veil from git "https://github.com/verse-lab/veil.git" @ "inveil-ablation/lentil-no-proofmode-tactics"
+ 
+ -- The SMT fallback for refinement-chain leaves, from smgmt's Lean v4.35 branch.
+ require smgmt from git "https://github.com/verse-lab/smgmt.git" @ "lean-v4.35.0"
+diff --git a/skills/veil-invariant-direct/PROOFS.md b/skills/veil-invariant-direct/PROOFS.md
+index 74f92851..b2fa502d 100644
+--- a/skills/veil-invariant-direct/PROOFS.md
++++ b/skills/veil-invariant-direct/PROOFS.md
+@@ -73,10 +73,7 @@ implications, instantiating quantified hypotheses at terms in scope,
+ combining Boolean conditions). Drop the alternatives that do not fit, e.g.
+ leave out `grind only` when you have not picked its facts. This saves the
+ `exact`/`omega` steps you would otherwise write out; use `exact` or `rfl`
+-when a matching fact or reflexivity closes the branch directly. The
+-`rcases … · grind` branches of `hNonincrease` in
+-[`../veil-temporal/example/FairCountdown.lean`](../veil-temporal/example/FairCountdown.lean)
+-show the shape.
++when a matching fact or reflexivity closes the branch directly.
+ 
+ With `beam_probe`, try that one finisher at each open branch and carry it into
+ the draft. To compare approaches (another case split, another `grind only`
+diff --git a/skills/veil-temporal/GRIND.md b/skills/veil-temporal/GRIND.md
+index 9755cdb4..2dea87ee 100644
+--- a/skills/veil-temporal/GRIND.md
++++ b/skills/veil-temporal/GRIND.md
+@@ -1,19 +1,19 @@
+ # `grind` on unveiled goals
+ 
+-What `grind` does by itself on the goals that `unveil_temporal` leaves, where
+-it stops, and what to do then.
++What `grind` does by itself after unfolding the generated state and step
++definitions, where it stops, and what to do then.
+ 
+ ## Quick reference
+ 
+ | What you see | Where to look |
+ |---|---|
+ | `grind` failed, cause unknown | [Read the failure](#read-the-failure) |
+-| `(splits := …)`, or `grind` is slow on the goals of a step | [Many actions](#many-actions) |
++| `(splits := …)` | [Many actions](#many-actions) |
+ | `(gen := …)`, `(instances := …)`, or `` `simp` failed: maximum number of steps `` | [Clauses that keep producing terms](#clauses-that-keep-producing-terms) |
+ | `(no threshold reached)`, and the needed fact is an implication | [Undecided premises](#undecided-premises) |
+ | A goal needs one case per enum value | [Enum cases](#enum-cases) |
+ | `grind` does not fill a target `∃ d, …` | [Witnesses](#witnesses) |
+-| `unsolved goals` after `unveil_temporal; grind` | [Habits](#habits) |
++| `unsolved goals` after case splits and `grind` | [Habits](#habits) |
+ 
+ ## Read the failure
+ 
+@@ -40,21 +40,17 @@ Remove the probe afterwards, and do not leave `grind` inside `try` or
+   `simp` does not know it.
+ - It splits `if x = p then … else …` updates when needed, so no `by_cases` on
+   the acting process.
+-- It finds the enabled member of a group, and its parameter. Do not select it
+-  with `Or.inr` or `tright`.
++- After enabledness of a group reduces to a disjunction, `grind` can use the
++  guards in scope to close it.
+ - `grind [rank]` unfolds a rank `def`.
+ 
+ ## Where `grind` stops
+ 
+ ### Many actions
+ 
+-`⟨ NextStep ⟩` unveils to one disjunct per action, and `grind` makes at most 9
+-case splits per branch. Each disjunct also carries the frame of the fields that
+-its action leaves unchanged. Unveil with `unveil_temporal_wp` instead
+-([A step](SKILL.md#prove-the-state-and-one-step-facts)): it makes one goal per
+-action, without the frame. Otherwise split the step first,
+-`rcases hNext with h | h | …` and `all_goals grind`, or raise the budget,
+-`grind (splits := n)` with `n` above the number of actions.
++Unfold the generated `NextStep` and `NextTr` definitions in the step hypothesis.
++If the result is an existential over action labels, use
++`obtain ⟨label, step⟩ := step` and `cases label` before calling `grind`.
+ 
+ ### Clauses that keep producing terms
+ 
+@@ -104,11 +100,9 @@ name silently.
+ 
+ ## Habits
+ 
+-- `unveil_temporal` can leave several goals (per group member, per conjunct),
+-  and `unveil_temporal_wp` one per action. Close them with `all_goals grind`.
+-- Do not use `veil_solve_temporal` or `smt [...]` here: they can fail under
+-  `veil.smt.trust false`.
+-- Avoid broad `simp ... at *` and `split_ifs at *` inside a `thave`.
++- Close the goals from case splits with `all_goals grind`.
++- Prefer tactics that produce Lean proofs under `veil.smt.trust false`.
++- Avoid broad `simp ... at *` and `split_ifs at *` inside a `have`.
+ - With `hj : j = q`, `subst j` replaces `j` by `q`; `subst hj` eliminates `q`.
+ - Before `simp_all`, clear completeness facts and equations
+   `x = if … then … else x`: with them, it hits the maximum recursion depth.
+diff --git a/skills/veil-temporal/LEMMAS.md b/skills/veil-temporal/LEMMAS.md
+index 531bec7d..088f1693 100644
+--- a/skills/veil-temporal/LEMMAS.md
++++ b/skills/veil-temporal/LEMMAS.md
+@@ -8,10 +8,10 @@ it in a goal's body or in another lemma.
+ | You want to | Use |
+ |---|---|
+ | Prove a stage on its own | `veil_temporal_lemma` in a `clause` module ([Write the lemma](#write-the-lemma)) |
+-| Apply it | `thave_veil_temporal_lemma h := readyProgress ⟨hNext, hFair⟩` ([Apply the lemma](#apply-the-lemma)) |
++| Apply it | `have h := readyAtNext th e i hReady` ([Apply the lemma](#apply-the-lemma)) |
+ | Prove a statement in another module | `prove_veil_temporal_lemma` ([Separate statement and proof](#separate-statement-and-proof)) |
+ | Write once a premise that several lemmas share | `veil_temporal_def` ([Name a shared premise](#name-a-shared-premise)) |
+-| Share a lemma that reads no field or action | a plain `theorem` in a `model` module, applied with `tapply` |
++| Share a lemma that reads no field or action | a plain `theorem` in a `model` module, applied as a Lean theorem |
+ 
+ Give a stage its own lemma when:
+ 
+@@ -19,54 +19,39 @@ Give a stage its own lemma when:
+ - it needs heavy case analysis: each lemma module has its own budget;
+ - several goals use it: the harness checks each goal without the others' proofs.
+ 
+-Keep a short argument as a local `thave`.
++Keep a short argument as a local `have`.
+ 
+ ## Write the lemma
+ 
+ Submit it in a `clause` module with `add_lemma`. A `model` module comes before
+-`#gen_spec`. For example, in a model with a `ready` flag and a `finish` action:
++`#gen_spec`. For example, in a model with a `ready` flag:
+ 
+ ```lean
+-veil_temporal_lemma readyProgress :
+-    (□ ⟨NextStep⟩ ∧ 𝒲ℱ finish) |-tl- (¬ ⌜ready⌝ ↝ ⌜ready⌝) := by
+-  tstart hNext hFair
+-  -- Apply WF1 and prove its obligations on this model.
+-  ...
++veil_temporal_lemma readyAtNext :
++    (□ ⌜ ready ⌝) |-tl- ◯ ⌜ ready ⌝ := by
++  intro e i hReady
++  exact hReady 1
+ ```
+ 
+-- Formulas read fields and actions as a temporal property does, without
+-  `veil.temporal.moduleAtoms`. `⟨NextStep⟩` is the step, as in `hNext`.
++- Formulas read fields and actions as a temporal property does.
+ - The model's parameters and the theory `th` are bound for you.
+-- Lean parameters come before the colon. One can have a default, as in
+-  `(n : Nat := 1)`.
+-- A lemma has no `hInit`, `hNext`, `hInv` or `hass`. Put what the stage needs
+-  on the left: `□ ⟨NextStep⟩`, its fairness, and the state facts it reads as
+-  `□ ⌜ … ⌝`. `tstart` names them in order.
+-- For `|-tl- Q`, write `rw [Lentil.valid_eq_true_implies]` before `tstart`.
++- For `P |-tl- Q`, introduce the execution, index and the proof of `P` there
++  with `intro e i hP`. For `|-tl- Q`, use `intro e i`.
++- Put any temporal hypotheses the lemma needs in its sequent. For instance,
++  a premise `□ ⟨NextStep⟩` provides the step at each offset.
+ 
+ ## Apply the lemma
+ 
+-`thave_veil_temporal_lemma h := readyProgress ⟨hNext, hFair⟩` adds the
+-conclusion as `h`. It supplies the model's parameters and the theory.
+-
+-- Lean arguments come first. The temporal premises come last, in the order of
+-  the left side: a hypothesis name, or a tuple `⟨h₁, h₂⟩` for a conjunction.
+-- With `advance (n : Nat := 1)`, `advance h` keeps the default. `advance 0 h`
+-  and `advance (n := 0) h` set it.
+-- In a `prove_temporal_by (abstract)` body, the lemma's `Decidable` parameters
+-  are classical, as in the abstract statement.
+-
+-In a goal's body, `hNext` is `□ ⟨NextStep⟩`, and `tintro` names the fairness
+-premise. Derive a state fact from `hInv` with `thave` first, as in
+-[Prove the state and one-step facts](SKILL.md#prove-the-state-and-one-step-facts).
+-`thave_veil_temporal_lemma h := p` reuses a goal `p` whose proof is in the same
+-Lean file. In the harness, share such an argument as a lemma instead.
++Apply the theorem with the theory `th`, any declared Lean parameters,
++the execution `e`, the index `i`, and the proof of the temporal premise.
++For example, `have h := readyAtNext th e i hReady` proves the conclusion
++at `e` and `i`. For a conjunction of temporal premises, pass a Lean tuple.
+ 
+ ## Separate statement and proof
+ 
+-Without `:=`, `veil_temporal_lemma readyProgress : …` declares only
+-`readyProgress.ProofObligation`. Another module proves it with
+-`prove_veil_temporal_lemma readyProgress := by …`, in the model's scope, which
++Without `:=`, `veil_temporal_lemma readyAtNext : …` declares only
++`readyAtNext.ProofObligation`. Another module proves it with
++`prove_veil_temporal_lemma readyAtNext := by …`, in the model's scope, which
+ the harness restores. The checker orders modules by the names they mention.
+ 
+ Use this for several long stages: state them in one module, and give each
+@@ -76,7 +61,7 @@ those that use it.
+ ## Name a shared premise
+ 
+ When several lemmas repeat a long premise, such as the fairness of every
+-action of a process, name it once with `veil_temporal_def`:
++action of a process, name it once with `veil_temporal_def`.
+ 
+ ```lean
+ veil_temporal_def fair (p : proc) := 𝒲ℱ (start p ∨ work p · ∨ finish p)
+@@ -85,29 +70,19 @@ veil_temporal_lemma workDone (p : proc) :
+     (□ ⟨NextStep⟩ ∧ fair p) |-tl- (⌜ busy p ⌝ ↝ ⌜ ¬ busy p ⌝)
+ ```
+ 
+-How formulas and tactics read the name is in the command's docstring, in
+-`.lake/packages/veil/Veil/Frontend/DSL/Module/Syntax.lean`.
+-
+-**Write the name only in the module that declares it.** The checker compiles
+-each module in a section or a file of its own, and the name does not reach the
+-others.
+-
+-- Put the definition, and the statement of every lemma that mentions it, in one
+-  `clause` module. Prove those lemmas there, or in modules of their own with
+-  `prove_veil_temporal_lemma`.
+-- In another module or in a goal's body, apply these lemmas with
+-  `thave_veil_temporal_lemma`. A hypothesis with the formula written out
+-  matches the premise `fair p`.
+-- There, `unveil_temporal` does not unfold the name. Unfold it with
+-  `tunfold fair at h`.
+-- Do not write `fair p` in a formula there. Lean reads it as an ordinary term
+-  and reports a type mismatch.
+-
+-## Building the modules
+-
+-- The checker compiles and audits each module on its own, so a module holds
+-  complete proofs, without `sorry`. A stage that you have not proved yet can
+-  stay a statement without `:=` until a later module proves it.
+-- Few models defer verification (`veil.deferVCGeneration`). On such a model,
+-  the checker reports that it does not build these modules. Prove those stages
+-  in the goal's body instead.
++Put the definition and the lemma statements that use it in the same `clause`
++module. Prove those lemmas there or with `prove_veil_temporal_lemma` in their
++own modules. In the lemma proof, use `unfold fair at h` on a Lean hypothesis
++`h` when a tactic needs the expanded formula.
++
++In another module or in a goal's body, apply the lemma as a Lean theorem at
++`e` and `i`. A hypothesis with the fairness formula written out matches
++`fair p` by definitional equality.
++
++## Limits
++
++- Both commands are refused in a `model` module.
++- A model whose cached form still defers verification, usually through
++  `veil.deferVCGeneration`, takes no temporal lemma modules. Each would generate
++  the same proof-side definitions. Prove such stages in the goal's body.
++- Like every lemma module, it must compile and pass the audit, so no `sorry`.
+diff --git a/skills/veil-temporal/RULES.md b/skills/veil-temporal/RULES.md
+index 39770453..8e7f613d 100644
+--- a/skills/veil-temporal/RULES.md
++++ b/skills/veil-temporal/RULES.md
+@@ -1,22 +1,21 @@
+ # Temporal rules
+ 
+-Which Lentil rule proves a goal, how to apply it, and what it leaves. All of
+-these rules are in the pinned Lentil library, so do not prove one again as a
+-lemma of your own. `tapply` takes a rule followed by hypotheses for its
+-premises, in order. Premises left out at the end become goals.
++The rules below are Lean theorems in the pinned Lentil library. Apply a
++sequent or validity theorem to the execution `e` and index `i`, then supply
++its premises at that position.
+ 
+ ## Quick reference
+ 
+ | Goal | Rule |
+ |---|---|
+-| A fact about the initial state | none: `unveil_temporal` with `hInit` |
+-| A fact about one state or one step | none: [`unveil_temporal`, or `unveil_temporal_wp` for a step](SKILL.md#prove-the-state-and-one-step-facts) |
++| A fact about the initial state | Unfold `Init` in `hInit` |
++| A fact about one state or one step | [Unfold the generated definitions](SKILL.md#prove-the-state-and-one-step-facts) |
+ | `P ↝ Q`, with a fair action or group | [WF1 or SF1](#one-fair-action) |
+ | `P ↝ R`, through a stage `Q` | [`leads_to_trans`](#leads-to-rules) |
+ | `∀ m, F m ↝ G`, along a decreasing rank | [`leads_to_lattice`](#well-founded-descent) |
+ | `P ↝ G`, from the stages `∀ m, F m ↝ G` | [`leads_to_conseq_lhs`, then `leads_to_exists_lhs'`](#from-the-stages-to-one-goal) |
+ | A leads-to from `⇒`, from other leads-to facts, or with `∃`, `∨` or `⌞ φ ⌟` on its left | [Leads-to rules](#leads-to-rules) |
+-| `◇ ⌜ done ⌝`, or a leads-to at the first position | [`always_weaken`](#the-first-position) |
++| `◇ ⌜ done ⌝` from a leads-to and an initial state | [Apply at offset zero](#the-first-position) |
+ | `□ P`, by induction over the run | [`always_induction`](#induction) |
+ | A fairness premise written out | [`wf_as_implies`, `sf_as_implies`](#fairness-written-out) |
+ | A hypothesis `∀ x, □ p x`, or `◇ ∃ x, p x` | [`always_forall`, `eventually_exists`](#quantifiers) |
+@@ -31,32 +30,24 @@ obligations:
+ 2. `P ∧ ⟨next⟩ ∧ ⟨a⟩ ⇒ ◯ Q`: a step of `a` from `P` reaches `Q`.
+ 3. `P ⇒ Enabled a`: `a` is enabled at `P`.
+ 
+-Each obligation is about one step, so it usually closes with
+-`unveil_temporal_wp` and `grind`:
++Apply the theorem to the generated step relations, the execution and index,
++and the three obligations as a tuple. For example, once the step relations
++are named `next` and `a`:
+ 
+ ```lean
+-trevert hNext hFair
+-tapply Lentil.wf1_original'
+-tsplit_ands
+-all_goals tmonotone
+-all_goals unveil_temporal_wp
+-all_goals grind
++refine Lentil.wf1_original' (p := P) (q := Q) next a e i ?_ hNext hFair
++refine ⟨?_, ?_, ?_⟩
+ ```
+ 
+-`unveil_temporal_wp` makes the goals of the first two obligations cheaper for
+-`grind` ([A step](SKILL.md#prove-the-state-and-one-step-facts)). On the third,
+-which has no step, it unveils as `unveil_temporal` does. When `grind` fails on
+-one of these goals, see [GRIND.md](GRIND.md).
+-
+-When the premise gives fairness for each process, as
+-`hFair : ∀ p, 𝒲ℱ (a p) ∧ 𝒲ℱ (b p)`, take out the facts that the stages use with
+-`tobtain ⟨ha, hb⟩ := hFair v`, once per value. Unlike `tspecialize`, `tobtain`
+-keeps `hFair`.
++At each obligation, introduce an offset and its premises with `intro` or
++`rintro`. When fairness is quantified over processes, specialize it at the
++process whose action is `a`.
+ 
+ `Lentil.sf1_original'` has the same shape, except for its third obligation,
+-`□ P ⇒ ◇ Enabled a`: while `P` lasts, `a` is enabled at some later position.
+-It suits an action whose guard comes and goes. To prove it, `tadvance` on a
+-hypothesis `◇ …` moves to a position where the guard holds.
++`□ P ⇒ ◇ Enabled a`: from each position where `P` holds forever, `a` is
++enabled at some offset.
++It suits an action whose guard comes and goes. For the eventuality, supply
++the offset at which the guard holds.
+ 
+ ## Well-founded descent
+ 
+@@ -66,14 +57,13 @@ reach the target `G` or a strictly smaller stage. FairCountdown has the
+ complete proof:
+ 
+ ```lean
+-thave hProgress : ∀ m : Nat, ⌜ counter = m ⌝ ↝ ⌜ counter = 0 ⌝ by
+-  tclear hInit hInv
+-  tapply Lentil.leads_to_lattice (show WellFounded (· < ·) from Nat.lt_wfRel.wf)
+-  tintro m
+-  -- ⌜ counter = m ⌝ ↝ (⌜ counter = 0 ⌝ ∨ ∃ d, ⌞ d < m ⌟ ∧ ⌜ counter = d ⌝)
+-  …
++have hProgress :=
++  Lentil.leads_to_lattice (show WellFounded (· < ·) from Nat.lt_wfRel.wf)
++    F G e i hStages
+ ```
+ 
++Here `hStages` has type `[tlfml| ∀ m, F m ↝ (G ∨ ∃ d, ⌞d < m⌟ ∧ F d)] e i`.
++
+ - The `show` keeps the order as `d < m` in the stages. With plain
+   `Nat.lt_wfRel.wf`, it appears as `WellFoundedRelation.rel d m`, which `grind`
+   does not read.
+@@ -82,14 +72,12 @@ thave hProgress : ∀ m : Nat, ⌜ counter = m ⌝ ↝ ⌜ counter = 0 ⌝ by
+   `show WellFounded (fun d c => r d < r c) from InvImage.wf r Nat.lt_wfRel.wf`.
+ - Give WF1 or SF1 the whole right side of a stage as its target, here
+   `⌜ counter = 0 ⌝ ∨ ∃ d, ⌞ d < m ⌟ ∧ ⌜ counter = d ⌝`. A target such as
+-  `⌜ counter < m ⌝` needs one more consequence step per stage.
+-- When the stage is a tuple of fields, `grind` needs help to find `d`: see
+-  [Witnesses](GRIND.md#witnesses).
++  `⌜ counter < m ⌝` needs one more consequence step per stage. Give the
++  smaller stage `d` explicitly when proving the existential.
+ - Prove a stage directly when it already implies the target, or when the rank
+-  never takes its value. FairCountdown proves `m = 0` this way, with
+-  `Lentil.now_weaken_to_eventually`. Prove every other stage with WF1 or SF1.
++  never takes its value. FairCountdown uses offset zero for `m = 0`.
+ - Write a rank of several fields as a `def` over the fields it reads, as in
+-  `⌜ rank (ctl p) (buf p) = m ⌝`. After `unveil_temporal`, `grind [rank]`
++  `⌜ rank (ctl p) (buf p) = m ⌝`. When working with the fields, `grind [rank]`
+   unfolds it. [Share definitions and lemmas](SKILL.md#share-definitions-and-lemmas)
+   says where the `def` goes.
+ 
+@@ -101,60 +89,44 @@ every position. Show that every `P` state is in some stage, then eliminate the
+ stage value:
+ 
+ ```lean
+--- hLat : ∀ m : Nat, ⌜ rank … = m ⌝ ↝ ⌜ G ⌝
+-thave hCover : ⌜ P ⌝ ⇒ ∃ m : Nat, ⌜ rank … = m ⌝ by
+-  tclear * -
+-  tmonotone
+-  unveil_temporal
+-  exact ⟨_, rfl⟩
+-tapply Lentil.leads_to_conseq_lhs hCover
+-tapply Lentil.leads_to_exists_lhs' hLat
++exact Lentil.leads_to_conseq_lhs e i hCover (Lentil.leads_to_exists_lhs' e i hLat)
+ ```
+ 
+-The first `tapply` leaves `(∃ m : Nat, ⌜ rank … = m ⌝) ↝ ⌜ G ⌝`. The second
+-proves it from `hLat`, one leads-to per value of `m`. The same two steps
+-eliminate any value that a `∀` fixes in front of a leads-to. For example,
++Here `hCover : [tlfml| P ⇒ ∃ m, F m] e i` and
++`hLat : [tlfml| ∀ m, F m ↝ G] e i`. The same steps eliminate any value
++that a `∀` fixes in front of a leads-to. For example,
+ suppose that the fair group to use belongs to the process that a field `owner`
+ names. Prove `∀ x, ⌜ P ∧ owner = x ⌝ ↝ ⌜ Q ⌝` with the fairness of process
+ `x`, then eliminate `x` with `⌜ P ⌝ ⇒ ∃ x, ⌜ P ∧ owner = x ⌝`.
+ 
+ ## Leads-to rules
+ 
+-| Goal | Hypotheses | Tactic |
++| Goal | Hypotheses | Proof term |
+ |---|---|---|
+-| `p ↝ q` | `h : p ⇒ q` | `tapply Lentil.leads_to_of_always_implies h` |
+-| `p ↝ r` | `h₁ : p ↝ q`, `h₂ : q ↝ r` | `tapply Lentil.leads_to_trans h₁ h₂` |
+-| `p' ↝ q` | `hl : p' ⇒ p`, `h : p ↝ q` | `tapply Lentil.leads_to_conseq_lhs hl h` |
+-| `p ↝ q'` | `hr : q ⇒ q'`, `h : p ↝ q` | `tapply Lentil.leads_to_conseq_rhs hr h` |
+-| `p' ↝ q'` | `hl : p' ⇒ p`, `hr : q ⇒ q'`, `h : p ↝ q` | `tapply Lentil.leads_to_conseq hl hr h` |
+-| `p ↝ q` | `hinv : □ inv`, `h : (p ∧ inv) ↝ q` | `tapply Lentil.leads_to_strengthen_lhs hinv h` |
+-| `(p ∨ q) ↝ r` | `hp : p ↝ r`, `hq : q ↝ r` | `tapply Lentil.leads_to_or_lhs' hp hq` |
+-| `(∃ x, f x) ↝ q` | `h : ∀ x, f x ↝ q` | `tapply Lentil.leads_to_exists_lhs' h` |
+-
+-- Combine two rows for a case split on the precondition. With
+-  `hsplit : p ⇒ (r ∨ s)`, `tapply Lentil.leads_to_conseq_lhs hsplit` leaves
+-  `(r ∨ s) ↝ q`, and `tapply Lentil.leads_to_or_lhs' hr hs` closes it.
+-- A pure fact in the precondition becomes a Lean hypothesis.
+-  `trewrite [← Lentil.leads_to_pure_and_lhs]` turns `(⌞ φ ⌟ ∧ p) ↝ q` into
+-  `⌞ φ ⌟ → (p ↝ q)`, and `tintro hφ` then gives `hφ : φ`.
+-
+-Lentil's reference (typically `.lake/packages/lentil/docs/Lentil-reference.md`)
+-lists these rules in its section *Leads-to rules*.
++| `p ↝ q` | `h : p ⇒ q` | `Lentil.leads_to_of_always_implies e i h` |
++| `p ↝ r` | `h₁ : p ↝ q`, `h₂ : q ↝ r` | `Lentil.leads_to_trans e i h₁ h₂` |
++| `p' ↝ q` | `hl : p' ⇒ p`, `h : p ↝ q` | `Lentil.leads_to_conseq_lhs e i hl h` |
++| `p ↝ q'` | `hr : q ⇒ q'`, `h : p ↝ q` | `Lentil.leads_to_conseq_rhs e i hr h` |
++| `p' ↝ q'` | `hl : p' ⇒ p`, `hr : q ⇒ q'`, `h : p ↝ q` | `Lentil.leads_to_conseq e i hl hr h` |
++| `p ↝ q` | `hinv : □ inv`, `h : (p ∧ inv) ↝ q` | `Lentil.leads_to_strengthen_lhs e i hinv h` |
++| `(p ∨ q) ↝ r` | `hp : p ↝ r`, `hq : q ↝ r` | `Lentil.leads_to_or_lhs' e i hp hq` |
++| `(∃ x, f x) ↝ q` | `h : ∀ x, f x ↝ q` | `Lentil.leads_to_exists_lhs' e i h` |
++
++Use `rw [← Lentil.leads_to_pure_and_lhs]` to make the pure fact in a
++precondition a Lean premise for the leads-to.
+ 
+ ## The first position
+ 
+-A leads-to holds at every position of the run. To use `h : P ↝ Q` at the first
+-one, as at the end of FairCountdown, write
+-`treplace h := Lentil.always_weaken h`, then `tapply h hStart` with
+-`hStart : P` from `hInit`. Without `hStart`, `tapply h` leaves `P` as a goal;
+-prove it from `hInit`. An eventuality from the start of the run, such as
+-`◇ ⌜ done ⌝`, follows this way.
++A proof of `[tlfml| P ↝ Q] e i` takes an offset and a proof of `P` there.
++Apply it to offset `0` to obtain `◇ Q` at `i`. Use
++`simpa only [Nat.add_zero]` to match a premise at `e (i + 0)` with the
++initial-state fact at `e i`.
+ 
+ ## Induction
+ 
+-`trewrite [Lentil.always_induction]` turns a goal `□ P` into
+-`P ∧ □ (P → ◯ P)`. After `tsplit_ands`, prove the initial case from `hInit`,
+-and the step case as a one-step fact with `hNext`.
++Rewrite a goal `[tlfml| □ P] e i` with `Lentil.always_induction` to get an
++initial case and a step case. Prove the initial case from `hInit`. For the
++step case, introduce an offset `k` and use `hNext k`.
+ 
+ ## Fairness written out
+ 
+@@ -166,28 +138,13 @@ form:
+   □ ◇ (⟨ a ⟩ ∨ (⌜ g ⌝ ∧ (⟨ b ⟩ ∨ ⟨ c ⟩)))
+ ```
+ 
+-This is the weak fairness of the group `a ∨ ⌜ g ⌝ ∧ (b ∨ c)`. Fold it before
+-you apply a rule:
+-
+-```lean
+-thave hFair : 𝒲ℱ (a ∨ (⌜ g ⌝ ∧ (b ∨ c))) by
+-  trewrite [Lentil.wf_as_implies]
+-  tsimp_action_of_pred
+-  tassumption
+-```
+-
+-- `Lentil.wf_as_implies` turns `𝒲ℱ` into the expanded form, and
+-  `tsimp_action_of_pred` distributes `Enabled` and `⟨ · ⟩` over the group.
+-- `tassumption` then compares the result with the premise. Write the members,
+-  their parameters and their guards as the premise does, in the same order.
+-- If the premise is quantified, as `∀ p, …`, `tspecialize` it first.
+-- Fold the expanded strong fairness, `(□ ◇ …) → □ ◇ …`, into `𝒮ℱ` with
+-  `Lentil.sf_as_implies`.
+-- Do not prove a variant of WF1 or SF1 for the expanded form.
++This is weak fairness of the group `a ∨ ⌜ g ⌝ ∧ (b ∨ c)`. To use a
++fairness rule, state the folded formula with `[tlfml| 𝒲ℱ …] e i`, rewrite it
++with `Lentil.wf_as_implies`, and simplify the members using the
++`action_of_pred_simp` simp set. For strong fairness use
++`Lentil.sf_as_implies`.
+ 
+ ## Quantifiers
+ 
+-- `Lentil.always_forall` moves `∀` across `□`. For example,
+-  `trewrite [← Lentil.always_forall] at h` turns `h : ∀ x, □ p x` into
+-  `□ ∀ x, p x`, which `tmonotone` accepts.
++- `Lentil.always_forall` moves `∀` across `□`.
+ - `Lentil.eventually_exists` moves `∃` across `◇`.
+diff --git a/skills/veil-temporal/SKILL.md b/skills/veil-temporal/SKILL.md
+index d28d889a..a34202cd 100644
+--- a/skills/veil-temporal/SKILL.md
++++ b/skills/veil-temporal/SKILL.md
+@@ -6,55 +6,25 @@ description: Prove a benchmark's declared temporal properties against its concre
+ # Temporal proofs
+ 
+ Keep the model's initial condition, actions and temporal formula unchanged.
+-Prove each declared goal in two layers:
+-
+-1. **Choose the temporal rules** that produce the goal, such as WF1 for one
+-   fair action, or `leads_to_lattice` for a well-founded descent. Compose them
+-   in Lentil's temporal proof mode. [RULES.md](RULES.md) lists the rules by the
+-   shape of the goal.
+-2. **Prove what the rules leave.** These are facts about one state or one step,
+-   such as `⌜P⌝ ∧ ⟨next⟩ ⇒ ◯ ⌜Q⌝`. `unveil_temporal` turns each of them into an
+-   ordinary Lean goal over the fields of one or two states.
+-
+-**Stay in proof mode.** Leave it only at a terminal goal, which is the ordinary
+-Lean goal that `unveil_temporal` produces. Do not unfold
+-`Lentil.ProofMode.Entails` to reason over execution indices in a proof body. If a
+-step of the argument seems to need indices, it is a missing temporal lemma: see
+-[Derive a temporal lemma](#derive-a-temporal-lemma-when-no-rule-fits). Do not
+-write the `[tlfml| … ]` wrapper either: the proof-mode tactics take temporal
+-formulas directly. Ordinary Lean tactics on Lean variables and hypotheses, such
+-as `by_cases hm : m = 0` on a stage index, keep the proof-mode goal, so they are
+-fine.
+-
+-Lentil's own guide for agents (typically at `.lake/packages/lentil/docs/Lentil-agent-appendix.md`)
+-states these constraints and points to Lentil's cheat sheet and reference manual.
+-**Read it before drafting a proof.** When a tactic fails, work through the
+-troubleshooting checklist in the reference before changing the approach.
+-
+-The examples are complete and benchmark-independent:
+-
+-- [FairCountdown](example/FairCountdown.lean) proves termination under weak
+-  fairness. It uses `leads_to_lattice` over the counter's value, WF1 for each
+-  positive value, and the initial value from `hInit` only at the end. Start
+-  from it for proof structure and syntax.
+-- [GroupProgress](example/GroupProgress.lean) uses weak fairness of a group of
+-  actions, `𝒲ℱ (leftClear ∨ rightClear)`, as the fair action of WF1.
+-- [ProjectedPulse](example/ProjectedPulse.lean) proves a fairness property of a
+-  projection without a rank, with `wf_as_implies` and `tmap`.
+-- [ReuseProgress](example/ReuseProgress.lean) derives one progress property
+-  from another through a generic temporal lemma.
+-- The [FairDrain package](example/drain/FairDrain.lean) shows the submission
+-  form: a [model lemma module](example/drain/RankLemmas.lean) and the
+-  [temporal body](example/drain/temporal-proofs.json). Submit that module with
+-  `add_lemma` on the baseline, kind `model`.
+-
+-For a named fixed simulation, open the [fixed-map proof guide](FIXED-MAP.md).
++A `prove_temporal_by [goal]` body starts with an execution `e`, an index `i`,
++and the behavior hypotheses `hInit`, `hNext`, and `hInv`. The goal is the
++declared property unfolded at `e` and `i`. Use ordinary Lean tactics on that
++goal.
++
++Choose a temporal theorem such as WF1 or `leads_to_lattice` and apply it at
++`e` and `i`. Prove its state and one-step premises over the generated model.
++[RULES.md](RULES.md) lists the available theorems by goal shape.
++Lentil's reference manual in `.lake/packages/lentil/docs/Lentil-reference.md`
++describes the formula notation and execution semantics.
++
++[FairCountdown](example/FairCountdown.lean) proves termination under weak
++fairness. For a named fixed simulation, open the
++[fixed-map proof guide](FIXED-MAP.md).
+ 
+ ## Establish helper invariants first
+ 
+-The proof starts with `hInit`, `hNext`, and `hInv` in Lentil proof mode. Add
+-every state invariant the temporal argument needs to the baseline clause file,
+-then check those clauses with the ordinary baseline invariant checker.
++Add every state invariant the temporal argument needs to the baseline clause
++file, then check those clauses with the ordinary baseline invariant checker.
+ 
+ **A temporal-only package.** When the model declares no safety clause, the
+ baseline is a formality, but it still needs a complete certificate. Keep it
+@@ -100,73 +70,31 @@ prove it once as a parameterized lemma.
+    it with `add_lemma`. For several long stages, you can declare their
+    statements in one module and prove each in its own module with
+    `prove_veil_temporal_lemma`.
+-2. Bring the stage lemmas into the goal body with `thave_veil_temporal_lemma`
+-   and compose them with the outer temporal rule.
++2. In the goal body, apply each stage lemma as a Lean theorem at the relevant
++   execution and index, for example `have h := readyAtNext th e i hReady`.
++   Compose the resulting facts with the outer temporal theorem.
+ 3. Work on one failing lemma at a time. The checker reuses compiled modules
+    while their inputs stay the same.
+ 
+-When the proof uses individual clauses from `hInv`, name only those clauses at
+-the start of the body:
+-
+-```lean
+-temporal_named_invariants [bounded, ordered]
+-```
+-
+-This adds `h_bounded : □⌜bounded⌝` and `h_ordered : □⌜ordered⌝` while
+-retaining `hInv`. The tactic is opt-in; omitting its list names every clause,
+-which is usually unnecessary on a large model.
++At offset `k`, `hNext k` gives a step from `e (i + k)` to
++`e (i + k + 1)`, and `hInv k` gives the assembled invariant there. Unfold
++`Invariants` in that result to obtain the conjunction of the model's clauses.
+ 
+ ## Choose the temporal rules
+ 
+-Read the goal first. Note what holds initially (`hInit`), what holds at every
+-step (`hNext`, `hInv`), and what must eventually happen. Note each fair action
+-or group of actions, and whether its fairness is weak or strong. Then choose
+-the outer rule from the shape of the goal. [RULES.md](RULES.md) lists the
+-rules by goal shape, with the tactics that apply them and the goals they leave.
++Read the goal first. Note what holds at `e i` (`hInit`), what holds at every
++offset (`hNext`, `hInv`), and what must eventually happen. Note each fair
++action or group and whether its fairness is weak or strong.
+ 
+-**Use `hInit` last.** Prove progress for every position of the run, so clear
+-`hInit` before the progress argument. Bring in the initial state only at the
+-end, to start the progress at the first position, as
+-[The first position](RULES.md#the-first-position) shows. A fact from `hInit`
+-holds at the first position only, so `tadvance` and `tmonotone` cannot carry it
+-along.
++**Use `hInit` last.** Prove progress from an arbitrary position of the run,
++then apply it at offset `0` with the initial condition.
+ 
+ ### Derive a temporal lemma when no rule fits
+ 
+-When you can state a useful step in temporal terms, write down its premises
+-and conclusion. Look for it in the pinned Lentil library first. Otherwise
+-prove it as a lemma of its own in proof mode. Use a local `thave` for a short
+-argument. Give a long stage its own lemma ([LEMMAS.md](LEMMAS.md)) so you can
+-check it separately, even when only one goal uses it. Put generic Lentil
+-lemmas in a `model` module.
+-Apply them with
+-`tapply`, and prove its model-specific premises with `unveil_temporal`.
+-
+-For example, suppose a stage `P` can only be left towards `Q`, and `P` is
+-always left eventually. Then `P ↝ Q`:
+-
+-```lean
+-theorem leaveStage {σ : Type} (P Q : Lentil.pred σ) :
+-    ((P ⇒ ◯ (P ∨ Q)) ∧ (P ↝ ¬ P)) |-tl- (P ↝ Q)
+-```
+-
+-Its argument is temporal too. Fix a position in `P`, and suppose that `Q` never
+-holds. The first premise then keeps `P` forever, and the second premise gives a
+-later `¬ P`, a contradiction. Lentil's `until_induction` provides this kind of
+-case split. [ReuseProgress](example/ReuseProgress.lean) proves a lemma of this
+-kind, `transferProgress`, entirely in proof mode, with `Lentil.leads_to_conseq`.
+-
+-**Before you state a new rule, try to put the premises into the shape of an existing one.**
+-[RULES.md](RULES.md) shows how to fold a fairness premise written out, how to
+-move a quantifier across `□` or `◇`, and how to split a leads-to from an `∃` or
+-an `∨`.
+-
+-A WF1 or SF1 for a premise in another form, or with `⟨next⟩` dropped from an
+-obligation, is not a missing lemma.
+-
+-Only a lemma that Lentil genuinely lacks may unfold the semantics and reason
+-over execution indices. Keep that reasoning inside the lemma's proof, so that
+-its callers see a temporal statement.
++State the premises and conclusion in temporal terms. Look for the rule in
++the pinned Lentil library first. Prove a missing step as a local `have`, or
++give it its own lemma ([LEMMAS.md](LEMMAS.md)) so you can check and reuse it.
++Put generic Lentil lemmas in a `model` module.
+ 
+ ## Fairness of a group of actions
+ 
+@@ -179,37 +107,18 @@ of the module in it is read as `⟨ · ⟩`. A group can contain:
+ - an existential, `∃ n, c n`;
+ - a guard on the current state, `⌜ g ⌝ ∧ (a ∨ b)`.
+ 
+-**Keep the group as the fair action of the rule.** Apply WF1 or SF1 with the
+-group as it is, as [GroupProgress](example/GroupProgress.lean) does. The
+-fairness of each member alone is a different assumption, so do not replace the
+-group by its members. `unveil_temporal` handles both obligations about the
+-group:
+-
+-- A step of the group becomes one goal per member, with that member's guard
+-  and updates.
+-- `Enabled` of the group becomes the disjunction of its members' enabledness.
+-  `grind` finds the enabled member ([GRIND.md](GRIND.md#what-grind-does-by-itself)).
+-
+-In proof mode, `tsimp_action_of_pred at *` does the same on temporal formulas:
+-`⟨ action_of_pred (⟨ a ⟩ ∨ ⟨ b ⟩) ⟩` becomes `⟨ a ⟩ ∨ ⟨ b ⟩`, and `Enabled` of a
+-group is distributed over `∨`, `∃` and a leading guard. Use it when you
+-compose formulas about a group before `unveil_temporal`.
+-
+-**A fairness premise written out**, such as `◇ □ Enabled … → □ ◇ ⟨ … ⟩`, is the
+-`𝒲ℱ` or `𝒮ℱ` of an action or a group. Fold it before you apply a rule, as
+-[Fairness written out](RULES.md#fairness-written-out) shows.
++**Keep the group as the fair action of the rule.** Its fairness is a different
++assumption from fairness of each member. For a step in the group, unfold
++`Lentil.action_of_pred` and the formula connectives to expose the members.
++The retained `action_of_pred_simp` simp set includes enabledness lemmas for
++disjunctions, existentials and leading guards.
+ 
+-Check the meaning of a group before you rely on it. `Enabled (a ∧ b)` needs a
+-common successor of `a` and `b`, so it can fail while both are enabled.
+-`⟨ a ⟩ ∧ ◯ ⌜ h ⌝` constrains the post-state; `unveil_temporal` does not
+-distribute `Enabled` over it.
++Check the meaning of a group before you rely on it. `Enabled (a ∧ b)` asks
++for a common successor of `a` and `b`, so it can fail while both are enabled.
+ 
+ ## Share definitions and lemmas
+ 
+-Do not repeat a large rank expression in every `thave`. Enum quantifier
+-expansions need no lemma: Veil generates them, as
+-[Enum cases](GRIND.md#enum-cases) describes. Put
+-shared material in the baseline layer's lemma library with
++Do not repeat a large rank expression in every `have`. Put shared material in the baseline layer's lemma library with
+ `add_lemma`. `check_temporal` imports that library on the same cached model and
+ clauses as the proof. Do not repeat a pure fact, such as a bound on the rank,
+ either: prove it once at the start of the scope that shares it, as
+@@ -225,9 +134,7 @@ Look across the declared goals before proving them one by one. A proved goal
+ may imply another one, possibly with an invariant, or several goals may share
+ one progress argument. For a consequence of a leads-to, prove that the new
+ precondition implies the old one and that the old postcondition implies the new
+-one, then apply `Lentil.leads_to_conseq`. [ReuseProgress](example/ReuseProgress.lean)
+-derives `¬ ⌜sent n⌝ ↝ ⌜sent n⌝` this way from `¬ ⌜acked n⌝ ↝ ⌜acked n⌝` and
+-the invariant `acked n → sent n`.
++one, then apply `Lentil.leads_to_conseq` at the execution and index.
+ 
+ For a stage that mentions model fields or actions, prove it as a temporal lemma
+ in a `clause` module, as [LEMMAS.md](LEMMAS.md) describes. When such lemmas
+@@ -240,7 +147,8 @@ Begin a body that uses module fields or actions with:
+ 
+ ```lean
+ set_option veil.temporal.moduleAtoms true in
+-  ...
++  have hBound : [tlfml| □ ⌜ counter ≤ bound ⌝] e i := by
++    ...
+ ```
+ 
+ With this proof-only option, formulas in the body read the module as the
+@@ -258,87 +166,25 @@ The option only affects elaboration of intermediate formulas; the declared
+ theorem still has to be proved, and the driver audits its axioms. The checker
+ permits this option only in temporal proof bodies.
+ 
+-Without the option, spell a state atom out as follows. Use `have`, not a
+-`let`-bound accessor: `unveil_temporal` concretises the former.
+-
+-```lean
+-⌜fun st =>
+-  have f := (χ_rep State.Label.f).get (getFrom st : State χ).f
+-  <predicate using f>⌝
+-```
+-
+ ## Prove the state and one-step facts
+ 
+-Before `unveil_temporal`, keep only the boxed hypotheses that the obligation
+-uses, and strip the common box with `tmonotone`. For a fact about every
+-transition, keep `hNext`. `unveil_temporal` exposes the fields of the states
+-and, for each action in a hypothesis, its guard, its frame and its updates.
+-Finish in ordinary Lean, with `grind`, case splits and arithmetic.
+-[GRIND.md](GRIND.md) says what `grind` does by itself on these goals, where it
+-stops, and how to read its failures.
+-
+-A typical one-step fact, stated with `thave`:
+-
+-```lean
+-thave hTick : ∀ n : Nat, □ (⌜ counter = n + 1 ⌝ ∧ ⟨ tick ⟩ → ◯ ⌜ counter = n ⌝) by
+-  tclear * -
+-  tintro n
+-  tmonotone
+-  unveil_temporal
+-  grind
+-```
+-
+-**A step: `unveil_temporal_wp`.** For a fact with a step, such as the first two
+-obligations of WF1, prefer `unveil_temporal_wp` to `unveil_temporal` when
+-`grind` closes the goals. Its goals leave out the frame of each action, so
+-`grind` closes them faster, most of all on a model with many fields or
+-actions. A `⟨ NextStep ⟩` premise becomes one goal per action, named after the
+-action (`case send`). The goals read a field as
+-`FieldRepresentation.get (getFrom s).f x`, not as `s.f x`. When a later tactic
+-names a field, use `unveil_temporal`. Where `unveil_temporal_wp` cannot help,
+-such as on WF1's `Enabled` obligation, it unveils as `unveil_temporal` does.
+-
+-**Write the fact its caller needs.** State the consequence that the temporal
+-argument uses, such as the preservation of another process's control point or
+-the removal of one pending item. Its premise can be one action, a group of
+-actions such as `⟨ a ⟩ ∨ ⟨ b n ⟩`, or `⟨ NextStep ⟩`. `unveil_temporal` splits a
+-step of several actions into one goal per action, and a conjunction in the
+-conclusion into one goal per conjunct. It reduces every goal it makes. When
+-several stages use a fact, name it once and reuse it.
+-
+-**Which actions `unveil_temporal` unfolds.** A hypothesis with the step of a
+-named action narrows the goal to that action: `NextStep` is dropped, and only
+-the action's guard, frame and updates appear. A step of a group gives one such
+-goal per member. WF1's second obligation, `P ∧ ⟨next⟩ ∧ ⟨a⟩ ⇒ ◯ Q`, therefore
+-unfolds `a` alone, and removing `⟨next⟩` from it gains nothing. Only a goal
+-whose sole step is `⟨ NextStep ⟩`, such as WF1's first obligation, unfolds
+-every action.
+-
+-**Prove shared pure facts at the start of their scope.** A pure fact, such as
+-a bound on a rank `def`, does not read the state. Prove it with `have` at the
+-start of the scope whose goals use it: the body, or the proof of a `thave`.
+-Every goal in that scope then has it, also after `unveil_temporal`, for `grind`
+-to use.
+-
+-**`NextStep` and enums.** After `unveil_temporal`, `hNext` is a disjunction
+-with one case per action. Split it when the cases need different facts:
+-`rcases hNext with h | h | …`. `unveil_temporal_wp` makes one goal per action
+-already. How `grind` compares enum values is in
+-[What `grind` does by itself](GRIND.md#what-grind-does-by-itself); goals that
+-need one case per value are in
+-[Enum cases](GRIND.md#enum-cases).
+-Prefer `unveil_temporal` followed by case splits and `grind` to
+-`veil_solve_temporal` or `smt [...]`, which can fail under the checker's
+-`veil.smt.trust false` ([Habits](GRIND.md#habits)).
++For a fact about the initial state, unfold the generated `Init` in `hInit`.
++For a fact about a step, specialize `hNext` at the offset and unfold
++`NextStep`, `Next`, and `NextTr` as needed. Split the resulting alternatives
++by action and simplify the generated transition definitions with
++`nextSimp` and `substateSimp`. Use ordinary Lean to prove the effect on the
++fields the temporal argument needs. For enabledness, give a successor that
++satisfies the action's guard and update.
++[GRIND.md](GRIND.md) describes how to diagnose failures in these goals.
+ 
+ **The heartbeat budget.** The whole `prove_temporal_by` declaration, every
+-`thave` in it included, shares one heartbeat budget, counted from the
++`have` in it included, shares one heartbeat budget, counted from the
+ declaration's start. By default it is 10000000, or the model's own
+ `maxHeartbeats` when that is higher. To raise it, open the body with
+ `set_option maxHeartbeats N in` on its own line, before the first tactic.
+ When the budget runs out, the timeout is placed at the body line that was
+ running, and the attempt's `heartbeats` lists the heartbeats of the body's
+-costliest top-level steps (each `thave` is one step). The step that ran out
++costliest top-level steps (each `have` is one step). The step that ran out
+ is not necessarily the expensive one. Each lemma module is compiled on its
+ own, with its own budget, so put heavy case analysis there.
+ 
+diff --git a/skills/veil-temporal/example/FairCountdown.lean b/skills/veil-temporal/example/FairCountdown.lean
+index 4e2129df..302b026d 100644
+--- a/skills/veil-temporal/example/FairCountdown.lean
++++ b/skills/veil-temporal/example/FairCountdown.lean
+@@ -4,11 +4,8 @@ import Veil
+ A small liveness example for InVeil's temporal-proof skill. The counter can
+ stutter, but weak fairness of `tick` makes it reach zero.
+ 
+-The proof has the skill's two layers. In proof mode, `leads_to_lattice` reduces
+-the progress from any value of the counter to one stage per value, and WF1 proves
+-each positive stage from weak fairness of `tick`. WF1 leaves one-step obligations,
+-which `unveil_temporal_wp` turns into ordinary Lean goals. The progress holds on every
+-suffix of the run, so it does not use `hInit`; the initial value comes in at the end.
++The proof uses `leads_to_lattice` for descent and WF1 for each positive
++counter value. The initial value is used only after establishing progress.
+ -/
+ 
+ veil module FairCountdown
+@@ -35,36 +32,59 @@ temporal (only := verify) [finishes] 𝒲ℱ tick → ◇ ⌜ counter = 0 ⌝
+ set_option veil.smt.trust false in
+ prove_temporal_by [finishes]
+   set_option veil.temporal.moduleAtoms true in
+-    tintro hFair
+-    -- From every value of the counter, the run reaches zero
+-    thave hProgress : ∀ m : Nat, ⌜ counter = m ⌝ ↝ ⌜ counter = 0 ⌝ by
+-      tclear hInit hInv
+-      tapply Lentil.leads_to_lattice (show WellFounded (· < ·) from Nat.lt_wfRel.wf)
+-      tintro m
+-      by_cases hm : m = 0
+-      -- The counter is zero already
+-      · subst m
+-        tclear * -
+-        tmonotone   -- `tmonotone` can recognize `↝`
+-        tintro hZero
+-        tapply Lentil.now_weaken_to_eventually
+-        tleft
+-        tassumption
+-      -- A step keeps the counter at `m` or lowers it, `tick` lowers it, and `tick` is enabled
+-      · trevert hNext hFair
+-        tapply Lentil.wf1_original'
+-        tsplit_ands
+-        all_goals tmonotone
+-        all_goals unveil_temporal_wp
+-        all_goals grind
+-    -- The run starts at 3: apply the progress at the first position
+-    thave hStart : ⌜ counter = 3 ⌝ by
+-      tclear * - hInit
+-      unveil_temporal
+-      grind
+-    tspecialize hProgress 3
+-    treplace hProgress := Lentil.always_weaken hProgress
+-    tapply hProgress hStart
++    intro hFair
++    let value (s : σ) : Nat := (χ_rep State.Label.counter).get (getFrom s : State χ).counter
++    let atValue (n : Nat) : Lentil.pred σ := Lentil.state_pred (fun s => value s = n)
++    let smaller (n : Nat) : Lentil.pred σ :=
++      [tlfml| atValue 0 ∨ ∃ d, ⌞ d < n ⌟ ∧ atValue d]
++    have readAfterWrite (v : Nat) (fc : χ State.Label.counter) :
++        (χ_rep State.Label.counter).get ((χ_rep State.Label.counter).setSingle () v fc) = v :=
++      (χ_rep_lawful State.Label.counter).get_setSingle () () v fc
++    have hTick (n k : Nat) (hn : n ≠ 0) (hk : atValue n e (i + k))
++        (step : [tlfml| ⟨ tick ⟩] e (i + k)) : Lentil.later (smaller n) e (i + k) := by
++      change value (e (i + k)) = n at hk
++      simp only [Lentil.action_pred, nextSimp, substateSimp] at step
++      refine Or.inr ⟨n - 1, ?_, ?_⟩
++      · change n - 1 < n
++        omega
++      · change value (e (i + k + 1)) = n - 1
++        rw [← step.2]
++        simpa [value, substateSimp, readAfterWrite] using congrArg (· - 1) hk
++    have stages : [tlfml| ∀ n, atValue n ↝ smaller n] e i := by
++      intro n
++      by_cases hn : n = 0
++      · subst n
++        intro k hk
++        exact ⟨0, Or.inl (by simpa only [Nat.add_zero] using hk)⟩
++      · refine Lentil.wf1_original' (p := atValue n) (q := smaller n) _ _ e i ?_ hNext hFair
++        refine ⟨?_, ?_, ?_⟩
++        · rintro k ⟨hk, step⟩
++          simp only [Lentil.action_pred, NextStep, NextTr] at step
++          obtain ⟨label, step⟩ := step
++          cases label
++          case tick =>
++            exact Or.inr (hTick n k hn hk step)
++          case idle =>
++            change value (e (i + k)) = n at hk
++            left
++            simp only [nextSimp, substateSimp] at step
++            change value (e (i + k + 1)) = n
++            rw [← step]
++            simpa [value, substateSimp, readAfterWrite] using hk
++        · rintro k ⟨hk, _, step⟩
++          exact hTick n k hn hk step
++        · intro k hk
++          simp only [Lentil.tl_enabled, Lentil.state_pred, Lentil.enabled, nextSimp, substateSimp]
++          refine ⟨_, ?_, rfl⟩
++          change value (e (i + k)) = n at hk
++          change value (e (i + k)) > 0
++          omega
++    have progress := Lentil.leads_to_lattice Nat.lt_wfRel.wf atValue (atValue 0) e i stages
++    refine progress 3 0 ?_
++    simp only [Lentil.state_pred, Init, nextSimp, substateSimp] at hInit
++    change value (e (i + 0)) = 3
++    rw [Nat.add_zero, ← hInit]
++    simp [value, substateSimp, readAfterWrite]
+ 
+ run_meta do
+   for axiomName in ← Lean.collectAxioms ``finishes._proof do
+diff --git a/skills/veil-temporal/example/GroupProgress.lean b/skills/veil-temporal/example/GroupProgress.lean
+deleted file mode 100644
+index 6316bcaf..00000000
+--- a/skills/veil-temporal/example/GroupProgress.lean
++++ /dev/null
+@@ -1,61 +0,0 @@
+-import Veil
+-
+-/-!
+-Fairness of a group of actions. Two handlers can clear `pending`, and `flag`
+-decides which one is enabled. `switchBranch` can flip `flag` at any time.
+-
+-Weak fairness of each handler alone does not make `pending` clear: a run that
+-keeps switching enables each handler only at every other step. Weak fairness of
+-the group `leftClear ∨ rightClear` does. WF1 proves it with the group as its
+-fair action, and `unveil_temporal_wp` turns each obligation about the group into
+-obligations about its members.
+--/
+-
+-veil module GroupProgress
+-
+-individual pending : Bool
+-individual flag : Bool
+-
+-after_init {
+-  pending := true
+-  flag := true
+-}
+-
+-action leftClear {
+-  require pending ∧ flag
+-  pending := false
+-}
+-
+-action rightClear {
+-  require pending ∧ ¬flag
+-  pending := false
+-}
+-
+-action switchBranch { flag := !flag }
+-
+-temporal (only := verify) [progress]
+-  𝒲ℱ (leftClear ∨ rightClear) → ⌜ pending ⌝ ↝ ⌜ ¬ pending ⌝
+-
+-#gen_spec
+-
+-set_option veil.smt.trust false in
+-prove_temporal_by [progress]
+-  tclear hInit hInv
+-  tintro hFair
+-  -- WF1 with the group as the fair action. Its obligations:
+-  -- (1) a step from `pending` stays at `pending` or clears it;
+-  -- (2) a step of the group from `pending` clears it, one goal per handler;
+-  -- (3) at `pending`, the group is enabled, through one of its handlers.
+-  trevert hNext hFair
+-  tapply Lentil.wf1_original'
+-  tsplit_ands
+-  all_goals tmonotone
+-  all_goals unveil_temporal_wp
+-  all_goals grind
+-
+-run_meta do
+-  for axiomName in ← Lean.collectAxioms ``progress._proof do
+-    unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
+-      throwError "unexpected axiom in progress._proof: {axiomName}"
+-
+-end GroupProgress
+diff --git a/skills/veil-temporal/example/ProjectedPulse.lean b/skills/veil-temporal/example/ProjectedPulse.lean
+deleted file mode 100644
+index 50d7c062..00000000
+--- a/skills/veil-temporal/example/ProjectedPulse.lean
++++ /dev/null
+@@ -1,68 +0,0 @@
+-import Veil
+-
+-/-!
+-A fairness property of a projection, proved without a rank. The projected
+-counter `level` moves by one or stutters, and weak fairness of `pulse` makes it
+-move infinitely often. Two one-step facts relate `pulse` to the projected step;
+-weak fairness of `pulse` and `tmap` carry them to the projected fairness.
+--/
+-
+-veil module ProjectedPulse
+-individual level : Nat
+-individual samples : Nat
+-#gen_state
+-after_init { level := 0; samples := 0 }
+-action pulse { level := level + 1 }
+-action sample { samples := samples + 1 }
+-
+--- Observe the abstract counter in either endpoint of a concrete step.
+-set_option hygiene false in
+-local macro "viewOf" st:term:max : term =>
+-  `((χ_rep State.Label.level).get (getFrom $st : State χ).level)
+-
+-temporal (only := verify) [displaySpec] 𝒲ℱ pulse →
+-  ⌜ level = 0 ⌝ ∧
+-  □ ⟨ fun s t => viewOf t = viewOf s + 1 ∨ viewOf t = viewOf s ⟩ ∧
+-  ((◇ □ Enabled (fun s t => viewOf t = viewOf s + 1)) →
+-    □ ◇ ⟨ fun s t => viewOf t = viewOf s + 1 ⟩)
+-
+-#gen_spec
+-
+-set_option veil.smt.trust false in
+-prove_temporal_by [displaySpec]
+-  set_option veil.temporal.moduleAtoms true in
+-    tintro hFair
+-    tsplit_ands
+-    · tclear * - hInit
+-      unveil_temporal
+-      grind
+-    · tclear * - hNext
+-      tmonotone
+-      unveil_temporal
+-      grind
+-    -- `pulse` is always enabled, so it is taken infinitely often, and each
+-    -- `pulse` step is a step of the projection
+-    · trintro -
+-      thave hEnabled : □ Enabled pulse by
+-        tclear * -
+-        tmonotone
+-        unveil_temporal
+-      thave hProjects : □ (⟨ pulse ⟩ → ⟨ fun s t => viewOf t = viewOf s + 1 ⟩) by
+-        tclear * -
+-        tmonotone
+-        unveil_temporal
+-        grind
+-      trewrite [Lentil.wf_as_implies] at hFair
+-      thave hPulses : □ ◇ ⟨ pulse ⟩ by
+-        tapply hFair
+-        tapply Lentil.now_weaken_to_eventually
+-        tassumption
+-      tmap hPulses using hProjects
+-      tassumption
+-
+-run_meta do
+-  for axiomName in ← Lean.collectAxioms ``displaySpec._proof do
+-    unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
+-      throwError "unexpected axiom in displaySpec._proof: {axiomName}"
+-
+-end ProjectedPulse
+diff --git a/skills/veil-temporal/example/ReuseProgress.lean b/skills/veil-temporal/example/ReuseProgress.lean
+deleted file mode 100644
+index 15e0ec67..00000000
+--- a/skills/veil-temporal/example/ReuseProgress.lean
++++ /dev/null
+@@ -1,80 +0,0 @@
+-import Veil
+-
+-/-!
+-Reusing one progress proof for another property. A node that is not acknowledged
+-eventually is, and an acknowledged node has been sent (`acked N → sent N`, an
+-invariant). A temporal lemma transfers the first progress property to the second.
+--/
+-
+-/-- From `u ⇒ p` and `¬ u ↝ u` follows `¬ p ↝ p`. The lemma is generic, so its
+-proof stays in proof mode: `¬ p ⇒ ¬ u` by contraposition, then the consequence rule. -/
+-theorem transferProgress {σ : Type} (u p : Lentil.pred σ) :
+-    ((u ⇒ p) ∧ (¬ u ↝ u)) |-tl- (¬ p ↝ p) := by
+-  tstart hImplies hProgress
+-  thave hContra : (¬ p) ⇒ (¬ u) by
+-    trewrite [Lentil.always_implies, Lentil.contraposition_for_tl_implies]
+-    tassumption
+-  tapply Lentil.leads_to_conseq hContra hImplies hProgress
+-
+-veil module ReuseProgress
+-
+-type node
+-relation acked : node → Bool
+-relation sent : node → Bool
+-
+-after_init {
+-  acked N := false
+-  sent N := false
+-}
+-
+-action finish (n : node) {
+-  acked n := true
+-  sent n := true
+-}
+-
+-action wait { pure () }
+-
+--- The temporal proofs assume the invariants as `hInv`; they are checked separately.
+-invariant [ackedSent] acked N → sent N
+-
+-temporal (only := verify) [ackProgress]
+-  (∀ n : node, 𝒲ℱ (finish n)) → ∀ n : node, ¬ ⌜ acked n ⌝ ↝ ⌜ acked n ⌝
+-temporal (only := verify) [sendProgress]
+-  (∀ n : node, 𝒲ℱ (finish n)) → ∀ n : node, ¬ ⌜ sent n ⌝ ↝ ⌜ sent n ⌝
+-
+-#gen_spec
+-
+-set_option veil.smt.trust false in
+-prove_temporal_by [ackProgress]
+-  tintro hFair n
+-  tspecialize hFair n
+-  tclear * - hNext hFair
+-  trevert hNext hFair
+-  tapply Lentil.wf1_original'
+-  tsplit_ands
+-  all_goals tmonotone
+-  all_goals unveil_temporal
+-  all_goals grind
+-
+--- In the same Lean file, the theorem of an earlier property, `ackProgress._proof`, is in scope.
+-set_option veil.smt.trust false in
+-prove_temporal_by [sendProgress]
+-  set_option veil.temporal.moduleAtoms true in
+-    thave hAck := ackProgress._proof th hass ⟨hInit, hNext, hInv⟩
+-    tdsimp only [ackProgress] at hAck
+-    tintro hFair n
+-    tspecialize hAck hFair n
+-    thave hImplies : ⌜ acked n ⌝ ⇒ ⌜ sent n ⌝ by
+-      tclear * - hInv
+-      tmonotone
+-      unveil_temporal
+-      grind
+-    tapply transferProgress _ _ ⟨hImplies, hAck⟩
+-
+-run_meta do
+-  for name in [``ackProgress._proof, ``sendProgress._proof] do
+-    for axiomName in ← Lean.collectAxioms name do
+-      unless [``propext, ``Classical.choice, ``Quot.sound].contains axiomName do
+-        throwError "unexpected axiom in {name}: {axiomName}"
+-
+-end ReuseProgress
+diff --git a/skills/veil-temporal/example/drain/FairDrain.lean b/skills/veil-temporal/example/drain/FairDrain.lean
+deleted file mode 100644
+index 1b6f80b7..00000000
+--- a/skills/veil-temporal/example/drain/FairDrain.lean
++++ /dev/null
+@@ -1,16 +0,0 @@
+-import Veil
+-
+-veil module FairDrain
+-individual fuel : Nat
+-#gen_state
+-after_init { fuel := 9 }
+-action consume {
+-  require fuel > 0
+-  fuel := fuel - 2
+-}
+-action pause { pure () }
+-temporal (only := verify) [drained] 𝒲ℱ consume → ◇ ⌜ fuel = 0 ⌝
+--- INVEIL_INVARIANTS
+-#gen_spec
+--- INVEIL_CHECK
+-end FairDrain
+diff --git a/skills/veil-temporal/example/drain/RankLemmas.lean b/skills/veil-temporal/example/drain/RankLemmas.lean
+deleted file mode 100644
+index 32133ec4..00000000
+--- a/skills/veil-temporal/example/drain/RankLemmas.lean
++++ /dev/null
+@@ -1,3 +0,0 @@
+--- Submit these declarations together with add_lemma, layer baseline, kind model.
+--- A step computation that several obligations share: `consume` lowers a positive `fuel`.
+-theorem consumeDrops (n : Nat) (h : n > 0) : n - 2 < n := by omega
+diff --git a/skills/veil-temporal/example/drain/baseline-invariants.lean b/skills/veil-temporal/example/drain/baseline-invariants.lean
+deleted file mode 100644
+index 40b89270..00000000
+--- a/skills/veil-temporal/example/drain/baseline-invariants.lean
++++ /dev/null
+@@ -1 +0,0 @@
+-invariant [bounded] fuel ≤ 9
+diff --git a/skills/veil-temporal/example/drain/inference.json b/skills/veil-temporal/example/drain/inference.json
+deleted file mode 100644
+index ad8f96b0..00000000
+--- a/skills/veil-temporal/example/drain/inference.json
++++ /dev/null
+@@ -1,7 +0,0 @@
+-{
+-  "schema": 1,
+-  "backend": "veil",
+-  "kind": "inference",
+-  "concrete": {"module": "FairDrain", "model": "FairDrain.lean", "temporal": ["drained"]},
+-  "baseline": {"invariants": "baseline-invariants.lean"}
+-}
+diff --git a/skills/veil-temporal/example/drain/temporal-proofs.json b/skills/veil-temporal/example/drain/temporal-proofs.json
+deleted file mode 100644
+index 844890ef..00000000
+--- a/skills/veil-temporal/example/drain/temporal-proofs.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-{
+-  "drained": "set_option veil.temporal.moduleAtoms true in\n  tintro hFair\n  thave hProgress : \u2200 m : Nat, \u231c fuel = m \u231d \u219d \u231c fuel = 0 \u231d by\n    tclear hInit hInv\n    tapply Lentil.leads_to_lattice (show WellFounded (\u00b7 < \u00b7) from Nat.lt_wfRel.wf)\n    tintro m\n    by_cases hm : m = 0\n    \u00b7 subst m\n      tclear * -\n      tunfold Lentil.leads_to\n      tmonotone\n      tintro hZero\n      tapply Lentil.now_weaken_to_eventually\n      tleft\n      tassumption\n    \u00b7 trevert hNext hFair\n      tapply Lentil.wf1_original'\n      tsplit_ands\n      all_goals tmonotone\n      all_goals unveil_temporal\n      all_goals grind [consumeDrops]\n  thave hStart : \u231c fuel = 9 \u231d by\n    tclear * - hInit\n    unveil_temporal\n    grind\n  tspecialize hProgress 9\n  tunfold Lentil.leads_to at hProgress\n  treplace hProgress := Lentil.always_weaken hProgress\n  tapply hProgress hStart"
+-}
+diff --git a/src/inveil/lean/TryProof.lean b/src/inveil/lean/TryProof.lean
+index 1a8d156a..4d552d2f 100644
+--- a/src/inveil/lean/TryProof.lean
++++ b/src/inveil/lean/TryProof.lean
+@@ -331,7 +331,7 @@ def elabHarnessRequireTemporalInductive : CommandElab := fun _ => do
+ /-! ## The heartbeat budget of a temporal, refinement or theorem-goal body
+ 
+ A Veil module sets `maxHeartbeats` for each of its declarations, and the whole body of a
+-`prove_temporal_by` declaration, every `thave` in it included, shares that one budget: the count
++`prove_temporal_by` declaration, every `have` in it included, shares that one budget: the count
+ starts with the command. `inveil_heartbeats_at_least N in` raises the budget of the command it
+ wraps to at least `N` (no limit, `0`, stays none); a body's own opening
+ `set_option maxHeartbeats N in` lines wrap the declaration inside it, and so decide.

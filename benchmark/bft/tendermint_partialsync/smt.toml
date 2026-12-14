@@ -1,0 +1,44 @@
+# TLAPS/Veil SMT comparison for TendermintPartialSync.lean (see PORTING_NOTES.md).
+# TendermintPartialSyncSmt.tla is ours: the round bound, sort facts and the bounded actions only.
+sources = [
+  "reference/TendermintPartialSync.tla",
+  "reference/smt/TendermintPartialSyncSmt.tla",
+]
+imports = ["TendermintPartialSyncSmt"]
+facts = ["ValidIsBoolean", "ValidNonEmpty", "FaultyType", "ProposerType", "FaultBoundType",
+         "ValidatorsFinite", "ValidatorsCardinality", "FaultyCardinality", "ByzQuorumIntersection",
+         "WeakQuorumHasHonest", "QuorumAvailable", "DeltaType", "GSTType", "T0ProposeType",
+         "T0PrevoteType", "T0PrecommitType", "TDeltaType", "Added", "ConstantSorts"]
+expand = ["Honest", "ValuesOrNil", "Rounds", "Range", "getValue", "OFF", "TimerType", "Step",
+          "TimeoutPropose", "TimeoutPrevote", "TimeoutPrecommit", "ByzQuorum", "WeakQuorum",
+          "Proposal", "Prevote", "Precommit", "sent",
+          "RProposals", "RPrevotes", "RPrecommits", "RProposalsFromProposerAt",
+          "RPrevoteSendersFor", "RPrecommitSendersFor", "RSendersOfTypeAtRound",
+          "RExistsPrevoteQuorum", "RExistsPrecommitQuorum", "RExistsAnyPrevoteQuorum",
+          "RExistsAnyPrecommitQuorum", "RSendersOfAnyMessageAt", "Broadcast", "ResetTimersFor",
+          "DeliveryDeadline", "Available", "PendingDeliveries", "CanCompute", "TimerLive",
+          "TickUseful"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "StateSorts", expand = ["StateSorts", "BoundedMessage", "Message", "ProposalMsg", "PrevoteMsg", "PrecommitMsg"] }
+
+[actions]
+Propose = { formula = '\E p \in Honest : Propose(p)', expand = ["Propose"] }
+OnTimeoutPropose = { formula = '\E p \in Honest : OnTimeoutPropose(p)', expand = ["OnTimeoutPropose"] }
+OnProposalNoPOL = { formula = '\E p \in Honest : OnProposalNoPOL(p)', expand = ["OnProposalNoPOL"] }
+OnProposalWithPOL = { formula = '\E p \in Honest : OnProposalWithPOL(p)', expand = ["OnProposalWithPOL"] }
+ScheduleTimeoutPrevote = { formula = '\E p \in Honest : ScheduleTimeoutPrevote(p)', expand = ["ScheduleTimeoutPrevote"] }
+OnPrevoteQuorumValueFirstTime = { formula = '\E p \in Honest : OnPrevoteQuorumValueFirstTime(p)', expand = ["OnPrevoteQuorumValueFirstTime"] }
+OnPrevoteQuorumValueLateUpdate = { formula = '\E p \in Honest : OnPrevoteQuorumValueLateUpdate(p)', expand = ["OnPrevoteQuorumValueLateUpdate"] }
+OnPrevoteQuorumNil = { formula = '\E p \in Honest : OnPrevoteQuorumNil(p)', expand = ["OnPrevoteQuorumNil"] }
+OnTimeoutPrevote = { formula = '\E p \in Honest : OnTimeoutPrevote(p)', expand = ["OnTimeoutPrevote"] }
+ScheduleTimeoutPrecommit = { formula = '\E p \in Honest : ScheduleTimeoutPrecommit(p)', expand = ["ScheduleTimeoutPrecommit"] }
+OnPrecommitQuorumValue = { formula = '\E p \in Honest : OnPrecommitQuorumValue(p)', expand = ["OnPrecommitQuorumValue"] }
+OnTimeoutPrecommit = { formula = '\E p \in Honest : OnTimeoutPrecommitB(p)', expand = ["OnTimeoutPrecommitB", "OnTimeoutPrecommit"] }
+SkipRound = { formula = '\E p \in Honest, r \in Rounds : SkipRoundB(p, r)', expand = ["SkipRoundB", "SkipRound"] }
+FaultyStep = { formula = '\E p \in Faulty : FaultyStepB(p)', expand = ["FaultyStepB", "FaultyStep", "BoundedMessage"] }
+Deliver = { formula = '\E p \in Honest : Deliver(p)', expand = ["Deliver"] }
+Tick = { formula = 'Tick', expand = ["Tick"] }
+
+[properties]
+Agreement = { formula = "Agreement", expand = ["Agreement"] }
+Validity = { formula = "Validity", expand = ["Validity"] }

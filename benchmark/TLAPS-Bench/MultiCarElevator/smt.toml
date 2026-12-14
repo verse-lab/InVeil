@@ -1,0 +1,20 @@
+sources = ["Elevator.tla", "Elevator_proofDefs.tla"]
+imports = ["Elevator"]
+facts = ["FloorCountIsInteger"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeInvariant", expand = ["TypeInvariant"] }
+expand = ["Floor", "Direction", "ElevatorCall", "ElevatorDirectionState"]
+
+[actions]
+PickNewDestination = { formula = "\\E p \\in Person : PickNewDestination(p)", expand = ["PickNewDestination"] }
+CallElevator = { formula = "\\E p \\in Person : CallElevator(p)", expand = ["CallElevator"] }
+OpenElevatorDoors = { formula = "\\E e \\in Elevator : OpenElevatorDoors(e)", expand = ["OpenElevatorDoors"] }
+EnterElevator = { formula = "\\E e \\in Elevator : EnterElevator(e)", expand = ["EnterElevator"] }
+ExitElevator = { formula = "\\E e \\in Elevator : ExitElevator(e)", expand = ["ExitElevator"] }
+CloseElevatorDoors = { formula = "\\E e \\in Elevator : CloseElevatorDoors(e)", expand = ["CloseElevatorDoors"] }
+MoveElevator = { formula = "\\E e \\in Elevator : MoveElevator(e)", expand = ["MoveElevator"] }
+StopElevator = { formula = "\\E e \\in Elevator : StopElevator(e)", expand = ["StopElevator"] }
+DispatchElevator = { formula = "\\E c \\in ElevatorCall : DispatchElevator(c)", expand = ["DispatchElevator"] }
+
+[properties]
+SafetyInvariant = { formula = "SafetyInvariant", expand = ["SafetyInvariant"] }

@@ -1,0 +1,1 @@
+LockSpec == L!Spec

@@ -1,0 +1,6 @@
+instantiation = { ref = "HashicorpRaft.configuredSorts", args = ["server", "value"] }
+theory = "HashicorpRaft.configuredTheory"
+
+[sorts]
+server = { size = 2 }
+value = { size = 1 }

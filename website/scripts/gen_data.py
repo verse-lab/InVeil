@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""Generate InVeilSite/Data.lean from the experiment results in ../results.
+
+Reads the TLAPS-Bench table in results/TLAPS-Bench/README.md (the authoritative list with
+links) and results/bft/index.csv, and writes Lean values that the site renders.
+Run from the website directory: python3 scripts/gen_data.py
+"""
+import csv
+import json
+import posixpath
+import pathlib
+import re
+import sys
+
+WEB = pathlib.Path(__file__).resolve().parent.parent
+REPO = WEB.parent
+RESULTS = REPO / "results"
+OUT = WEB / "InVeilSite" / "Data.lean"
+GH_ROOT = "https://github.com/verse-lab/InVeil"
+GH_BLOB = GH_ROOT + "/blob/main/"
+HIGHLIGHTS = WEB / "scripts" / "bft-highlights.json"
+
+# The first rows of the results table are the hard specifications and the
+# two newest ones (TLAPS-Bench "harder" set, CCF Raft, PirateShip), plus the
+# three specifications with violations. They are shown expanded on the page.
+HARD = 12
+
+LINK = re.compile(r"\[([^\]]*)\]\(([^)]*)\)")
+CELL = re.compile(r"^(Solved|Unsolved)\s*·\s*\$([\d.]+)\s*·\s*([\d.]+)\s*min$")
+
+
+def lean_str(s):
+    return json.dumps(s, ensure_ascii=False)
+
+
+def gh(rel, base="results/TLAPS-Bench"):
+    """GitHub URL of a path written relative to the directory `base`."""
+    rel = rel.strip()
+    if rel.startswith("http"):
+        return rel
+    path = posixpath.normpath(posixpath.join(base, rel))
+    if (REPO / path).is_file():
+        return GH_BLOB + path
+    return f"{GH_ROOT}/tree/main/{path}/"
+
+
+BENCH = RESULTS / "TLAPS-Bench"
+PROOFS = BENCH / "proofs"
+
+
+def blob(path, line=None):
+    rel = path.relative_to(REPO).as_posix()
+    return GH_BLOB + rel + (f"#L{line}" if line else "")
+
+
+def tree(path):
+    return f"{GH_ROOT}/tree/main/{path.relative_to(REPO).as_posix()}/"
+
+
+def find_line(text, patterns):
+    """1-based line of the first match of any regex in `patterns`, or None."""
+    lines = text.splitlines()
+    for pat in patterns:
+        rx = re.compile(pat)
+        for i, line in enumerate(lines, 1):
+            if rx.search(line):
+                return i
+    return None
+
+
+TEMPORAL_DECL = r"^\s*temporal\s*(?:\([^)]*\)\s*)?"
+EVENTUALLY = re.compile(r"◇|↝|⇝|~>")
+
+
+def temporal_body(src, line):
+    """The declaration at `line` (1-based) and its indented continuation lines."""
+    lines = src.splitlines()[line - 1:]
+    body = [lines[0]]
+    for l in lines[1:]:
+        if not l.strip() or not l[0].isspace():
+            break
+        body.append(l)
+    return "\n".join(body)
+
+
+def goal_targets(path):
+    """Link each goal to its proof and include the proof block in the expanded row."""
+    src = path.read_text()
+    lines = src.splitlines()
+    for i, line in enumerate(lines):
+        match = re.match(r"\s*prove_(temporal|theorem_goal)_by\s*\[([^\]]+)\]", line)
+        refines = re.match(r"theorem (\S+\.refines)\b", line)
+        if refines:
+            kind, name = "refinement", refines[1]
+        elif match:
+            name = match[2]
+            kind = "theorem"
+            if match[1] == "temporal":
+                decl = find_line(src, [TEMPORAL_DECL + rf"\[{re.escape(name)}\]"])
+                formula = temporal_body(src, decl) if decl else ""
+                kind = "liveness" if EVENTUALLY.search(formula) else "temporal"
+        else:
+            continue
+        end = i + 1
+        while end < len(lines) and (not lines[end].strip() or lines[end][0].isspace()):
+            end += 1
+        yield kind, name, blob(path, i + 1), "\n".join(lines[i:end]).rstrip()
+
+
+def package_info(name, row):
+    """Use the same Safety.lean and standalone goals as scripts/replay."""
+    d = PROOFS / name
+    targets, files, replay = [], [], []
+    if row["safety"]:
+        replay.append(f"lake -R -Kreplay=true build {row['safety']}")
+        model = d / "Original.lean"
+        files.extend([("Safety theorem", blob(REPO / row["safety"])), ("Original model", blob(model))])
+        for i, line in enumerate(model.read_text().splitlines(), 1):
+            m = re.match(r"\s*safety\s*\[([^\]]+)\]", line)
+            if m:
+                targets.append(("safety", m[1], blob(model, i), ""))
+        versions = sorted(d.glob("V[0-9]*.lean"), key=lambda p: int(p.stem[1:]))
+        head = versions[-1] if versions else model
+        inv = find_line(head.read_text(), [r"^\s*invariant\s*\["])
+        if inv:
+            files.append(("Inductive invariant", blob(head, inv)))
+        if versions:
+            files.extend([("Refinement steps", tree(d / "Steps")), ("Final model", blob(head))])
+    for goal in filter(None, row["goals"].split(";")):
+        replay.append(f"lake -R -Kreplay=true lean {goal}")
+        path = REPO / goal
+        proved = list(goal_targets(path))
+        if not proved:
+            sys.exit(f"No proved goals in {path}")
+        targets.extend(proved)
+        files.append((path.name, blob(path)))
+    # A refinement can also discharge a temporal declaration in the original model.
+    if row["safety"]:
+        proved = {name for _, name, _, _ in targets}
+        for i, line in enumerate(model.read_text().splitlines(), 1):
+            m = re.match(TEMPORAL_DECL + r"\[([^\]]+)\]", line)
+            if m and m[1] not in proved and m[1] + ".refines" in proved:
+                targets.append(("temporal", m[1], blob(model, i), ""))
+    files.append(("All files", tree(d)))
+    return dict(dir=name, files=files, targets=targets, replay=replay)
+
+
+def lean_package(p):
+    tg = ", ".join(f"{{ kind := {lean_str(k)}, name := {lean_str(n)}, url := {lean_str(u)}, proof := {lean_str(pf)} }}"
+                   for k, n, u, pf in p["targets"])
+    files = ", ".join(f"({lean_str(a)}, {lean_str(b)})" for a, b in p["files"])
+    replay = ", ".join(map(lean_str, p["replay"]))
+    return f"{{\n      replay := [{replay}],\n      targets := [{tg}],\n      files := [{files}] }}"
+
+
+def tlaps_solution(o):
+    for _, href in o["links"]:
+        m = re.search(r"/results/TLAPS-Bench/(tlaps/[^/]+)/$", href)
+        if m and (BENCH / m.group(1) / "solution.tla").exists():
+            return GH_BLOB + "results/TLAPS-Bench/" + m.group(1) + "/solution.tla"
+    return ""
+
+
+def parse_outcome(cell):
+    cell = cell.strip()
+    if cell in ("—", "-", ""):
+        return dict(status="missing", cost=None, minutes=None, links=[])
+    links = LINK.findall(cell)
+    if cell.startswith("[") and len(links) == 1 and cell.endswith(")"):
+        text, href = links[0]
+        if text.startswith("Violation"):
+            return dict(status="violation", cost=None, minutes=None, links=[("counterexample", gh(href))])
+        m = CELL.match(text)
+        if not m:
+            sys.exit(f"cannot parse cell {cell!r}")
+        return dict(status=m.group(1).lower(), cost=float(m.group(2)), minutes=float(m.group(3)),
+                    links=[("proof", gh(href))])
+    # "Solved · $10.04 · 28.1 min · [CRDT](...) · [Gossip](...)"
+    head = LINK.sub("", cell).strip(" ·")
+    m = CELL.match(head)
+    if not m:
+        sys.exit(f"cannot parse cell {cell!r}")
+    return dict(status=m.group(1).lower(), cost=float(m.group(2)), minutes=float(m.group(3)),
+                links=[(t, gh(h)) for t, h in links])
+
+
+def read_tlaps_rows():
+    lines = (BENCH / "README.md").read_text().splitlines()
+    start = lines.index("| Specification | TLAPS harness | InVeil |")
+    rows = []
+    for line in lines[start + 2:]:
+        if not line.startswith("|"):
+            break
+        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        name, url = LINK.findall(cells[0])[0]
+        rows.append(dict(name=name, url=url, tlaps=parse_outcome(cells[1]), inveil=parse_outcome(cells[2])))
+    return rows
+
+
+def lean_float(x):
+    return "none" if x is None else f"some {x}"
+
+
+def lean_outcome(o):
+    links = ", ".join(f"({lean_str(t)}, {lean_str(h)})" for t, h in o["links"])
+    return (f"{{ status := .{o['status']}, cost := {lean_float(o['cost'])}, "
+            f"minutes := {lean_float(o['minutes'])}, links := [{links}] }}")
+
+
+def main():
+    with (PROOFS / "index.csv").open() as f:
+        index = {r["proof"]: r for r in csv.DictReader(f) if r["table"] == "tlaps-sweep"}
+    rows = read_tlaps_rows()
+    both = [r for r in rows if r["tlaps"]["status"] == "solved" and r["inveil"]["status"] == "solved"]
+    # The two Two-phase handshake rows share one InVeil proof; FiniteMonotonic has two packages.
+    print(f"rows={len(rows)} both-solved={len(both)}")
+    print("TLAPS $%.2f  InVeil $%.2f" % (sum(r["tlaps"]["cost"] for r in both), sum(r["inveil"]["cost"] for r in both)))
+    print("TLAPS %.0f min  InVeil %.0f min" % (sum(r["tlaps"]["minutes"] for r in both), sum(r["inveil"]["minutes"] for r in both)))
+
+    out = []
+    out.append("-- Generated by scripts/gen_data.py from ../results. Do not edit by hand.")
+    out.append("import InVeilSite.Types\n")
+    out.append("namespace InVeilSite.Data\n")
+    out.append("open InVeilSite\n")
+    out.append("def tlapsRows : List SpecRow := [")
+    body = []
+    for i, r in enumerate(rows):
+        pkgs = []
+        if r["inveil"]["status"] == "solved":
+            for _, href in r["inveil"]["links"]:
+                m = re.search(r"/results/TLAPS-Bench/proofs/([^/]+)/", href)
+                if not m:
+                    sys.exit(f"Unrecognized proof link: {href}")
+                name = m.group(1)
+                pkgs.append(package_info(name, index[name]))
+        for p in pkgs:
+            if not p["targets"]:
+                sys.exit(f"no targets found for {p['dir']}")
+        body.append(f"  {{ name := {lean_str(r['name'])}, url := {lean_str(r['url'])}, hard := {'true' if i < HARD else 'false'},\n"
+                    f"    tlaps := {lean_outcome(r['tlaps'])},\n"
+                    f"    inveil := {lean_outcome(r['inveil'])},\n"
+                    f"    tlapsSolution := {lean_str(tlaps_solution(r['tlaps']))},\n"
+                    f"    packages := [{', '.join(lean_package(p) for p in pkgs)}] }}")
+    out.append(",\n".join(body))
+    out.append("]\n")
+
+    with open(RESULTS / "bft" / "index.csv") as f:
+        bft = list(csv.DictReader(f))
+    hl = json.loads(HIGHLIGHTS.read_text()) if HIGHLIGHTS.exists() else {"protocols": [], "counterexamples": []}
+    by_name = {p["name"]: p for p in hl["protocols"]}
+    by_name.update({c["name"]: c for c in hl["counterexamples"]})
+
+    def lean_hl(h):
+        path = h["path"]
+        if h.get("start"):
+            frag = f"#L{h['start']}" + (f"-L{h['end']}" if h.get("end") and h["end"] != h["start"] else "")
+            lines = f"some ({h['start']}, {h.get('end') or h['start']})"
+        else:
+            frag, lines = "", "none"
+        url = GH_BLOB + path + frag if not path.endswith("/") else gh(path, ".")
+        return (f"{{ title := {lean_str(h['title'])}, path := {lean_str(path)}, lines := {lines}, "
+                f"url := {lean_str(url)}, desc := {lean_str(h['desc'])} }}")
+
+    out.append("def bftRows : List BftRow := [")
+    body = []
+    for b in bft:
+        p = by_name.get(b["protocol"], {})
+        files = b["files"]
+        dir_url = gh(files.removesuffix("/Safety.lean"), "results/bft")
+        hls = ",\n      ".join(lean_hl(h) for h in p.get("highlights", []))
+        body.append(
+            f"  {{ name := {lean_str(b['protocol'])}, sourceLang := {lean_str(b['source_language'])},\n"
+            f"    source := {lean_str(p.get('source') or '')}, actions := {b['actions']},\n"
+            f"    clauses := {b['invariant_clauses'] or 0}, validation := {lean_str(b['model_validation'])},\n"
+            f"    proved := {'true' if b['outcome'] == 'proved' else 'false'},\n"
+            f"    minutes := {lean_float(float(b['agent_minutes']) if b['agent_minutes'] else None)},\n"
+            f"    cost := {lean_float(float(b['cost_usd']) if b['cost_usd'] else None)},\n"
+            f"    traceSteps := {b['trace_steps'] or 0}, dirUrl := {lean_str(dir_url)},\n"
+            f"    summary := {lean_str(p.get('summary', ''))},\n"
+            f"    highlights := [\n      {hls}] }}")
+    out.append(",\n".join(body))
+    out.append("]\n")
+    out.append("end InVeilSite.Data")
+    OUT.write_text("\n".join(out) + "\n")
+    print(f"wrote {OUT.relative_to(WEB)}")
+
+
+if __name__ == "__main__":
+    main()

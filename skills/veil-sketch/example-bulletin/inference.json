@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Bulletin",
+    "model": "Concrete.lean",
+    "invariants": "concrete-invariants.lean"
+  },
+  "sketches": {
+    "pair": {
+      "module": "BulletinPair",
+      "model": "sketch/Pair.lean",
+      "invariants": "sketch/pair-invariants.lean"
+    }
+  }
+}

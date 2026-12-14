@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "SlateDBWAL",
+    "model": "SlateDBWAL.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/SlateDBWAL/SlateDBWALProof.tla",
+    "units": {
+      "TypeOK": "SlateDBWAL/SlateDBWALProof_TypeOKInvariant.tla",
+      "ValidWriters": "SlateDBWAL/SlateDBWALProof_ValidWritersInvariant.tla",
+      "ConsistentMachineData": "SlateDBWAL/SlateDBWALProof_ConsistentMachineDataInvariant.tla",
+      "ManifestRepresentsCommittedLog": "SlateDBWAL/SlateDBWALProof_ManifestRepresentsCommittedLogInvariant.tla"
+    },
+    "notes": "benchmark/ablation/given_inv/SlateDBWAL_fixed/PORTING_NOTES.md",
+    "revised_sources": {
+      "SlateDBWAL.tla": "source/SlateDBWAL.tla",
+      "SlateDBWALProofDefs.tla": "source/SlateDBWALProofDefs.tla"
+    }
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

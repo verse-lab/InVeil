@@ -1,0 +1,4 @@
+theory = "EWD687a.configuredTheory"
+
+[sorts]
+proc = { size = 3 }

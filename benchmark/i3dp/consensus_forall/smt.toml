@@ -1,0 +1,25 @@
+# TLAPS/Veil SMT comparison for ConsensusForall.lean (see PORTING_NOTES.md).
+# reference/smt/ is ours: the added quorum assumption and sort facts (ConsensusForallSmt.tla), and a
+# stub of TLC's Randomization module, which tlapm does not ship.
+# The context is the source's TypeOK: the sorts of the Veil state (relations on Node and Value, and
+# voting_quorum in Quorum). It is a premise here, not a goal of the port.
+sources = [
+  "reference/consensus_forall.tla",
+  "reference/smt/Randomization.tla",
+  "reference/smt/ConsensusForallSmt.tla",
+]
+imports = ["ConsensusForallSmt"]
+facts = ["QuorumIntersection", "ConstantSorts"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+
+[actions]
+SendRequestVote = { formula = "SendRequestVoteAction", expand = ["SendRequestVoteAction", "SendRequestVote"] }
+SendVote = { formula = "SendVoteAction", expand = ["SendVoteAction", "SendVote"] }
+RecvVote = { formula = "RecvVoteAction", expand = ["RecvVoteAction", "RecvVote"] }
+ChooseVotingQuorum = { formula = "ChooseVotingQuorumAction", expand = ["ChooseVotingQuorumAction", "ChooseVotingQuorum"] }
+BecomeLeader = { formula = "BecomeLeaderAction", expand = ["BecomeLeaderAction", "BecomeLeader"] }
+Decide = { formula = "DecideAction", expand = ["DecideAction", "Decide"] }
+
+[properties]
+Safety = { formula = "Safety", expand = ["Safety"] }

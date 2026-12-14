@@ -1,0 +1,5 @@
+# The TLC instance reference/tlc/MC_n4p2.cfg: Node = {n1, n2, n3, n4} as node 0..3 and
+# Packet = {p1, p2} as packet 0..1. No theory.
+[sorts]
+packet = { size = 2 }
+node = { size = 4 }

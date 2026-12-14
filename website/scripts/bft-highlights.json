@@ -1,0 +1,477 @@
+{
+ "protocols": [
+  {
+   "dir": "ben-or-83",
+   "name": "Ben-Or",
+   "summary": "Ben-Or's randomized Byzantine consensus, with the coin abstracted as a nondeterministic choice, proved to satisfy AgreementInv: no two correct replicas decide different values.",
+   "source": "https://github.com/konnov/apalache-examples/tree/af360379b7cbcd1e16c1a801ff8ac64eb9aca038/ben-or83",
+   "highlights": [
+    {
+     "title": "AgreementInv safety property",
+     "path": "results/bft/proofs/ben-or-83/Original.lean",
+     "start": 239,
+     "end": 242,
+     "desc": "Two correct replicas either have not decided or decided the same value."
+    },
+    {
+     "title": "Added assumption F ≤ T",
+     "path": "results/bft/proofs/ben-or-83/Original.lean",
+     "start": 105,
+     "end": 108,
+     "desc": "An assumption missing from the source's ASSUME, without which AgreementInv fails at N = 3, T = 0, F = 1."
+    },
+    {
+     "title": "Quorum justification and value locking",
+     "path": "results/bft/proofs/ben-or-83/Original.lean",
+     "start": 296,
+     "end": 356,
+     "desc": "Decisions and D2 messages are backed by sets of senders larger than (N+T)/2, and a value that is not blocked in a round is the only value correct replicas carry in later rounds."
+    },
+    {
+     "title": "Interactive proof of AgreementInv",
+     "path": "results/bft/proofs/ben-or-83/Original.lean",
+     "start": 511,
+     "end": 623,
+     "desc": "Derives agreement from the decision quorums, the locking clauses and the cardinality laws, by case split on the order of the two decision rounds."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/ben-or-83/Safety.lean",
+     "start": 26,
+     "end": 41,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  },
+  {
+   "dir": "tendermint",
+   "name": "Tendermint",
+   "summary": "Single-height Tendermint with eleven step branches and Byzantine processes, proved to satisfy Agreement, Validity and the type invariant IndTypeOk.",
+   "source": "https://protocols-made-fun.com/tendermint-safety.html",
+   "highlights": [
+    {
+     "title": "Agreement and Validity",
+     "path": "results/bft/proofs/tendermint/Original.lean",
+     "start": 254,
+     "end": 259,
+     "desc": "Correct processes that decide agree on the value, and a decided value is valid."
+    },
+    {
+     "title": "Quorum intersection and lock descent",
+     "path": "results/bft/proofs/tendermint/Original.lean",
+     "start": 331,
+     "end": 364,
+     "desc": "Quorum intersection, the one-step lock descent, the no-conflicting-prevote-quorum clause and agreement of precommit quorums, with the derive lines that close Agreement."
+    },
+    {
+     "title": "Induction on round distance",
+     "path": "results/bft/proofs/tendermint/Original.lean",
+     "start": 375,
+     "end": 420,
+     "desc": "Interactive proof that no later round has a prevote quorum for another value after a precommit quorum, by induction on the round distance from lock_step."
+    },
+    {
+     "title": "Quorum intersection by counting",
+     "path": "results/bft/proofs/tendermint/Original.lean",
+     "start": 423,
+     "end": 466,
+     "desc": "Interactive proof that two sets of at least 2f+1 participants share a correct process, from the finite-set cardinality laws and n ≤ 3f+1."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/tendermint/Safety.lean",
+     "start": 28,
+     "end": 43,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  },
+  {
+   "dir": "hotstuff",
+   "name": "HotStuff",
+   "summary": "A simplified HotStuff in TLA+, proved to satisfy Correct (a committed block is an ancestor of every confirmed block at the same or a higher round) and Safe (committed blocks lie on one chain).",
+   "source": "https://github.com/leandernikolaus/hotstuff-ivy/tree/21ef22e655338d70936807ea8689971e78888402/tla",
+   "highlights": [
+    {
+     "title": "Correct and Safe properties",
+     "path": "results/bft/proofs/hotstuff/Original.lean",
+     "start": 204,
+     "end": 211,
+     "desc": "The two safety properties of the source, stated over the Ancestor relation of the block tree."
+    },
+    {
+     "title": "Voting, ancestry and quorum clauses",
+     "path": "results/bft/proofs/hotstuff/Original.lean",
+     "start": 287,
+     "end": 313,
+     "desc": "Vote uniqueness and ordering of correct nodes, the crossing clause that replaces induction over rounds, and the quorum consequences from which Correct and Safe are derived."
+    },
+    {
+     "title": "Interactive proof of the core argument",
+     "path": "results/bft/proofs/hotstuff/Original.lean",
+     "start": 215,
+     "end": 270,
+     "desc": "The lemma correct_core derives Correct from uniqueness and ordering of confirmed blocks and the crossing clause."
+    },
+    {
+     "title": "Pigeonhole bound on ancestry",
+     "path": "benchmark/bft/hotstuff/Support.lean",
+     "start": 52,
+     "end": 88,
+     "desc": "A pigeonhole proof that an ancestor is reached within n parent steps, so the executable Ancestor test agrees with the reflexive-transitive closure that the model axiomatizes."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/hotstuff/Safety.lean",
+     "start": 24,
+     "end": 39,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  },
+  {
+   "dir": "dag-rider",
+   "name": "DAG-Rider",
+   "summary": "A TLA+ model of DAG-Rider with its leader-ordering module, proved to satisfy DagConsistency, LeaderConsistency and LeaderMonotonicity.",
+   "source": "https://github.com/pranavg5526/Reusable-Formal-Verification-of-DAG-based-Consensus/tree/9e4c9629eb283c7c34b6ffcf7956bc72a3e26e5d",
+   "highlights": [
+    {
+     "title": "Three safety properties",
+     "path": "results/bft/proofs/dag-rider/Original.lean",
+     "start": 529,
+     "end": 551,
+     "desc": "Correct processes hold the same vertex in each DAG slot, their leader sequences are prefixes of one another, and each process's leader sequence only grows."
+    },
+    {
+     "title": "Reliable broadcast invariants",
+     "path": "results/bft/proofs/dag-rider/Original.lean",
+     "start": 560,
+     "end": 581,
+     "desc": "At most one vertex is broadcast per sender and round, and every vertex a correct process holds comes from that broadcast history."
+    },
+    {
+     "title": "Leader ordering invariants",
+     "path": "results/bft/proofs/dag-rider/Original.lean",
+     "start": 583,
+     "end": 644,
+     "desc": "Agreement on leader edges and commit sequences, and the prefix clauses that derive LeaderConsistency."
+    },
+    {
+     "title": "Recursive operators as unfoldings",
+     "path": "benchmark/bft/dag_rider/Support.lean",
+     "start": 304,
+     "end": 350,
+     "desc": "The executable VertexSet, Path and StrongPath, defined by recursion on the round, satisfy the one-unfolding laws the model states for the source's RECURSIVE operators."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/dag-rider/Safety.lean",
+     "start": 31,
+     "end": 47,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  },
+  {
+   "dir": "bullshark",
+   "name": "Bullshark",
+   "summary": "A TLA+ model of eventually synchronous Bullshark, with four repairs to the source, and its leader-ordering module, proved to satisfy DagConsistency, LeaderConsistency and LeaderMonotonicity.",
+   "source": "https://github.com/pranavg5526/Reusable-Formal-Verification-of-DAG-based-Consensus/tree/9e4c9629eb283c7c34b6ffcf7956bc72a3e26e5d",
+   "highlights": [
+    {
+     "title": "Three safety properties",
+     "path": "results/bft/proofs/bullshark/Original.lean",
+     "start": 535,
+     "end": 557,
+     "desc": "DAG slot agreement, prefix consistency of leader sequences across correct processes, and monotonicity of each leader sequence."
+    },
+    {
+     "title": "Repairs to the source",
+     "path": "results/bft/proofs/bullshark/Original.lean",
+     "start": 328,
+     "end": 357,
+     "desc": "NextRoundTn without the UNCHANGED conjunct that disabled every decision, and TryCommiting reading strong edges."
+    },
+    {
+     "title": "DAG consistency invariants",
+     "path": "results/bft/proofs/bullshark/Original.lean",
+     "start": 565,
+     "end": 588,
+     "desc": "Uniqueness of the broadcast history, and every correct DAG entry is either the Nil vertex or comes from the history; together they derive DagConsistency."
+    },
+    {
+     "title": "Leader consensus invariants",
+     "path": "results/bft/proofs/bullshark/Original.lean",
+     "start": 590,
+     "end": 630,
+     "desc": "Edge and commit-sequence agreement, the chain property over waves, and the decided-prefix clause that derives LeaderConsistency."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/bullshark/Safety.lean",
+     "start": 31,
+     "end": 47,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  },
+  {
+   "dir": "cordial-miners",
+   "name": "Cordial Miners",
+   "summary": "A TLA+ model of Cordial Miners, with a repaired Approves, and its leader-ordering module, proved to satisfy SafetyInv (correct processes ratify the same vertex per slot), LeaderConsistency and LeaderMonotonicity.",
+   "source": "https://github.com/pranavg5526/Reusable-Formal-Verification-of-DAG-based-Consensus/tree/9e4c9629eb283c7c34b6ffcf7956bc72a3e26e5d",
+   "highlights": [
+    {
+     "title": "Three safety properties",
+     "path": "results/bft/proofs/cordial-miners/Original.lean",
+     "start": 437,
+     "end": 459,
+     "desc": "Ratified vertices agree across correct processes, and leader sequences are monotone and prefix-consistent."
+    },
+    {
+     "title": "Observes, Approves, Ratifies as laws",
+     "path": "results/bft/proofs/cordial-miners/Original.lean",
+     "start": 167,
+     "end": 201,
+     "desc": "The source's recursive and set-valued operators stated as laws on constants, including the repair of Approves."
+    },
+    {
+     "title": "Ratification quorum invariants",
+     "path": "results/bft/proofs/cordial-miners/Original.lean",
+     "start": 468,
+     "end": 506,
+     "desc": "Ratified vertices have an approving quorum of n−f sources, two such quorums share a non-faulty source, and a non-faulty source approves at most one vertex per slot."
+    },
+    {
+     "title": "Interactive proofs of SafetyInv",
+     "path": "results/bft/proofs/cordial-miners/Original.lean",
+     "start": 677,
+     "end": 818,
+     "desc": "Proofs of approve_unique, by case split on the rounds of two approving vertices, and of SafetyInv from quorum intersection."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/cordial-miners/Safety.lean",
+     "start": 30,
+     "end": 45,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  },
+  {
+   "dir": "mysticeti",
+   "name": "Mysticeti",
+   "summary": "The core commit rule of Mysticeti from its Lean formalization, turned into a transition system that builds the block DAG one block at a time, proved to satisfy agreement for any two validator views.",
+   "source": "https://github.com/gdanezis/lean-dag/tree/48aa36cc90afdf41b5cd64b92ebd5d2676a0c8fa",
+   "highlights": [
+    {
+     "title": "Agreement of commit and skip",
+     "path": "results/bft/proofs/mysticeti/Original.lean",
+     "start": 275,
+     "end": 282,
+     "desc": "Two views never commit different blocks for a slot, and never commit and skip the same slot."
+    },
+    {
+     "title": "Decided as one-unfolding laws",
+     "path": "results/bft/proofs/mysticeti/Original.lean",
+     "start": 204,
+     "end": 229,
+     "desc": "The source's inductive Decided relation for the core rule, restated as one-unfolding laws for decidedCommit and decidedSkip."
+    },
+    {
+     "title": "Certificate and slot-induction invariants",
+     "path": "results/bft/proofs/mysticeti/Original.lean",
+     "start": 296,
+     "end": 345,
+     "desc": "Quorum intersection, certificate uniqueness, reachability of direct commits from blocks three rounds up, and the downward induction on slots."
+    },
+    {
+     "title": "Interactive proof of the commit/skip step",
+     "path": "results/bft/proofs/mysticeti/Original.lean",
+     "start": 632,
+     "end": 706,
+     "desc": "A commit at a slot excludes a skip there, given agreement at every later slot, by cases on direct and indirect decisions."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/mysticeti/Safety.lean",
+     "start": 28,
+     "end": 43,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  },
+  {
+   "dir": "dugong-decider",
+   "name": "Dugong",
+   "summary": "The parameterized decider of Dugong from its Lean formalization, under its parameter conditions, proved to satisfy agreement for any two observer views.",
+   "source": "https://github.com/gdanezis/lean-dag/tree/48aa36cc90afdf41b5cd64b92ebd5d2676a0c8fa",
+   "highlights": [
+    {
+     "title": "Agreement of commit and skip",
+     "path": "results/bft/proofs/dugong-decider/Original.lean",
+     "start": 353,
+     "end": 357,
+     "desc": "Two observers never commit different blocks for a slot, and never commit and skip the same slot."
+    },
+    {
+     "title": "Four structural invariants",
+     "path": "results/bft/proofs/dugong-decider/Original.lean",
+     "start": 1190,
+     "end": 1209,
+     "desc": "Agreement is derived as a static fact from four clauses on the block universe: closure, predecessor rounds, parent quorum and no equivocation."
+    },
+    {
+     "title": "Quorum counting lemmas",
+     "path": "results/bft/proofs/dugong-decider/Original.lean",
+     "start": 358,
+     "end": 440,
+     "desc": "Cardinality lemmas proved interactively, ending in the fact that two node sets whose sizes exceed N + f share an honest node."
+    },
+    {
+     "title": "Agreement by slot induction",
+     "path": "results/bft/proofs/dugong-decider/Original.lean",
+     "start": 778,
+     "end": 1188,
+     "desc": "A downward induction on slots and the static agreement theorem that instantiates it for the commit, skip and link rules."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/dugong-decider/Safety.lean",
+     "start": 28,
+     "end": 43,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  },
+  {
+   "dir": "hydrozoan",
+   "name": "Hydrozoan",
+   "summary": "The Hydrozoan decision rule from its Lean 4 formalization, with fast, slow and weak commit routes under mixed Byzantine and crash faults, proved to satisfy DecidedUnique and CertUniqueness.",
+   "source": "https://github.com/asonnino/mysticeti/tree/ff467f442d23d63f7b7fb0873cdbbdadf1d47b3f/lean",
+   "highlights": [
+    {
+     "title": "DecidedUnique and CertUniqueness",
+     "path": "results/bft/proofs/hydrozoan/Original.lean",
+     "start": 333,
+     "end": 349,
+     "desc": "Verdicts on a slot agree across any two views, and at most one leader block of a slot has a certificate."
+    },
+    {
+     "title": "Six-constructor Decided relation",
+     "path": "results/bft/proofs/hydrozoan/Original.lean",
+     "start": 264,
+     "end": 291,
+     "desc": "The source's Decided relation (direct fast, direct slow, indirect certified, indirect weak, direct and indirect skip) as one-unfolding laws."
+    },
+    {
+     "title": "Quorum arithmetic and slot facts",
+     "path": "results/bft/proofs/hydrozoan/Original.lean",
+     "start": 380,
+     "end": 439,
+     "desc": "Counting clauses over N + f, pairwise exclusion of fast, slow, weak and skip outcomes for one slot, anchoring of fast and slow commits, and the decided_agree clause."
+    },
+    {
+     "title": "Interactive proof of decided_agree",
+     "path": "results/bft/proofs/hydrozoan/Original.lean",
+     "start": 1084,
+     "end": 1267,
+     "desc": "Agreement by strong downward induction on slots, with a case split over every pair of decision routes."
+    },
+    {
+     "title": "Safety theorem and audit",
+     "path": "results/bft/proofs/hydrozoan/Safety.lean",
+     "start": 28,
+     "end": 44,
+     "desc": "The final theorem establishes safety for every reachable state and checks that no action can throw an exception."
+    }
+   ]
+  }
+ ],
+ "counterexamples": [
+  {
+   "name": "PBFT",
+   "source": "https://github.com/heidihoward/pbft-tlaplus",
+   "summary": "The published TLA+ model of PBFT violates OneResultInv: honest replicas execute different requests at the same sequence number, because a new view does not adopt the latest stable checkpoint and view-change quorums count messages rather than senders.",
+   "highlights": [
+    {
+     "title": "OneResultInv and SafetyInv",
+     "path": "results/counterexamples/pbft-counterexamples/pbft.tla",
+     "start": 680,
+     "end": 694,
+     "desc": "Decided, OneReplyInv, the violated OneResultInv, and their conjunction SafetyInv."
+    },
+    {
+     "title": "NewView without checkpoint adoption",
+     "path": "results/counterexamples/pbft-counterexamples/pbft.tla",
+     "start": 608,
+     "end": 632,
+     "desc": "The new-view action counts view-change messages and leaves the checkpoint unchanged."
+    },
+    {
+     "title": "44-step trace",
+     "path": "results/counterexamples/pbft-counterexamples/counterexamples/MC_pbft_cex.tla",
+     "start": null,
+     "end": null,
+     "desc": "Guided TLC replay of a 44-step violation in which a Byzantine replica's two view-change messages complete the view-2 quorum."
+    },
+    {
+     "title": "47-step trace",
+     "path": "results/counterexamples/pbft-counterexamples/counterexamples/MC_pbft_cex2.tla",
+     "start": null,
+     "end": null,
+     "desc": "Guided TLC replay of a 47-step violation in which every view-change quorum has distinct senders and the new primary reuses sequence number 1."
+    },
+    {
+     "title": "Explanation and replay",
+     "path": "results/counterexamples/pbft-counterexamples/counterexamples/README.md",
+     "start": null,
+     "end": null,
+     "desc": "The cause, the two traces, why counting senders is not enough, and how to run TLC on them."
+    }
+   ]
+  },
+  {
+   "name": "Tenderbake",
+   "source": "https://github.com/tezedge/tezedge-specification/tree/main/consensus/Tenderbake",
+   "summary": "The published TLA+ model of Tenderbake violates Validity: a correct process collects an endorsement quorum without locking a value, so it builds a decision that its own certificate does not justify.",
+   "highlights": [
+    {
+     "title": "Validity invariant",
+     "path": "results/counterexamples/tenderbake-counterexamples/Tenderbake.tla",
+     "start": 1029,
+     "end": 1029,
+     "desc": "Every correct process's chain is valid and its head is justified by its head certificate."
+    },
+    {
+     "title": "Lock taken only in endorsement phases",
+     "path": "results/counterexamples/tenderbake-counterexamples/Tenderbake.tla",
+     "start": 539,
+     "end": 562,
+     "desc": "updateEndorsable locks only when an Endorse message is handled in phase E or E_, though Endorse messages can be handled earlier."
+    },
+    {
+     "title": "Decision built from the lock",
+     "path": "results/counterexamples/tenderbake-counterexamples/Tenderbake.tla",
+     "start": 681,
+     "end": 692,
+     "desc": "get_decision takes the block's round and value from the lock rather than from the endorsements."
+    },
+    {
+     "title": "26-step trace",
+     "path": "results/counterexamples/tenderbake-counterexamples/counterexamples/MC_trace.tla",
+     "start": null,
+     "end": null,
+     "desc": "A 26-step behaviour of the model's own MC_safety configuration, with no faulty action used."
+    },
+    {
+     "title": "Explanation and replay",
+     "path": "results/counterexamples/tenderbake-counterexamples/counterexamples/README.md",
+     "start": null,
+     "end": null,
+     "desc": "The cause, the traces, a second issue in the preendorsement validity check, and how to run TLC on them."
+    }
+   ]
+  }
+ ]
+}

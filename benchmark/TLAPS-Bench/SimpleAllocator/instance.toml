@@ -1,0 +1,5 @@
+theory = "SimpleAllocator.configuredTheory"
+
+[sorts]
+client = { size = 2 }
+resource = { size = 2 }

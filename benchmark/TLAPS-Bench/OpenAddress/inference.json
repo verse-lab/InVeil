@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "OpenAddress",
+    "model": "OpenAddress.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.finite.eviction.check.lean",
+      "port_map": "PortMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "84344c86410c31dd06f3b145228210bb46c8d0cf",
+    "module": "benchmark/proof-from-scratch-module/OpenAddressing/OpenAddressing.tla",
+    "units": {
+      "CompleteAsSafety": "OpenAddressing/OpenAddressing_CompleteAsSafety.tla",
+      "Consistent": "OpenAddressing/OpenAddressing_Consistent.tla",
+      "Contains": "OpenAddressing/OpenAddressing_Contains.tla",
+      "Duplicates": "OpenAddressing/OpenAddressing_Duplicates.tla",
+      "Sorted": "OpenAddressing/OpenAddressing_Sorted.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/OpenAddress/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.finite.eviction.check.lean"
+  }
+}

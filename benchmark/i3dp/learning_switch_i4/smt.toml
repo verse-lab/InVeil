@@ -1,0 +1,17 @@
+# SMT comparison of the bare Veil model with the upstream TLA+ actions
+# (scripts/benchmark/tlaps_smt_compare.py; see PORTING_NOTES.md).
+# reference/smt/learning_switch_i4_tlapm.tla is the source with its tuple-pattern set filters
+# rewritten for tlapm, and reference/smt/Randomization.tla is TLC's module with its tabs expanded
+# so that tlapm parses it (PORTING_NOTES.md).
+sources = ["reference/smt/learning_switch_i4_tlapm.tla", "reference/smt/Randomization.tla", "reference/smt/LearningSwitchI4Smt.tla"]
+imports = ["LearningSwitchI4Smt"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "VeilTypes", expand = ["VeilTypes"] }
+
+[actions]
+NewPacket = { formula = '\E p \in Packet : NewPacket(p)', expand = ["NewPacket"] }
+Flood = { formula = '\E p \in Packet, sw0, sw1, sw2 \in Node : Flood(p, sw0, sw1, sw2)', expand = ["Flood"] }
+Route = { formula = '\E p \in Packet, sw0, sw1, sw2 \in Node : Route(p, sw0, sw1, sw2)', expand = ["Route"] }
+
+[properties]
+Safety = { formula = "Safety", expand = ["Safety"] }

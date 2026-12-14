@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "ByzpaxosBPConProofConcrete",
+    "model": "BPConProof.lean",
+    "invariants": "concrete-invariants.lean",
+    "theorem_goal": [
+      "ChosenSubset"
+    ],
+    "refinement_goal": {
+      "name": "PConRefinement",
+      "abstract_model": "PConRefinement/PCon.lean",
+      "abstract_module": "PConAbstract",
+      "map": "PConRefinement/RefinementMap.lean"
+    },
+    "setup": "PConRefinement/Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_byzpaxos/BPConProof.tla",
+    "units": {
+      "Inv": "tlaplus_examples_byzpaxos/BPConProof_Invariance.tla",
+      "ChosenSubset": "tlaplus_examples_byzpaxos/BPConProof_line2170.tla",
+      "PConRefinement": "tlaplus_examples_byzpaxos/BPConProof_P_Spec.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_byzpaxos/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "refinement_execution": "native",
+    "theorem_goal_setup": "Validate.chosen-subset.lean"
+  }
+}

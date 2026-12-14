@@ -1,0 +1,5 @@
+instantiation = { ref = "BcastByzConcrete.configuredSorts", args = ["proc"] }
+theory = "BcastByzConcrete.configuredTheory"
+
+[sorts]
+proc = { size = 4 }

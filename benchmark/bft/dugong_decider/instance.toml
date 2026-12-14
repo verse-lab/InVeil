@@ -1,0 +1,16 @@
+# Nemo-Nemo (Table 1): n = 3 validators (node 0..2), c = 1, f = 0, no validator outside the honest
+# set, parent quorum q = n - f - c = 2; wave 2, a vote is its certificate, commit 2, skip 3, link 1.
+# Two observers, one payload, rounds 0..1 (rnd 0..1), two leaders per round (slot k at round k / 2,
+# led by validator (k / 2 + k % 2) % 3). Blocks are Support's ladder Bk 3 1 1.
+# CreateByzantine never fires (f = 0); the instances where it does are run separately
+# (PORTING_NOTES.md, "Finite instances").
+instantiation = "DugongDeciderConcrete.nemoN3Sorts"
+theory = "DugongDeciderConcrete.nemoN3Theory"
+
+[sorts]
+node = { size = 3 }
+rnd = { size = 2 }
+slot = { size = 4 }
+payload = { size = 1 }
+obs = { size = 2 }
+block = { ref = "DugongDeciderConcrete.BkN3R1" }

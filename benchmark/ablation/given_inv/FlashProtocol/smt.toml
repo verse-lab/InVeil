@@ -1,0 +1,54 @@
+# Stage beside the pinned upstream modules. See PORTING_NOTES.md.
+sources = ["FlashWithMutexModel.tla", "FlashWithMutexDefs.tla"]
+imports = ["FlashWithMutexDefs"]
+facts = ["UndefNotInNODE", "UndefNotInDATA", "NODEDATADisjoint", "NODENonEmpty", "DATANonEmpty", "NODEFinite"]
+init = { formula = "Init", expand = ["Init"] }
+expand = [
+  "vars", "pendVars", "fwdVars", "DataU", "NodeU", "UniU", "CACHE_STATE", "NODE_CMD",
+  "UNI_CMD", "INV_CMD", "RP_CMD", "WB_CMD", "SHWB_CMD", "NAKC_CMD", "ReqCmd",
+  "InvNodes", "NoOtherSharers", "ProcHomeInvalid", "ProcHomeInvalidMarked",
+]
+
+[actions]
+Store = { formula = '\E src \in NODE, d \in DATA : Store(src, d)', expand = ["Store"] }
+PI_Remote = { formula = '\E src \in NODE, c \in ReqCmd : PI_Remote(src, c)', expand = ["PI_Remote"] }
+PI_Local_Get_Get = { formula = 'PI_Local_Get_Get', expand = ["PI_Local_Get_Get"] }
+PI_Local_Get_Put = { formula = 'PI_Local_Get_Put', expand = ["PI_Local_Get_Put"] }
+PI_Local_GetX_GetX = { formula = 'PI_Local_GetX_GetX', expand = ["PI_Local_GetX_GetX"] }
+PI_Local_GetX_PutX = { formula = 'PI_Local_GetX_PutX', expand = ["PI_Local_GetX_PutX", "PI_Local_GetX_PutX_Inv", "PI_Local_GetX_PutX_Grant"] }
+PI_Remote_PutX = { formula = '\E dst \in NODE : PI_Remote_PutX(dst)', expand = ["PI_Remote_PutX"] }
+PI_Local_PutX = { formula = 'PI_Local_PutX', expand = ["PI_Local_PutX"] }
+PI_Remote_Replace = { formula = '\E src \in NODE : PI_Remote_Replace(src)', expand = ["PI_Remote_Replace"] }
+PI_Local_Replace = { formula = 'PI_Local_Replace', expand = ["PI_Local_Replace"] }
+NI_Nak = { formula = '\E dst \in NODE : NI_Nak(dst)', expand = ["NI_Nak"] }
+NI_Nak_Clear = { formula = 'NI_Nak_Clear', expand = ["NI_Nak_Clear"] }
+NI_Local_Get_Nak = { formula = '\E src \in NODE : NI_Local_Get_Nak(src)', expand = ["NI_Local_Get_Nak"] }
+NI_Local_Get_Get = { formula = '\E src \in NODE : NI_Local_Get_Get(src)', expand = ["NI_Local_Get_Get"] }
+NI_Local_Get_Put = { formula = '\E src \in NODE : NI_Local_Get_Put(src)', expand = ["NI_Local_Get_Put"] }
+NI_Remote_Nak = { formula = '\E src \in NODE, dst \in NODE : NI_Remote_Nak(src, dst)', expand = ["NI_Remote_Nak"] }
+NI_Remote_Get_Put = { formula = '\E src \in NODE, dst \in NODE : NI_Remote_Get_Put(src, dst)', expand = ["NI_Remote_Get_Put"] }
+NI_Local_GetX_Nak = { formula = '\E src \in NODE : NI_Local_GetX_Nak(src)', expand = ["NI_Local_GetX_Nak"] }
+NI_Local_GetX_GetX = { formula = '\E src \in NODE : NI_Local_GetX_GetX(src)', expand = ["NI_Local_GetX_GetX"] }
+NI_Local_GetX_PutX = { formula = '\E src \in NODE : NI_Local_GetX_PutX(src)', expand = ["NI_Local_GetX_PutX", "NI_Local_GetX_PutX_Dirty", "NI_Local_GetX_PutX_Grant", "NI_Local_GetX_PutX_Inv"] }
+NI_Remote_GetX_PutX = { formula = '\E src \in NODE, dst \in NODE : NI_Remote_GetX_PutX(src, dst)', expand = ["NI_Remote_GetX_PutX"] }
+NI_Local_Put = { formula = 'NI_Local_Put', expand = ["NI_Local_Put"] }
+NI_Remote_Put = { formula = '\E dst \in NODE : NI_Remote_Put(dst)', expand = ["NI_Remote_Put"] }
+NI_Local_PutXAcksDone = { formula = 'NI_Local_PutXAcksDone', expand = ["NI_Local_PutXAcksDone"] }
+NI_Remote_PutX = { formula = '\E dst \in NODE : NI_Remote_PutX(dst)', expand = ["NI_Remote_PutX"] }
+NI_Inv = { formula = '\E dst \in NODE : NI_Inv(dst)', expand = ["NI_Inv"] }
+NI_InvAck = { formula = '\E src \in NODE : NI_InvAck(src)', expand = ["NI_InvAck", "NI_InvAck_More", "NI_InvAck_Last"] }
+NI_Wb = { formula = 'NI_Wb', expand = ["NI_Wb"] }
+NI_FAck = { formula = 'NI_FAck', expand = ["NI_FAck"] }
+NI_ShWb = { formula = 'NI_ShWb', expand = ["NI_ShWb"] }
+NI_Replace = { formula = '\E src \in NODE : NI_Replace(src)', expand = ["NI_Replace"] }
+
+stutter = { formula = 'UNCHANGED vars' }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }
+CacheDataProp = { formula = "CacheDataProp", expand = ["CacheDataProp"] }
+MemDataProp = { formula = "MemDataProp", expand = ["MemDataProp"] }
+Lemma_1 = { formula = "Lemma_1", expand = ["Lemma_1"] }
+Lemma_2 = { formula = "Lemma_2", expand = ["Lemma_2"] }
+Lemma_3 = { formula = "Lemma_3", expand = ["Lemma_3"] }
+Lemma_4 = { formula = "Lemma_4", expand = ["Lemma_4"] }

@@ -1,0 +1,93 @@
+table,specification,configuration,status,time_min,cost_usd,directory
+Main comparison (TLAPS-Bench),HashiCorp Raft,TLAPS harness,solved,720,120.09,hashicorp-raft
+Main comparison (TLAPS-Bench),etcd Raft (safety),TLAPS harness,solved,669.5,110.55,etcd-raft
+Main comparison (TLAPS-Bench),Ivy TLB,TLAPS harness,solved,232.1,48.80,ivy-tlb
+Main comparison (TLAPS-Bench),FLASH Cache coherence,TLAPS harness,solved,302,45.91,flash-cache-coherence
+Main comparison (TLAPS-Bench),MongoDB distributed transactions,TLAPS harness,solved,468.7,43.41,mongodb-distributed-transactions
+Main comparison (TLAPS-Bench),OpenAddressing,TLAPS harness,solved,460.5,36.61,openaddressing
+Main comparison (TLAPS-Bench),SlateDB WAL (fixed),TLAPS harness,solved,231.3,32.16,slatedb-wal
+Main comparison (TLAPS-Bench),Cahill’s serializable snapshot isolation,TLAPS harness,solved,293.1,26.75,cahill-s-serializable-snapshot-isolation
+Main comparison (TLAPS-Bench),TLC DiskStateQueue,TLAPS harness,solved,163.1,24.58,tlc-diskstatequeue
+Main comparison (TLAPS-Bench),Walgit WAL,TLAPS harness,solved,169.4,20.34,walgit-wal
+Main comparison (TLAPS-Bench),B-tree,TLAPS harness,solved,97.1,17.52,b-tree
+Main comparison (TLAPS-Bench),Byzantine Paxos: BPConProof,TLAPS harness,solved,141.1,13.44,byzantine-paxos-bpconproof
+Main comparison (TLAPS-Bench),Sailfish BFT consensus,TLAPS harness,solved,76.3,12.70,sailfish-bft-consensus
+Main comparison (TLAPS-Bench),OSWALD WAL,TLAPS harness,solved,142.7,12.26,oswald-wal
+Main comparison (TLAPS-Bench),EWD998,TLAPS harness,solved,120.9,11.60,ewd998
+Main comparison (TLAPS-Bench),Byzantine Paxos: VoteProof,TLAPS harness,solved,53.5,11.41,byzantine-paxos-voteproof
+Main comparison (TLAPS-Bench),Nested ticket lock,TLAPS harness,solved,40.2,11.16,nested-ticket-lock
+Main comparison (TLAPS-Bench),LLVM libomp,TLAPS harness,solved,73.4,10.48,llvm-libomp
+Main comparison (TLAPS-Bench),Alternating-bit protocol,TLAPS harness,solved,44.4,9.44,alternating-bit-protocol
+Main comparison (TLAPS-Bench),Ticket lock,TLAPS harness,solved,38.2,9.16,ticket-lock
+Main comparison (TLAPS-Bench),Dijkstra–Scholten (EWD687a),TLAPS harness,solved,82.5,8.23,dijkstra-scholten-ewd687a
+Main comparison (TLAPS-Bench),Lamport mutex,TLAPS harness,solved,35.3,8.17,lamport-mutex
+Main comparison (TLAPS-Bench),Hybrid reliable broadcast,TLAPS harness,solved,35.1,7.73,hybrid-reliable-broadcast
+Main comparison (TLAPS-Bench),Disruptor (SPMC),TLAPS harness,solved,38.5,7.50,disruptor-spmc
+Main comparison (TLAPS-Bench),Disruptor (MPMC),TLAPS harness,solved,50.6,6.25,disruptor-mpmc
+Main comparison (TLAPS-Bench),Peterson,TLAPS harness,solved,32.7,5.68,peterson
+Main comparison (TLAPS-Bench),Consensus: PaxosProof,TLAPS harness,solved,23.3,5.48,consensus-paxosproof
+Main comparison (TLAPS-Bench),BufferedRandomAccessFile,TLAPS harness,solved,55,10.60,bufferedrandomaccessfile
+Main comparison (TLAPS-Bench),FiniteMonotonic CRDT,TLAPS harness,solved,21.6,5.04,finitemonotonic-crdt
+Main comparison (TLAPS-Bench),Paxos,TLAPS harness,solved,17.5,5.00,paxos
+Main comparison (TLAPS-Bench),Barriers,TLAPS harness,solved,21.4,4.77,barriers
+Main comparison (TLAPS-Bench),Boulangerie,TLAPS harness,solved,20.4,4.70,boulangerie
+Main comparison (TLAPS-Bench),Tencent Paxos,TLAPS harness,solved,19.1,4.63,tencent-paxos
+Main comparison (TLAPS-Bench),TCP,TLAPS harness,solved,43.8,4.57,tcp
+Main comparison (TLAPS-Bench),Split queue,TLAPS harness,solved,15.2,4.34,split-queue
+Main comparison (TLAPS-Bench),Bakery (TLA+ example),TLAPS harness,solved,18.5,4.27,bakery-tla-example
+Main comparison (TLAPS-Bench),LockHS,TLAPS harness,solved,15.3,3.95,lockhs
+Main comparison (TLAPS-Bench),Multi-car elevator,TLAPS harness,solved,17.1,3.93,multi-car-elevator
+Main comparison (TLAPS-Bench),Bakery (TLAPS example),TLAPS harness,solved,14.3,3.85,bakery-tlaps-example
+Main comparison (TLAPS-Bench),Paxos (history variable),TLAPS harness,solved,12.7,3.69,paxos-history-variable
+Main comparison (TLAPS-Bench),Bosco Byzantine consensus,TLAPS harness,solved,14.8,3.60,bosco-byzantine-consensus
+Main comparison (TLAPS-Bench),EWD840,TLAPS harness,solved,12.9,3.44,ewd840
+Main comparison (TLAPS-Bench),Atomic Bakery,TLAPS harness,solved,13.4,3.30,atomic-bakery
+Main comparison (TLAPS-Bench),German data,TLAPS harness,solved,10.6,3.14,german-data
+Main comparison (TLAPS-Bench),EWD998 (PlusCal),TLAPS harness,solved,21.4,2.88,ewd998-pluscal
+Main comparison (TLAPS-Bench),Allocator implementation,TLAPS harness,solved,10.5,2.75,allocator-implementation
+Main comparison (TLAPS-Bench),Paxos: Voting,TLAPS harness,solved,13.6,2.73,paxos-voting
+Main comparison (TLAPS-Bench),Termination detection,TLAPS harness,solved,20.4,2.68,termination-detection
+Main comparison (TLAPS-Bench),Atomic Bakery (without SMT),TLAPS harness,solved,19.8,2.62,atomic-bakery-without-smt
+Main comparison (TLAPS-Bench),German control,TLAPS harness,solved,10.9,2.53,german-control
+Main comparison (TLAPS-Bench),Consensus: Voting,TLAPS harness,solved,9.5,2.47,consensus-voting
+Main comparison (TLAPS-Bench),Paxos lecture: Voting,TLAPS harness,solved,9.9,2.25,paxos-lecture-voting
+Main comparison (TLAPS-Bench),Misra reachability (sequential),TLAPS harness,solved,7.4,2.20,misra-reachability-sequential
+Main comparison (TLAPS-Bench),Byzantine reliable broadcast,TLAPS harness,solved,9.2,1.96,byzantine-reliable-broadcast
+Main comparison (TLAPS-Bench),EWD998: asynchronous detection,TLAPS harness,solved,6,1.92,ewd998-asynchronous-detection
+Main comparison (TLAPS-Bench),Two-thread mutex,TLAPS harness,solved,5.8,1.83,two-thread-mutex
+Main comparison (TLAPS-Bench),EWD840: synchronous detection,TLAPS harness,solved,5.5,1.73,ewd840-synchronous-detection
+Main comparison (TLAPS-Bench),Allocator,TLAPS harness,solved,5.2,1.70,allocator
+Main comparison (TLAPS-Bench),Blocking queue (fair),TLAPS harness,solved,7,1.56,blocking-queue-fair
+Main comparison (TLAPS-Bench),Peterson (auxiliary variables),TLAPS harness,solved,5.5,1.50,peterson-auxiliary-variables
+Main comparison (TLAPS-Bench),Byzantine Paxos: Consensus,TLAPS harness,solved,4.1,1.39,byzantine-paxos-consensus
+Main comparison (TLAPS-Bench),Misra reachability (parallel),TLAPS harness,solved,4.3,1.31,misra-reachability-parallel
+Main comparison (TLAPS-Bench),EWD840 termination detection,TLAPS harness,solved,3.8,1.22,ewd840-termination-detection
+Main comparison (TLAPS-Bench),Blocking queue (split),TLAPS harness,solved,4,1.20,blocking-queue-split
+Main comparison (TLAPS-Bench),Readers–writers,TLAPS harness,solved,3.6,1.18,readers-writers
+Main comparison (TLAPS-Bench),Simple mutex,TLAPS harness,solved,20.4,1.17,simple-mutex
+Main comparison (TLAPS-Bench),Simple allocator,TLAPS harness,solved,3.3,1.11,simple-allocator
+Main comparison (TLAPS-Bench),Paxos lecture: Voting proof,TLAPS harness,solved,3.6,1.00,paxos-lecture-voting-proof
+Main comparison (TLAPS-Bench),Consensus: Consensus,TLAPS harness,solved,3,0.98,consensus-consensus
+Main comparison (TLAPS-Bench),Two-phase commit,TLAPS harness,solved,2.9,0.98,two-phase-commit
+Main comparison (TLAPS-Bench),Cigarette smokers,TLAPS harness,solved,2.8,0.96,cigarette-smokers
+Main comparison (TLAPS-Bench),Nano blockchain,TLAPS harness,solved,2.7,0.95,nano-blockchain
+Main comparison (TLAPS-Bench),Blocking queue,TLAPS harness,solved,3,0.89,blocking-queue
+Main comparison (TLAPS-Bench),Record,TLAPS harness,solved,2.9,0.88,record
+Main comparison (TLAPS-Bench),Key-value store,TLAPS harness,solved,2.6,0.84,key-value-store
+Main comparison (TLAPS-Bench),Spanning tree (spanning),TLAPS harness,solved,2.5,0.82,spanning-tree-spanning
+Main comparison (TLAPS-Bench),Paxos: Consensus (TLA+ example),TLAPS harness,solved,2.6,0.79,paxos-consensus-tla-example
+Main comparison (TLAPS-Bench),Two-phase handshake (proof),TLAPS harness,solved,2.2,0.77,two-phase-handshake-proof
+Main comparison (TLAPS-Bench),PCR workflows: clean,TLAPS harness,solved,2,0.77,pcr-workflows-clean
+Main comparison (TLAPS-Bench),Scheduling allocator,TLAPS harness,solved,2.4,0.74,scheduling-allocator
+Main comparison (TLAPS-Bench),Spanning tree (SpanTree),TLAPS harness,solved,2.2,0.71,spanning-tree-spantree
+Main comparison (TLAPS-Bench),Paxos: Consensus (TLAPS example),TLAPS harness,solved,3,0.70,paxos-consensus-tlaps-example
+Main comparison (TLAPS-Bench),Paxos commit,TLAPS harness,solved,1.9,0.70,paxos-commit
+Main comparison (TLAPS-Bench),Lock,TLAPS harness,solved,1.9,0.67,lock
+Main comparison (TLAPS-Bench),Two-phase handshake,TLAPS harness,solved,1.6,0.61,two-phase-handshake
+Main comparison (TLAPS-Bench),Transaction commit,TLAPS harness,solved,2.9,0.57,transaction-commit
+Main comparison (TLAPS-Bench),Voucher lifecycle,TLAPS harness,solved,1.4,0.52,voucher-lifecycle
+Main comparison (TLAPS-Bench),Byzantine Paxos: PConProof,TLAPS harness,solved,1,0.46,byzantine-paxos-pconproof
+Main comparison (TLAPS-Bench),Paxos lecture: Consensus,TLAPS harness,solved,1.2,0.35,paxos-lecture-consensus
+Main comparison (TLAPS-Bench),PCR workflows: stages,TLAPS harness,solved,0.9,0.32,pcr-workflows-stages
+Main comparison (TLAPS-Bench),ZooKeeper protocol,TLAPS harness,unsolved,720,124.27,zookeeper-protocol
+Main comparison (TLAPS-Bench),CCF Raft,TLAPS harness,unsolved,720,114.32,ccf-raft

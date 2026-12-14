@@ -1,0 +1,5 @@
+theory = "Ewd998EWD998Concrete.configuredTheory"
+
+[sorts]
+node = { size = 2 }
+pendingState = { ref = "Ewd998EWD998Concrete.PendingCounts" }

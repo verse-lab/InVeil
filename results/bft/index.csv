@@ -1,0 +1,12 @@
+protocol,source_language,actions,invariant_clauses,model_validation,outcome,agent_minutes,cost_usd,trace_steps,files
+Ben-Or,TLA+,4,21,TLC parity,proved,43.8,6.18,,proofs/ben-or-83/Safety.lean
+Tendermint,TLA+,11,22,TLC parity,proved,25.9,4.71,,proofs/tendermint/Safety.lean
+HotStuff,TLA+,2,17,TLC parity,proved,21.6,3.58,,proofs/hotstuff/Safety.lean
+DAG-Rider,TLA+,6,23,TLC parity,proved,55.5,5.62,,proofs/dag-rider/Safety.lean
+Bullshark,TLA+,6,22,TLC parity,proved,89.5,8.14,,proofs/bullshark/Safety.lean
+Cordial Miners,TLA+,3,29,TLC parity,proved,60.7,7.70,,proofs/cordial-miners/Safety.lean
+Mysticeti,Lean,3,14,Differential testing,proved,52.9,5.21,,proofs/mysticeti/Safety.lean
+Dugong,Lean,3,4,Differential testing,proved,35.0,8.23,,proofs/dugong-decider/Safety.lean
+Hydrozoan,Lean,3,22,Equivalence proof,proved,63.9,8.68,,proofs/hydrozoan/Safety.lean
+PBFT,TLA+,20,,TLC parity,violation,,,44,../counterexamples/pbft-counterexamples/counterexamples/
+Tenderbake,TLA+,14,,TLC parity,violation,,,26,../counterexamples/tenderbake-counterexamples/counterexamples/

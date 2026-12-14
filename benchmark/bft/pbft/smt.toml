@@ -1,0 +1,43 @@
+# TLAPS/Veil SMT comparison for Pbft.lean (see PORTING_NOTES.md): every action of NextByz.
+# PbftSmt.tla is ours: the named ASSUMEs, the port's added assumptions, and sort facts only.
+sources = [
+  "reference/pbft.tla",
+  "reference/smt/PbftSmt.tla",
+]
+imports = ["PbftSmt"]
+facts = ["SourceAssumes", "Added", "ConstantSorts"]
+expand = ["N", "F", "Tstamps", "SeqNums", "States", "Results", "Views", "RequestDigest", "RequestDigests",
+          "StateDigest", "StateDigests", "RequestMessages", "PrePrepareMessages", "PrepareMessages",
+          "CommitMessages", "ReplyMessages", "CheckpointMessages", "Max0", "NextN", "h", "k",
+          "Prepared", "CommittedLocal", "PrepareProof", "ViewChangeMessages", "NewViewMessages",
+          "PreparedAfterN", "Pm", "GenerateViewChangeMsg", "ValidCheckpointProof", "ValidPrepareProof",
+          "ValidViewChange", "GetDigest", "GenerateO"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "StateSorts", expand = ["StateSorts", "Messages", "LoggedMessages"] }
+
+[actions]
+PrePrepare = { formula = '\E i \in R : PrePrepare(i)', expand = ["PrePrepare"] }
+Prepare = { formula = '\E i \in R : Prepare(i)', expand = ["Prepare"] }
+AcceptPrepare = { formula = '\E i \in R : AcceptPrepare(i)', expand = ["AcceptPrepare"] }
+Commit = { formula = '\E i \in R : Commit(i)', expand = ["Commit"] }
+AcceptCommit = { formula = '\E i \in R : AcceptCommit(i)', expand = ["AcceptCommit"] }
+ExecuteNoCheckpoint = { formula = '\E i \in R : ExecuteNoCheckpoint(i)', expand = ["ExecuteNoCheckpoint"] }
+ExecuteAndCheckpoint = { formula = '\E i \in R : ExecuteAndCheckpoint(i)', expand = ["ExecuteAndCheckpoint"] }
+UnstableCheckpoint = { formula = '\E i \in R : UnstableCheckpoint(i)', expand = ["UnstableCheckpoint"] }
+StableCheckpoint = { formula = '\E i \in R : StableCheckpoint(i)', expand = ["StableCheckpoint"] }
+ViewChange = { formula = '\E i \in R : ViewChange(i)', expand = ["ViewChange"] }
+AcceptViewChange = { formula = '\E i \in R : AcceptViewChange(i)', expand = ["AcceptViewChange"] }
+NewView = { formula = '\E i \in R : NewView(i)', expand = ["NewView"] }
+AcceptNewView = { formula = '\E i \in R : AcceptNewView(i)', expand = ["AcceptNewView"] }
+InjectPreprepare = { formula = '\E i \in ByzR : InjectPreprepare(i)', expand = ["InjectPreprepare"] }
+InjectPrepare = { formula = '\E i \in ByzR : InjectPrepare(i)', expand = ["InjectPrepare"] }
+InjectCommit = { formula = '\E i \in ByzR : InjectCommit(i)', expand = ["InjectCommit"] }
+InjectReply = { formula = '\E i \in ByzR : InjectReply(i)', expand = ["InjectReply"] }
+InjectCheckpoint = { formula = '\E i \in ByzR : InjectCheckpoint(i)', expand = ["InjectCheckpoint"] }
+InjectViewChange = { formula = '\E i \in ByzR : InjectViewChange(i)', expand = ["InjectViewChange"] }
+InjectNewView = { formula = '\E i \in ByzR : InjectNewView(i)', expand = ["InjectNewView"] }
+
+[properties]
+OneReplyInv = { formula = "OneReplyInv", expand = ["OneReplyInv", "Decided"] }
+OneResultInv = { formula = "OneResultInv", expand = ["OneResultInv", "Decided"] }
+CommittedInv = { formula = "CommittedInv", expand = ["CommittedInv", "Committed"] }

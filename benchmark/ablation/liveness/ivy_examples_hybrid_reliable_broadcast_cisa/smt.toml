@@ -1,0 +1,20 @@
+sources = ["ivy_examples_hybrid_reliable_broadcast_cisaModel.tla", "ivy_examples_hybrid_reliable_broadcast_cisaDefs.tla", "BroadcastTypes.tla"]
+imports = ["BroadcastTypes"]
+facts = ["TypeAssumption", "NodeFinite", "QuorumAssumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["HasAQuorumRcv", "HasBQuorumRcv", "InA", "InB", "SendAllFrom", "SetReceiveColumn", "Obedient", "Correct", "Symmetric"]
+
+[actions]
+ReceiveInit = { formula = '\E n \in Node : ReceiveInit(n)', expand = ["ReceiveInit"] }
+ReceiveMsg = { formula = '\E n, s \in Node : ReceiveMsg(n, s)', expand = ["ReceiveMsg"] }
+ReceiveMsgC = { formula = '\E n, s \in Node : ReceiveMsgC(n, s)', expand = ["ReceiveMsgC"] }
+ReceiveInitI = { formula = '\E n \in Node : ReceiveInitI(n)', expand = ["ReceiveInitI"] }
+ReceiveMsgI = { formula = '\E n, s \in Node : ReceiveMsgI(n, s)', expand = ["ReceiveMsgI"] }
+FaultySendS = { formula = '\E n \in Node : FaultySendS(n)', expand = ["FaultySendS"] }
+FaultyStateSA = { formula = '\E n \in Node : FaultyStateSA(n)', expand = ["FaultyStateSA"] }
+FaultySendA = { formula = '\E n \in Node : FaultySendA(n)', expand = ["FaultySendA"] }
+stutter = { formula = "UNCHANGED vars", expand = ["vars"] }
+
+[properties]
+Unforgeability = { formula = "Unforgeability", expand = ["Unforgeability"] }

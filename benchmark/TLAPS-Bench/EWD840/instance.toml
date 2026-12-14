@@ -1,0 +1,4 @@
+theory = "Ewd840Concrete.configuredTheory"
+
+[sorts]
+node = { size = 3 }

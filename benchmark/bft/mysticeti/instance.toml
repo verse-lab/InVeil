@@ -1,0 +1,14 @@
+# n = 2 validators (node 0..1), f = 0, no Byzantine validator, one payload, rounds 0..3 (rnd 0..3),
+# four slots (slot k at round k, led by validator k mod 2). Blocks are Support's ladder Bk 2 1 3.
+# The search closes and slots are committed, so both goals are exercised.
+# CreateByzantine never fires (f = 0); the n = 4 instance n4r0Theory, where it does, is run
+# separately (PORTING_NOTES.md, "Finite instances").
+instantiation = "MysticetiConcrete.n2r3Sorts"
+theory = "MysticetiConcrete.n2r3Theory"
+
+[sorts]
+node = { size = 2 }
+rnd = { size = 4 }
+slot = { size = 4 }
+payload = { size = 1 }
+block = { ref = "MysticetiConcrete.BkN2R3" }

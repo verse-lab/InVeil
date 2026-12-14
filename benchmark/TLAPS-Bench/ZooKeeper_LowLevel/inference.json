@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "ZooKeeper_LowLevel",
+    "model": "ZooKeeper_LowLevel.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.finite.check.lean",
+      "port_map": "PortMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "3c2c23c1e53b08f3c33192853d173d58caf2f5e5",
+    "module": "benchmark/proof-from-scratch-module/ZooKeeper_LowLevel/ZkV3_7_0.tla",
+    "units": {
+      "Leadership1": "ZooKeeper_LowLevel/ZkV3_7_0_Leadership1.tla",
+      "Leadership2": "ZooKeeper_LowLevel/ZkV3_7_0_Leadership2.tla",
+      "PrefixConsistency": "ZooKeeper_LowLevel/ZkV3_7_0_PrefixConsistency.tla",
+      "Integrity": "ZooKeeper_LowLevel/ZkV3_7_0_Integrity.tla",
+      "Agreement": "ZooKeeper_LowLevel/ZkV3_7_0_Agreement.tla",
+      "TotalOrder": "ZooKeeper_LowLevel/ZkV3_7_0_TotalOrder.tla",
+      "LocalPrimaryOrder": "ZooKeeper_LowLevel/ZkV3_7_0_LocalPrimaryOrder.tla",
+      "GlobalPrimaryOrder": "ZooKeeper_LowLevel/ZkV3_7_0_GlobalPrimaryOrder.tla",
+      "PrimaryIntegrity": "ZooKeeper_LowLevel/ZkV3_7_0_PrimaryIntegrity.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/ZooKeeper_LowLevel/PORTING_NOTES.md"
+  }
+}

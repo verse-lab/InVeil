@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "IvyReliableBroadcastConcrete",
+    "model": "ivy_examples_hybrid_reliable_broadcast_cisa.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "Correctness",
+      "Relay"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "84344c86410c31dd06f3b145228210bb46c8d0cf",
+    "module": "ivy_examples_hybrid_reliable_broadcast_cisa/ivy_examples_hybrid_reliable_broadcast_cisa.tla",
+    "units": {
+      "Unforgeability": "ivy_examples_hybrid_reliable_broadcast_cisa/ivy_examples_hybrid_reliable_broadcast_cisa_Safety.tla",
+      "Correctness": "ivy_examples_hybrid_reliable_broadcast_cisa/ivy_examples_hybrid_reliable_broadcast_cisa_CorrectnessLiveness.tla",
+      "Relay": "ivy_examples_hybrid_reliable_broadcast_cisa/ivy_examples_hybrid_reliable_broadcast_cisa_RelayLiveness.tla"
+    },
+    "notes": "benchmark/ablation/given_inv/ivy_examples_hybrid_reliable_broadcast_cisa/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean",
+    "temporal_profile": "Validate.liveness.check.lean"
+  }
+}

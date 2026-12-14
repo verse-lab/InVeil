@@ -1,0 +1,8 @@
+615c615
+<     /\ Cardinality({m \in mlogs[i].viewchange : m.v = views[i] + 1}) = 2*F
+---
+>     /\ Cardinality({m.i : m \in {m \in mlogs[i].viewchange : m.v = views[i] + 1}}) = 2*F
+644c644
+<         /\ Cardinality(m.vc) = 2*F +1
+---
+>         /\ Cardinality({vcm.i : vcm \in m.vc}) = 2*F +1

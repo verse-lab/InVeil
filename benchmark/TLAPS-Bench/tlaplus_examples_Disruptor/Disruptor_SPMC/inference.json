@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "DisruptorSPMCConcrete",
+    "model": "Disruptor_SPMC.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_Disruptor/Disruptor_SPMC.tla",
+    "units": {
+      "TypeOk": "tlaplus_examples_Disruptor/Disruptor_SPMC_TypeOkCorrect.tla",
+      "NoDataRaces": "tlaplus_examples_Disruptor/Disruptor_SPMC_NoDataRacesCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_Disruptor/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

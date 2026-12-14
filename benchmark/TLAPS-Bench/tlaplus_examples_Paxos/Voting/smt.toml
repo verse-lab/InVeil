@@ -1,0 +1,15 @@
+sources = ["VotingModel.tla", "VotingDefs.tla", "Voting/Consensus.tla"]
+imports = ["VotingDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = "votes \\in [Acceptor -> SUBSET (Int \\X Value)] /\\ maxBal \\in [Acceptor -> Int]"
+facts = ["QuorumAssumption"]
+expand = ["Ballot"]
+
+[actions]
+IncreaseMaxBal = { formula = "\\E a \\in Acceptor, b \\in Ballot : IncreaseMaxBal(a,b)", expand = ["IncreaseMaxBal"] }
+VoteFor = { formula = "\\E a \\in Acceptor, b \\in Ballot, v \\in Value : VoteFor(a,b,v)", expand = ["VoteFor", "ShowsSafeAt", "VotedFor", "DidNotVoteAt"] }
+
+stutter = 'UNCHANGED <<votes, maxBal>>'
+
+[properties]
+QuorumNonEmpty = { formula = "\\A Q \\in Quorum : Q # {}", expand = [] }

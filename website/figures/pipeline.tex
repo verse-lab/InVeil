@@ -1,0 +1,301 @@
+% The pipeline figure of the InVeil paper (Fig. 4), as a standalone document for the website.
+% Run scripts/gen_diagram.py to rebuild static_files/pipeline.svg and InVeilSite/Diagram.lean.
+
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,calc,backgrounds,arrows.meta,shapes.misc}
+\usepackage{xspace}
+\newcommand{\lean}{Lean\xspace}
+\newcommand{\veil}{Veil\xspace}
+\providecommand{\llmboticon}{%
+	\tikz[baseline=-0.55ex, x=0.85mm, y=0.85mm]{
+		\draw[line width=0.35mm, rounded corners=0.5mm]
+		(-1.6,-1.2) rectangle (1.6,1.2);
+		\draw[line width=0.35mm] (0,1.2) -- (0,2.0);
+		\fill (0,2.2) circle (0.22);
+		\fill (-0.55,0.2) circle (0.16);
+		\fill (0.55,0.2) circle (0.16);
+		\draw[line width=0.3mm] (-0.75,-0.45) -- (0.75,-0.45);
+		\draw[line width=0.35mm] (-1.6,0) -- (-2.2,0);
+		\draw[line width=0.35mm] (1.6,0) -- (2.2,0);
+		\draw[line width=0.35mm] (-0.8,-1.2) -- (-0.8,-2.0);
+		\draw[line width=0.35mm] (0.8,-1.2) -- (0.8,-2.0);
+	}%
+}
+
+% Flat palette for the pipeline figure:
+% - Purple (darker fill): agent steps
+% - Neutral grey: existing Veil / integrated LTL components
+% - Green: our new extensions to Veil
+% - White sharp rectangle: artifacts; double red border: counterexample; solid blue: final proof
+\definecolor{pipeAgent}{HTML}{7A4FBF}
+\definecolor{pipeAgentFill}{HTML}{D3C0F0}
+\definecolor{pipeVeil}{HTML}{2E9D5B}
+\definecolor{pipeVeilFill}{HTML}{E2F6E9}
+\definecolor{pipeExist}{HTML}{8A92A0}
+\definecolor{pipeExistFill}{HTML}{F3F4F6}
+\definecolor{pipeData}{HTML}{2F5FB8}
+\definecolor{pipeDataFill}{HTML}{E8F0FC}
+\definecolor{pipeAlert}{HTML}{C2334D}
+\definecolor{pipeAlertFill}{HTML}{FBE6EA}
+\definecolor{pipeInk}{HTML}{3A3F4A}
+\definecolor{pipePanel}{HTML}{E7E9EE}
+
+\tikzset{
+	pipeline/base/.style={
+			rounded corners=4pt,
+			line width=0.75pt,
+			align=center,
+			inner sep=3.5pt,
+			minimum height=9mm,
+			text=pipeInk
+		},
+	pipeline/artifact/.style={
+			pipeline/base,
+			sharp corners,
+			draw=pipeData,
+			fill=white
+		},
+	pipeline/result/.style={
+			pipeline/base,
+			sharp corners,
+			draw=pipeData,
+			fill=pipeData,
+			text=white
+		},
+	pipeline/panel/.style={
+			draw=none,
+			rounded corners=7pt,
+			fill=pipePanel
+		},
+	pipeline/group/.style={
+			rounded corners=5pt,
+			line width=0.65pt,
+			draw=pipeExist,
+			fill=white
+		},
+	pipeline/existing/.style={
+			pipeline/base,
+			draw=pipeExist,
+			fill=pipeExistFill,
+			minimum width=19mm
+		},
+	pipeline/step/.style={
+			pipeline/base,
+			draw=pipeVeil,
+			fill=pipeVeilFill,
+			minimum width=19mm
+		},
+	pipeline/subrow/.style={
+			rounded corners=3pt,
+			line width=0.7pt,
+			align=center,
+			inner xsep=4pt,
+			inner ysep=2.6pt,
+			minimum height=6.4mm,
+			text=pipeInk
+		},
+	pipeline/subexist/.style={
+			pipeline/subrow,
+			draw=pipeExist,
+			fill=pipeExistFill
+		},
+	pipeline/subext/.style={
+			pipeline/subrow,
+			draw=pipeVeil,
+			fill=pipeVeilFill
+		},
+	pipeline/llmstep/.style={
+			pipeline/base,
+			draw=pipeAgent,
+			fill=pipeAgentFill,
+			minimum width=19mm
+		},
+	pipeline/outcome/.style={
+			pipeline/base,
+			sharp corners,
+			double,
+			double distance=1pt,
+			draw=pipeAlert,
+			fill=white
+		},
+	pipeline/flow/.style={
+			->,
+			line width=1.45pt,
+			draw=pipeInk!85
+		},
+	pipeline/link/.style={
+			->,
+			line width=1.45pt,
+			draw=pipeInk!70
+		},
+	pipeline/revise/.style={
+			->,
+			line width=1.15pt,
+			dash pattern=on 4pt off 2.5pt,
+			draw=pipeInk!85
+		},
+	pipeline/label/.style={
+			font=\small\itshape,
+			inner sep=1.5pt,
+			text=black
+		},
+	pipeline/title/.style={
+			font=\normalsize,
+			inner sep=2pt,
+			text=pipeInk
+		}
+}
+
+% Inline legend swatches for the figure caption (robust for moving arguments).
+\DeclareRobustCommand{\pipeswatch}[1]{%
+	\tikz[baseline=-0.4ex]\node[#1, rounded corners=1.2pt, line width=0.65pt, minimum width=3.0mm, minimum height=2.1mm, inner sep=0pt]{};%
+}
+\DeclareRobustCommand{\pipeartswatch}{%
+	\tikz[baseline=-0.4ex]\node[pipeline/artifact, line width=0.65pt, minimum width=3.0mm, minimum height=2.1mm, inner sep=0pt]{};%
+}
+
+\begin{document}
+\begin{tikzpicture}[font={\fontsize{9.6}{11.5}\selectfont}, >=stealth, x=0.88cm]
+
+  %% ---------------- Row 1: validation and abstraction ----------------
+  \def\ra{0}
+  \node[pipeline/artifact, minimum width=25mm] (in) at (0,\ra)
+    {Protocol and\\ its properties};
+  \node[pipeline/existing, minimum width=26mm] (val) at (3.8,\ra)
+    {Model checking\\ of the protocol};
+  \node[pipeline/llmstep, minimum width=27mm] (rw) at (8.3,\ra)
+    {Agent rewrites\\ the protocol};
+  \node[pipeline/step, minimum width=26mm] (sim) at (12.2,\ra)
+    {Refinement\\ tactics};
+  \node[pipeline/artifact, minimum width=28mm] (abs) at (16.7,\ra)
+    {Abstract protocol\\ + refinement chain};
+  \node[pipeline/outcome, minimum width=26mm] (cex) at (21.6,\ra)
+    {Counterexample\\ trace};
+
+  \begin{scope}[on background layer]
+    \node[pipeline/panel, fit=(rw) (sim), inner xsep=8pt, inner ysep=15pt] (pabs) {};
+  \end{scope}
+  \node[pipeline/title, anchor=north]
+    at ($(pabs.north)+(0,-0.04)$) {Abstraction};
+
+  \draw[pipeline/flow] (in) -- (val);
+  \draw[pipeline/flow] (val) -- (rw);
+  \draw[pipeline/flow] (rw) -- (sim);
+  \draw[pipeline/flow] (sim) -- (abs);
+  \draw[pipeline/revise, rounded corners=5pt]
+    (sim.south) -- ++(0,-0.44)
+    -- node[pipeline/label, midway, above, inner sep=1pt] {residual goals}
+       ($(rw.south)+(0,-0.44)$) -- (rw.south);
+  \draw[pipeline/revise, rounded corners=5pt]
+    (val.north) -- ++(0,0.85)
+    -- node[pipeline/label, midway, above, inner sep=1.5pt] {property violated}
+       ($(cex.north)+(0,0.85)$) -- (cex.north);
+
+  %% ---------------- Row 2: inference, transfer / liveness, proof ----------------
+  \def\rb{-3.85}
+  \node[pipeline/llmstep, minimum width=26mm] (conj) at (0.1,\rb)
+    {Agent conjectures\\ invariant clauses};
+
+  % Clubbed checking box with 3 stacked rows:
+  %   1. Model checking (grey - existing Veil)
+  %   2. Goal framing (green - our extension)
+  %   3. Premise selection (green) with SMT sub-box (grey - existing Veil)
+  \node[pipeline/subexist, minimum width=46mm] (chkMC) at (5.65,\rb+0.78)
+    {Model checking of clauses};
+  \node[pipeline/subext, minimum width=46mm] (chkFrm) at (5.65,\rb)
+    {Goal framing};
+  \node[pipeline/subext, minimum width=46mm, minimum height=7.4mm, align=left, text width=42mm] (chkPrem) at (5.65,\rb-0.80)
+    {\hspace{1pt}Premise selection};
+  \node[pipeline/subexist, minimum width=12mm, minimum height=5.0mm, inner sep=1.5pt, font={\fontsize{8.8}{10}\selectfont}]
+    (chkSMT) at ($(chkPrem.east)+(-0.92,0)$) {SMT};
+
+  \node[pipeline/llmstep, minimum width=24mm] (itp) at (10.95,\rb)
+    {Interactive\\ \lean proofs};
+
+  % Two parallel post-invariant branches (liveness skips abstraction/transfer):
+  % Top: Transfer of safety (abstracted safety)
+  \node[pipeline/step, minimum width=40mm, minimum height=9.5mm] (tr) at (16.55,\rb+0.92)
+    {Transfer of safety\\{\fontsize{8.2}{9.5}\selectfont\itshape (if abstracted)}};
+
+  % Bottom: Liveness panel with 2 rows (integrated LTL proof mode + automation & lemmas)
+  \node[pipeline/subext, minimum width=40mm] (livMode) at (16.55,\rb-0.60)
+    {Integrated LTL proof mode};
+  \node[pipeline/subext, minimum width=40mm] (livAuto) at (16.55,\rb-1.46)
+    {Proof automation\\and reusable lemmas};
+
+  % Draw panels first, then chkBox on top of pinf (all behind foreground nodes)
+  \begin{scope}[on background layer]
+    \node[pipeline/panel, fit=(conj) (chkMC) (chkPrem) (itp), inner xsep=9pt, inner ysep=16pt] (pinf) {};
+    \node[pipeline/group, fit=(chkMC) (chkFrm) (chkPrem), inner xsep=5pt, inner ysep=5pt] (chkBox) {};
+    \node[pipeline/panel, fit=(livMode) (livAuto), inner xsep=7pt, inner ysep=14pt] (pliv) {};
+  \end{scope}
+  \node[pipeline/title, anchor=north]
+    at ($(pinf.north)+(0,-0.04)$) {Invariant inference and checking};
+  \node[pipeline/title, anchor=north]
+    at ($(pliv.north)+(0,-0.04)$) {Liveness};
+
+  \node[pipeline/result, minimum width=24mm, minimum height=11mm] (out) at (21.6,\rb)
+    {Proof checked\\ by \lean};
+
+  %% Row 2 main flow arrows
+  \draw[pipeline/flow] (conj) -- (chkBox.west);
+  \draw[pipeline/flow] (chkBox.east) -- (itp);
+
+  % Clean branching from Interactive Lean proofs -> Transfer (top) and Liveness (bottom)
+  \coordinate (branchL) at ($(itp.east)+(0.72,0)$);
+  \draw[line width=1.45pt, draw=pipeInk!85] (itp.east) -- (branchL);
+  \draw[pipeline/flow, rounded corners=4pt] (branchL) |- (tr.west);
+  \draw[pipeline/flow, rounded corners=4pt] (branchL) |- (pliv.west);
+  \node[pipeline/label, left, align=right] at ($(branchL)+(-0.08,-1.18)$) {orig.\ inv.\\+ fairness};
+
+  % Clean merge into final Lean-checked proof (single arrowhead into out)
+  \coordinate (branchR) at ($(out.west)+(-0.72,0)$);
+  \draw[line width=1.45pt, draw=pipeInk!85, rounded corners=4pt] (tr.east) -| (branchR);
+  \draw[line width=1.45pt, draw=pipeInk!85, rounded corners=4pt] (pliv.east) -| (branchR);
+  \draw[pipeline/flow] (branchR) -- (out.west);
+
+  % Feedback to the agent: two clean, flat, non-overlapping tracks below pinf
+  \coordinate (f1y) at ($(pinf.south)+(0,-0.25)$);
+  \coordinate (f2y) at ($(pinf.south)+(0,-0.65)$);
+  \coordinate (conjB1) at ($(conj.south)+(0.42,0)$);
+  \coordinate (conjB2) at ($(conj.south)+(-0.42,0)$);
+  \draw[pipeline/revise, rounded corners=5pt]
+    (chkBox.south) -- (chkBox.south |- f1y)
+    -- node[pipeline/label, midway, above, inner sep=1.2pt] {violating trace / CTI}
+       (conjB1 |- f1y) -- (conjB1);
+  \draw[pipeline/revise, rounded corners=5pt]
+    (itp.south) -- (itp.south |- f2y)
+    -- node[pipeline/label, pos=0.28, above, inner sep=1.2pt] {unprovable goal}
+       (conjB2 |- f2y) -- (conjB2);
+
+  %% Connectors between Row 1 and Row 2 (clean 90-degree routes, zero crossings):
+  \coordinate (conjT1) at ($(conj.north)+(0.42,0)$);
+  \coordinate (conjT2) at ($(conj.north)+(-0.42,0)$);
+  % 1. Abstract protocol -> Invariant inference (abstract safety path)
+  \coordinate (midAbs) at ($(pinf.north)+(0,0.42)$);
+  \draw[pipeline/link, rounded corners=5pt]
+    (abs.south) -- (abs.south |- midAbs) -- (conjT1 |- midAbs) -- (conjT1);
+  % 2. Direct / liveness bypass from Model checking -> Invariant inference (skips Abstraction)
+  \coordinate (midSkip) at ($(pinf.north)+(0,0.78)$);
+  \draw[pipeline/revise, rounded corners=5pt]
+    (val.south) -- (val.south |- midSkip)
+    -- node[pipeline/label, midway, above, inner sep=1.2pt] {direct / liveness}
+       (conjT2 |- midSkip) -- (conjT2);
+
+
+  % Write node boxes to the log, for the clickable overlay on the website.
+  \foreach \n in {in,val,rw,sim,abs,cex,conj,chkMC,chkFrm,chkPrem,chkSMT,itp,tr,livMode,livAuto,out} {
+    \path (\n.south west); \pgfgetlastxy{\ax}{\ay}
+    \path (\n.north east); \pgfgetlastxy{\bx}{\by}
+    \typeout{NODEBOX \n\space\ax\space\ay\space\bx\space\by}
+  }
+  \path (current bounding box.south west); \pgfgetlastxy{\ax}{\ay}
+  \path (current bounding box.north east); \pgfgetlastxy{\bx}{\by}
+  \typeout{NODEBOX BBOX \ax\space\ay\space\bx\space\by}
+\end{tikzpicture}
+\end{document}

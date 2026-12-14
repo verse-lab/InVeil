@@ -1,0 +1,5 @@
+theory = "CigaretteSmokers.configuredTheory"
+
+[sorts]
+ingredient = { size = 3 }
+ingredientSet = { size = 8 }

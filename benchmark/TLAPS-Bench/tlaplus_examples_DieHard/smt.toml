@@ -1,0 +1,15 @@
+sources = ["DieHard.tla", "DieHard_proofDefs.tla"]
+imports = ["DieHard_proofDefs", "Integers"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'big \in Int /\ small \in Int', expand = [] }
+
+[actions]
+FillSmallJug = { formula = "FillSmallJug", expand = ["FillSmallJug"] }
+FillBigJug = { formula = "FillBigJug", expand = ["FillBigJug"] }
+EmptySmallJug = { formula = "EmptySmallJug", expand = ["EmptySmallJug"] }
+EmptyBigJug = { formula = "EmptyBigJug", expand = ["EmptyBigJug"] }
+SmallToBig = { formula = "SmallToBig", expand = ["SmallToBig", "Min"] }
+BigToSmall = { formula = "BigToSmall", expand = ["BigToSmall", "Min"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }

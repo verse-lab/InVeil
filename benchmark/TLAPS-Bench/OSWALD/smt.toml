@@ -1,0 +1,21 @@
+sources = ["Oswald.tla", "OswaldProofDefs.tla", "SequencesExt.tla", "FiniteSetsExt.tla", "Functions.tla", "Folds.tla", "BagsExt.tla"]
+imports = ["OswaldProofDefs"]
+facts = ["FiniteDomains", "DistinctLabels", "SentinelDomain"]
+init = { formula = "Init", expand = ["Init", "WritableLsns"] }
+context = { formula = "TRUE", expand = [] }
+
+[actions]
+SnapshotRecovery = { formula = "\\E w \\in Writers : SnapshotRecovery(w)", expand = ["SnapshotRecovery", "auxVars", "gcVars", "storeVars"] }
+CatchupRecovery = { formula = "\\E w \\in Writers : CatchupRecovery(w)", expand = ["CatchupRecovery", "auxVars", "gcVars", "storeVars"] }
+Validate = { formula = "\\E w \\in Writers : Validate(w)", expand = ["ObserveSnapshot", "Validate", "auxVars", "gcVars", "storeVars"] }
+AppendChunk = { formula = "\\E w \\in Writers : \\E v \\in Values : AppendChunk(w, v)", expand = ["JoinDisjoint", "AppendChunk", "gcVars"] }
+WriteSnapshot = { formula = "\\E w \\in Writers : WriteSnapshot(w)", expand = ["JoinDisjoint", "WriteSnapshot", "auxVars", "gcVars"] }
+UpdateManifest = { formula = "\\E w \\in Writers : UpdateManifest(w)", expand = ["UpdateManifest", "auxVars", "gcVars"] }
+AdvanceGcWatermark = { formula = "\\E gc \\in GarbageCollectors : AdvanceGcWatermark(gc)", expand = ["AdvanceGcWatermark", "auxVars", "writerVars"] }
+DeleteChunk = { formula = "\\E gc \\in GarbageCollectors : DeleteChunk(gc)", expand = ["DeleteChunk", "auxVars", "gcVars", "writerVars"] }
+DeleteSnapshot = { formula = "\\E gc \\in GarbageCollectors : DeleteSnapshot(gc)", expand = ["DeleteSnapshot", "auxVars", "gcVars", "writerVars"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK", "WritableLsns"] }
+ConsistentWriterSnapshots = { formula = "ConsistentWriterSnapshots", expand = ["ConsistentWriterSnapshots", "SeqPrefixOf", "WriterLsn"] }
+ConsistentObservedSnapshots = { formula = "ConsistentObservedSnapshots", expand = ["ConsistentObservedSnapshots", "SeqPrefixOf", "WritableLsns"] }

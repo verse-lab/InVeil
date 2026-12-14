@@ -1,0 +1,5 @@
+theory = "LoopInvarianceBinarySearchConcrete.configuredTheory"
+
+[sorts]
+inputSeq = { ref = "LoopInvarianceBinarySearchConcrete.InputId" }
+query = { size = 2 }

@@ -1,0 +1,5 @@
+theory = "DiskStateQueue.notifyTheory"
+
+[sorts]
+thread = { size = 7 }
+threadSet = { ref = "OrdList", args = ["thread"] }

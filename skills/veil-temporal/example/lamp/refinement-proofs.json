@@ -1,0 +1,3 @@
+{
+  "Panel": "intro hInv\nconstructor\n\u00b7 intros; trivial\n\u00b7 intro th s _ hi\n  change ({lit := false, sampled := false} : Lamp.State _) = s at hi\n  subst s\n  rfl\n\u00b7 intro th s lbl post _ hr hs\n  have hValid := hInv th s hr\n  simp only [Lamp.Invariants] at hValid\n  cases lbl with\n  | light =>\n    left\n    refine \u27e8.showLight, ?_\u27e9\n    veil_dsimp only [Lamp.Next, Lamp.NextTr, Display.Next, Display.NextTr] at hs \u22a2\n    simp only [nextSimp, substateSimp] at hs \u22a2\n    subst post\n    rfl\n  | sample =>\n    right\n    veil_dsimp only [Lamp.Next, Lamp.NextTr] at hs\n    simp only [nextSimp, substateSimp] at hs\n    subst post\n    change s.sampled = true \u2192 s.lit = true at hValid\n    simpa [Panel.stateMap] using hValid"
+}

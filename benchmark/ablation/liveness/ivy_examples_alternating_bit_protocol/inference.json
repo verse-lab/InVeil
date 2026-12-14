@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "IvyAlternatingBitConcrete",
+    "model": "ivy_examples_alternating_bit_protocol.lean",
+    "invariants": "concrete-invariants.lean",
+    "temporal": [
+      "DataDelivery"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "PaxosEpr",
+    "model": "PaxosEpr.lean",
+    "setup": "Support.lean"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

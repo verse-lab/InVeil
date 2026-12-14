@@ -1,0 +1,12 @@
+sources = ["ConsensusModel.tla", "ConsensusDefs.tla"]
+imports = ["ConsensusDefs"]
+facts = ["ValuesNonempty"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+
+[actions]
+Choose = { formula = "Next", expand = ["Next"] }
+stutter = { formula = "UNCHANGED chosen", expand = [] }
+
+[properties]
+Inv = { formula = "Inv", expand = ["Inv", "TypeOK"] }

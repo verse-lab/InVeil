@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Lamp",
+    "model": "Concrete.lean",
+    "refinement_goal": {
+      "name": "Panel",
+      "abstract_model": "Abstract.lean",
+      "abstract_module": "Display",
+      "map": "Map.lean"
+    }
+  },
+  "baseline": {"invariants": "baseline-invariants.lean"}
+}

@@ -1,0 +1,12 @@
+sources = ["Voting_proofDefs.tla", "Voting.tla", "Consensus.tla"]
+imports = ["Voting_proofDefs"]
+facts = ["QuorumAssumption"]
+init = "TRUE"
+
+[actions]
+stutter = 'UNCHANGED <<votes, maxBal>>'
+
+[properties]
+AllSafeAtZero_T = { formula = '\A v \in Value : SafeAt(0, v)', expand = ["SafeAt", "NoneOtherChoosableAt", "CannotVoteAt", "VotedFor", "DidNotVoteAt"] }
+ChoosableThm_T = { formula = '\A b \in Ballot, v \in Value : ChosenAt(b, v) => NoneOtherChoosableAt(b, v)', expand = ["Ballot", "ChosenAt", "NoneOtherChoosableAt", "CannotVoteAt", "VotedFor", "DidNotVoteAt"] }
+ShowsSafety_T = { formula = 'Inv => \A Q \in Quorum, b \in Ballot, v \in Value : ShowsSafeAt(Q, b, v) => SafeAt(b, v)', expand = ["Inv", "TypeOK", "VotesSafe", "OneValuePerBallot", "Ballot", "ShowsSafeAt", "SafeAt", "NoneOtherChoosableAt", "CannotVoteAt", "VotedFor", "DidNotVoteAt"] }

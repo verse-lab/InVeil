@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "SpecifyingSystemsComposingHourClockConcrete",
+    "model": "HourClock_proof.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_SpecifyingSystems_Composing/HourClock_proof.tla",
+    "units": {
+      "HCini": "tlaplus_examples_SpecifyingSystems_Composing/HourClock_proof_HCini_Invariant.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_SpecifyingSystems_Composing/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

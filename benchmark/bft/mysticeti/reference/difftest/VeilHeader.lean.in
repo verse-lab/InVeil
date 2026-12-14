@@ -1,0 +1,16 @@
+
+/-! Differential test, Veil side: the package's executable rule (Support.lean) on the same DAGs. -/
+namespace VeilDiff
+open MystExec
+
+structure Dag where
+  name : String
+  n : Nat
+  f : Nat
+  byz : List Nat
+  np : Nat
+  R : Nat
+  p : Nat
+  elect : List Nat
+  blocks : List (Nat × Nat × Nat × List Nat)
+  views : List (List Nat)

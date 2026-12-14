@@ -1,0 +1,14 @@
+sources = ["SimpleAllocator.tla", "SimpleAllocator_proofDefs.tla"]
+imports = ["SimpleAllocator"]
+facts = []
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeInvariant", expand = ["TypeInvariant"] }
+expand = ["available"]
+
+[actions]
+Request = { formula = "\\E c \\in Clients, S \\in SUBSET Resources : Request(c, S)", expand = ["Request"] }
+Allocate = { formula = "\\E c \\in Clients, S \\in SUBSET Resources : Allocate(c, S)", expand = ["Allocate"] }
+Return = { formula = "\\E c \\in Clients, S \\in SUBSET Resources : Return(c, S)", expand = ["Return"] }
+
+[properties]
+ResourceMutex = { formula = "ResourceMutex", expand = ["ResourceMutex"] }

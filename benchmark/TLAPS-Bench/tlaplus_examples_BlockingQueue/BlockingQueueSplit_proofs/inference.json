@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "BlockingQueueSplitConcrete",
+    "model": "BlockingQueueSplit_proofs.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "refinement_goal": {
+      "name": "Implements",
+      "abstract_model": "RefinementTarget.lean",
+      "abstract_module": "BlockingQueueConcrete",
+      "map": "RefinementMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_BlockingQueue/BlockingQueueSplit_proofs.tla",
+    "units": {
+      "Invariant": "tlaplus_examples_BlockingQueue/BlockingQueueSplit_proofs_DeadlockFreedom.tla",
+      "Implements": "tlaplus_examples_BlockingQueue/BlockingQueueSplit_proofs_Implements.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_BlockingQueue/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

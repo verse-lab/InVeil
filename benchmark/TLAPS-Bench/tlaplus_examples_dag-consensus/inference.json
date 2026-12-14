@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "DagConsensusSailfishConcrete",
+    "model": "Sailfish.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_dag-consensus/Sailfish.tla",
+    "units": {
+      "TypeOK": "tlaplus_examples_dag-consensus/Sailfish_TypeOKCorrect.tla",
+      "Agreement": "tlaplus_examples_dag-consensus/Sailfish_AgreementCorrect.tla",
+      "Liveness": "tlaplus_examples_dag-consensus/Sailfish_LivenessCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_dag-consensus/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

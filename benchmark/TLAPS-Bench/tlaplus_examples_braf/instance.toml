@@ -1,0 +1,5 @@
+theory = "BufferedRandomAccessFileConcrete.configuredTheory"
+
+[sorts]
+symbol = { size = 2 }
+arr = { ref = "BufferedRandomAccessFileConcrete.FileArray" }

@@ -1,0 +1,18 @@
+sources = ["BakeryModel.tla", "BakeryDefs.tla"]
+imports = ["BakeryDefs"]
+init = { formula = "Init", expand = ["Init"] }
+context = "num \\in [P -> Nat] /\\ flag \\in [P -> BOOLEAN] /\\ pc \\in [P -> {\"p1\", \"p2\", \"p3\", \"p4\", \"p5\", \"p6\", \"cs\", \"p7\"}] /\\ unread \\in [P -> SUBSET P] /\\ max \\in [P -> Nat] /\\ nxt \\in [P -> P]"
+expand = ["P", "ProcSet"]
+
+[actions]
+p1 = { formula = "\\E p \\in P : p1(p)", expand = ["p1"] }
+p2 = { formula = "\\E p \\in P : p2(p)", expand = ["p2"] }
+p3 = { formula = "\\E p \\in P : p3(p)", expand = ["p3"] }
+p4 = { formula = "\\E p \\in P : p4(p)", expand = ["p4"] }
+p5 = { formula = "\\E p \\in P : p5(p)", expand = ["p5"] }
+p6 = { formula = "\\E p \\in P : p6(p)", expand = ["p6", "LL"] }
+cs = { formula = "\\E p \\in P : cs(p)", expand = ["cs"] }
+p7 = { formula = "\\E p \\in P : p7(p)", expand = ["p7"] }
+
+[properties]
+MutualExclusion = { formula = "MutualExclusion", expand = ["MutualExclusion"] }

@@ -1,0 +1,14 @@
+# The validation profile's instance (Validate.check.lean), the TLC run reference/tlc/MC_n2f0r1.cfg:
+# Validators = {v1, v2} as node 0..1, Faulty = {}, ByzQuorum = the sets of at least 2 validators,
+# WeakQuorum = the sets of at least 1 (SizedQuorum), Values = {x, y}, both valid: x = value 0, y = value 1,
+# nil = value 2. MaxRound = 1: Rounds \cup {-1} = -1..1 is rnd 0..2 (roundOf i = i - 1).
+# Proposer = v1 at round 0, v2 at round 1.
+instantiation = "TendermintByzantineConcrete.n2v3r3Sorts"
+theory = "TendermintByzantineConcrete.n2f0r1Theory"
+
+[sorts]
+node = { size = 2 }
+value = { size = 3 }
+rnd = { size = 3 }
+byzQ = { ref = "TendermintByzantineConcrete.ByzQuorum2" }
+weakQ = { ref = "TendermintByzantineConcrete.WeakQuorum2" }

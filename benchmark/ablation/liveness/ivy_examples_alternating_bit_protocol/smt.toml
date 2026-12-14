@@ -1,0 +1,23 @@
+sources = [
+    "ivy_examples_alternating_bit_protocolModel.tla",
+    "ivy_examples_alternating_bit_protocolDefs.tla",
+    "AlternatingBitTypes.tla",
+]
+imports = ["AlternatingBitTypes"]
+facts = ["ValueAssumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["DataValue"]
+
+[actions]
+GenerateData = { formula = '\E v \in DataValue : GenerateData(v)', expand = ["GenerateData"] }
+SenderSendData = { formula = "SenderSendData", expand = ["SenderSendData"] }
+SenderReceiveAck = { formula = "SenderReceiveAck", expand = ["SenderReceiveAck"] }
+ReceiverReceiveData = { formula = "ReceiverReceiveData", expand = ["ReceiverReceiveData"] }
+ReceiverSendAck = { formula = "ReceiverSendAck", expand = ["ReceiverSendAck"] }
+DataMsgDrop = { formula = '\E i \in 1..Len(data_chan) : DataMsgDrop(i)', expand = ["DataMsgDrop", "RemoveAt"] }
+AckMsgDrop = { formula = '\E i \in 1..Len(ack_chan) : AckMsgDrop(i)', expand = ["AckMsgDrop", "RemoveAt"] }
+stutter = { formula = "UNCHANGED vars", expand = ["vars"] }
+
+[properties]
+ReceiverValuesFromSender = { formula = "ReceiverValuesFromSender", expand = ["ReceiverValuesFromSender"] }

@@ -1,0 +1,15 @@
+sources = ["CoffeeCan.tla", "CoffeeCan_proofDefs.tla"]
+imports = ["CoffeeCan_proofDefs", "Integers"]
+facts = ["MaxBeanFact"]
+init = { formula = "Init", expand = ["Init", "Can"] }
+context = { formula = 'can \in [black : Int, white : Int]', expand = [] }
+expand = ["BeanCount"]
+
+[actions]
+PickSameColorBlack = { formula = "PickSameColorBlack", expand = ["PickSameColorBlack"] }
+PickSameColorWhite = { formula = "PickSameColorWhite", expand = ["PickSameColorWhite"] }
+PickDifferentColor = { formula = "PickDifferentColor", expand = ["PickDifferentColor"] }
+Termination = { formula = "Termination", expand = ["Termination"] }
+
+[properties]
+TypeInvariant = { formula = "TypeInvariant", expand = ["TypeInvariant", "Can"] }

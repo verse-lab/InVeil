@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "libomp",
+    "model": "libomp.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "84344c86410c31dd06f3b145228210bb46c8d0cf",
+    "module": "benchmark/proof-from-scratch-module/libomp/libomp.tla",
+    "units": {
+      "ActiveTasksImplyActiveTeam": "libomp/libomp_ActiveTasksImplyActiveTeamCorrect.tla",
+      "NoQueuedTasksAfterDeactivation": "libomp/libomp_NoQueuedTasksAfterDeactivationCorrect.tla",
+      "ParityConsistency": "libomp/libomp_ParityConsistencyCorrect.tla",
+      "ParityRestoredAfterCancel": "libomp/libomp_ParityRestoredAfterCancelCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/libomp/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

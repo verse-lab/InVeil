@@ -1,0 +1,18 @@
+sources = ["TCommit.tla", "TwoPhase.tla", "TwoPhaseSmt.tla", "TwoPhase_proofDefs.tla"]
+imports = ["TwoPhaseSmt"]
+facts = []
+init = { formula = "TPInit", expand = ["TPInit"] }
+context = { formula = "TPTypeOK", expand = ["TPTypeOK"] }
+expand = ["Message"]
+
+[actions]
+TMRcvPrepared = { formula = "\\E r \\in RM : TMRcvPrepared(r)", expand = ["TMRcvPrepared"] }
+TMCommit = { formula = "TMCommit", expand = ["TMCommit"] }
+TMAbort = { formula = "TMAbort", expand = ["TMAbort"] }
+RMPrepare = { formula = "\\E r \\in RM : RMPrepare(r)", expand = ["RMPrepare"] }
+RMChooseToAbort = { formula = "\\E r \\in RM : RMChooseToAbort(r)", expand = ["RMChooseToAbort"] }
+RMRcvCommitMsg = { formula = "\\E r \\in RM : RMRcvCommitMsg(r)", expand = ["RMRcvCommitMsg"] }
+RMRcvAbortMsg = { formula = "\\E r \\in RM : RMRcvAbortMsg(r)", expand = ["RMRcvAbortMsg"] }
+
+[properties]
+TCConsistent = { formula = "TCConsistent", expand = ["TCConsistent", "TC!TCConsistent"] }

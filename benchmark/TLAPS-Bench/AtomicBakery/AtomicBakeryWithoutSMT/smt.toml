@@ -1,0 +1,18 @@
+sources = ["AtomicBakeryWithoutSMTTypes.tla", "AtomicBakeryWithoutSMTDefs.tla", "AtomicBakeryWithoutSMTModel.tla"]
+imports = ["AtomicBakeryWithoutSMTTypes"]
+facts = ["PsubsetNat"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+
+[actions]
+p1 = { formula = '\E self \in P : p1(self)', expand = ["p1"] }
+p2 = { formula = '\E self \in P : p2(self)', expand = ["p2"] }
+p3 = { formula = '\E self \in P : p3(self)', expand = ["p3"] }
+p4 = { formula = '\E self \in P : p4(self)', expand = ["p4"] }
+p5 = { formula = '\E self \in P : p5(self)', expand = ["p5"] }
+p6 = { formula = '\E self \in P : p6(self)', expand = ["p6"] }
+p7 = { formula = '\E self \in P : p7(self)', expand = ["p7"] }
+p8 = { formula = '\E self \in P : p8(self)', expand = ["p8"] }
+
+[properties]
+MutualExclusion = { formula = "MutualExclusion", expand = ["MutualExclusion"] }

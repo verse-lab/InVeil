@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "MultiCarElevator",
+    "model": "MultiCarElevator.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.finite.check.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_MultiCarElevator/Elevator_proof.tla",
+    "units": {
+      "SafetyInvariant": "tlaplus_examples_MultiCarElevator/Elevator_proof_SafetyCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/MultiCarElevator/PORTING_NOTES.md"
+  }
+}

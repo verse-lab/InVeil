@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Ewd998EWD998Concrete",
+    "model": "EWD998_proof.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "TDRefinement"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "tlaplus_examples_ewd998/EWD998_proof.tla",
+    "units": {
+      "TerminationDetection": "tlaplus_examples_ewd998/EWD998_proof_TerminationDetectionInv.tla",
+      "TDRefinement": "tlaplus_examples_ewd998/EWD998_proof_Refinement.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_ewd998/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

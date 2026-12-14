@@ -1,0 +1,5 @@
+theory = "TeachingConcurrencySimpleRegularConcrete.configuredTheory"
+
+[sorts]
+proc = { size = 3 }
+bitset = { ref = "TeachingConcurrencySimpleRegularConcrete.Bitset" }

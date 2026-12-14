@@ -1,0 +1,14 @@
+sources = ["spanning.tla", "spanning_proofDefs.tla", "SpanningTypes.tla"]
+imports = ["SpanningTypes"]
+facts = ["NoPrntFact"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+expand = ["Adopt"]
+
+[actions]
+Update = { formula = '\E i, j \in Proc : Adopt(i, j) /\ Update(i, j)', expand = ["Update"] }
+Send = { formula = '\E i, j \in Proc : ~Adopt(i, j) /\ Send(i)', expand = ["Send", "CanSend"] }
+Parent = { formula = '\E i, j \in Proc : ~Adopt(i, j) /\ Parent(i)', expand = ["Parent"] }
+
+[properties]
+SntMsg = { formula = "SntMsg", expand = ["SntMsg"] }

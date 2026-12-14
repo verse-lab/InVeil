@@ -1,0 +1,114 @@
+table,specification,configuration,proof,time_min,cost_usd,safety,goals
+tlaps-sweep,HashiCorp Raft,inveil,hashicorp-raft-chain,151.8,42.38,results/TLAPS-Bench/proofs/hashicorp-raft-chain/Safety.lean,
+tlaps-sweep,etcd Raft (safety),inveil,etcd-raft-safety-chain,129.8,21.48,results/TLAPS-Bench/proofs/etcd-raft-safety-chain/Safety.lean,
+tlaps-sweep,Ivy TLB,inveil,ivy-tlb,69.9,19.52,results/TLAPS-Bench/proofs/ivy-tlb/Safety.lean,results/TLAPS-Bench/proofs/ivy-tlb/Liveness.lean
+tlaps-sweep,FLASH Cache coherence,inveil,flash-cache-coherence,177.2,14.66,results/TLAPS-Bench/proofs/flash-cache-coherence/Safety.lean,results/TLAPS-Bench/proofs/flash-cache-coherence/Liveness.lean
+tlaps-sweep,MongoDB distributed transactions,inveil,mongodb-distributed-transactions-chain,121.5,16.29,results/TLAPS-Bench/proofs/mongodb-distributed-transactions-chain/Safety.lean,
+tlaps-sweep,OpenAddressing,inveil,openaddressing-chain,80.9,17.38,results/TLAPS-Bench/proofs/openaddressing-chain/Safety.lean,
+tlaps-sweep,SlateDB WAL (fixed),inveil,slatedb-wal-fixed-chain,262.6,22.75,results/TLAPS-Bench/proofs/slatedb-wal-fixed-chain/Safety.lean,
+tlaps-sweep,Cahill’s serializable snapshot isolation,inveil,cahills-serializable-snapshot-isolation-chain,129.0,25.42,results/TLAPS-Bench/proofs/cahills-serializable-snapshot-isolation-chain/Safety.lean,
+tlaps-sweep,TLC DiskStateQueue,inveil,tlc-diskstatequeue-chain,56.3,5.84,results/TLAPS-Bench/proofs/tlc-diskstatequeue-chain/Safety.lean,
+tlaps-sweep,Walgit WAL,inveil,walgit-wal-chain,91.3,11.12,results/TLAPS-Bench/proofs/walgit-wal-chain/Safety.lean,
+tlaps-sweep,B-tree,inveil,b-tree-chain,77.4,12.86,results/TLAPS-Bench/proofs/b-tree-chain/Safety.lean,
+tlaps-sweep,Byzantine Paxos: BPConProof,inveil,byzantine-paxos-bpconproof-chain,22.4,9.09,results/TLAPS-Bench/proofs/byzantine-paxos-bpconproof-chain/Safety.lean,results/TLAPS-Bench/proofs/byzantine-paxos-bpconproof-chain/Refinement.lean;results/TLAPS-Bench/proofs/byzantine-paxos-bpconproof-chain/Theorems.lean
+tlaps-sweep,Sailfish BFT consensus,inveil,sailfish-bft-consensus-chain,42.1,14.62,results/TLAPS-Bench/proofs/sailfish-bft-consensus-chain/Safety.lean,
+tlaps-sweep,OSWALD WAL,inveil,oswald-wal-chain,36.1,5.36,results/TLAPS-Bench/proofs/oswald-wal-chain/Safety.lean,
+tlaps-sweep,EWD998,inveil,ewd998,33.5,13.31,results/TLAPS-Bench/proofs/ewd998/Safety.lean,results/TLAPS-Bench/proofs/ewd998/Liveness.lean
+tlaps-sweep,Byzantine Paxos: VoteProof,inveil,byzantine-paxos-voteproof,30.4,11.68,results/TLAPS-Bench/proofs/byzantine-paxos-voteproof/Safety.lean,results/TLAPS-Bench/proofs/byzantine-paxos-voteproof/Liveness.lean;results/TLAPS-Bench/proofs/byzantine-paxos-voteproof/Refinement.lean;results/TLAPS-Bench/proofs/byzantine-paxos-voteproof/Theorems.lean
+tlaps-sweep,Nested ticket lock,inveil,nested-ticket-lock,8.0,2.91,results/TLAPS-Bench/proofs/nested-ticket-lock/Safety.lean,results/TLAPS-Bench/proofs/nested-ticket-lock/Liveness.lean
+tlaps-sweep,LLVM libomp,inveil,llvm-libomp-chain,46.8,6.39,results/TLAPS-Bench/proofs/llvm-libomp-chain/Safety.lean,
+tlaps-sweep,Alternating-bit protocol,inveil,alternating-bit-protocol,19.8,7.09,results/TLAPS-Bench/proofs/alternating-bit-protocol/Safety.lean,results/TLAPS-Bench/proofs/alternating-bit-protocol/Liveness.lean
+tlaps-sweep,Ticket lock,inveil,ticket-lock,5.9,2.15,results/TLAPS-Bench/proofs/ticket-lock/Safety.lean,results/TLAPS-Bench/proofs/ticket-lock/Liveness.lean
+tlaps-sweep,Dijkstra–Scholten (EWD687a),inveil,dijkstra-scholten-ewd687a-chain,15.8,3.83,results/TLAPS-Bench/proofs/dijkstra-scholten-ewd687a-chain/Safety.lean,
+tlaps-sweep,Lamport mutex,inveil,lamport-mutex-chain,27.8,3.65,results/TLAPS-Bench/proofs/lamport-mutex-chain/Safety.lean,
+tlaps-sweep,Hybrid reliable broadcast,inveil,hybrid-reliable-broadcast,24.2,8.65,results/TLAPS-Bench/proofs/hybrid-reliable-broadcast/Safety.lean,results/TLAPS-Bench/proofs/hybrid-reliable-broadcast/Liveness.lean
+tlaps-sweep,Disruptor (SPMC),inveil,disruptor-spmc-chain,7.7,1.67,results/TLAPS-Bench/proofs/disruptor-spmc-chain/Safety.lean,
+tlaps-sweep,Disruptor (MPMC),inveil,disruptor-mpmc-chain,17.6,3.52,results/TLAPS-Bench/proofs/disruptor-mpmc-chain/Safety.lean,
+tlaps-sweep,Peterson,inveil,peterson,9.8,3.07,results/TLAPS-Bench/proofs/peterson/Safety.lean,results/TLAPS-Bench/proofs/peterson/Liveness.lean
+tlaps-sweep,Consensus: PaxosProof,inveil,consensus-paxosproof-chain,10.2,3.96,results/TLAPS-Bench/proofs/consensus-paxosproof-chain/Safety.lean,results/TLAPS-Bench/proofs/consensus-paxosproof-chain/Theorems.lean
+tlaps-sweep,BufferedRandomAccessFile,inveil,bufferedrandomaccessfile,42.3,19.68,results/TLAPS-Bench/proofs/bufferedrandomaccessfile/Safety.lean,results/TLAPS-Bench/proofs/bufferedrandomaccessfile/Liveness.lean;results/TLAPS-Bench/proofs/bufferedrandomaccessfile/Refinement.lean
+tlaps-sweep,FiniteMonotonic CRDT,inveil,finitemonotonic-crdt,28.1,10.04,,results/TLAPS-Bench/proofs/finitemonotonic-crdt/Liveness.lean
+tlaps-sweep,FiniteMonotonic CRDT,inveil,finitemonotonic-crdt-gossip,28.1,10.04,,results/TLAPS-Bench/proofs/finitemonotonic-crdt-gossip/Liveness.lean
+tlaps-sweep,Paxos,inveil,paxos-chain,7.8,2.74,results/TLAPS-Bench/proofs/paxos-chain/Safety.lean,results/TLAPS-Bench/proofs/paxos-chain/Refinement.lean
+tlaps-sweep,Barriers,inveil,barriers-chain,22.8,6.26,results/TLAPS-Bench/proofs/barriers-chain/Safety.lean,results/TLAPS-Bench/proofs/barriers-chain/Refinement.lean;results/TLAPS-Bench/proofs/barriers-chain/Theorems.lean
+tlaps-sweep,Boulangerie,inveil,boulangerie-chain,16.9,2.68,results/TLAPS-Bench/proofs/boulangerie-chain/Safety.lean,
+tlaps-sweep,Tencent Paxos,inveil,tencent-paxos-chain,24.8,4.69,results/TLAPS-Bench/proofs/tencent-paxos-chain/Safety.lean,
+tlaps-sweep,TCP,inveil,tcp-chain,12.7,2.48,results/TLAPS-Bench/proofs/tcp-chain/Safety.lean,
+tlaps-sweep,Split queue,inveil,split-queue,8.2,2.73,,results/TLAPS-Bench/proofs/split-queue/Liveness.lean
+tlaps-sweep,Bakery (TLA+ example),inveil,bakery-tla-example-chain,4.3,1.26,results/TLAPS-Bench/proofs/bakery-tla-example-chain/Safety.lean,
+tlaps-sweep,LockHS,inveil,lockhs-chain,10.2,3.75,,results/TLAPS-Bench/proofs/lockhs-chain/Refinement.lean;results/TLAPS-Bench/proofs/lockhs-chain/Theorems.lean
+tlaps-sweep,Multi-car elevator,inveil,multi-car-elevator-chain,9.8,1.9,results/TLAPS-Bench/proofs/multi-car-elevator-chain/Safety.lean,
+tlaps-sweep,Bakery (TLAPS example),inveil,bakery-tlaps-example-chain,5.9,1.59,results/TLAPS-Bench/proofs/bakery-tlaps-example-chain/Safety.lean,
+tlaps-sweep,Paxos (history variable),inveil,paxos-history-variable-chain,16.8,2.51,results/TLAPS-Bench/proofs/paxos-history-variable-chain/Safety.lean,
+tlaps-sweep,Bosco Byzantine consensus,inveil,bosco-byzantine-consensus-chain,14.1,2.49,results/TLAPS-Bench/proofs/bosco-byzantine-consensus-chain/Safety.lean,
+tlaps-sweep,EWD840,inveil,ewd840,20.2,7.89,results/TLAPS-Bench/proofs/ewd840/Safety.lean,results/TLAPS-Bench/proofs/ewd840/Liveness.lean
+tlaps-sweep,Atomic Bakery,inveil,atomic-bakery-chain,4.9,1.33,results/TLAPS-Bench/proofs/atomic-bakery-chain/Safety.lean,
+tlaps-sweep,German data,inveil,german-data-chain,10.6,4.02,results/TLAPS-Bench/proofs/german-data-chain/Safety.lean,results/TLAPS-Bench/proofs/german-data-chain/Refinement.lean
+tlaps-sweep,EWD998 (PlusCal),inveil,ewd998-pluscal,2.1,1.03,results/TLAPS-Bench/proofs/ewd998-pluscal/Safety.lean,results/TLAPS-Bench/proofs/ewd998-pluscal/Liveness.lean
+tlaps-sweep,Allocator implementation,inveil,allocator-implementation-chain,4.9,1.42,results/TLAPS-Bench/proofs/allocator-implementation-chain/Safety.lean,
+tlaps-sweep,Paxos: Voting,inveil,paxos-voting-chain,7.0,2.22,results/TLAPS-Bench/proofs/paxos-voting-chain/Safety.lean,results/TLAPS-Bench/proofs/paxos-voting-chain/Refinement.lean
+tlaps-sweep,Termination detection,inveil,termination-detection-chain,12.1,3.06,results/TLAPS-Bench/proofs/termination-detection-chain/Safety.lean,
+tlaps-sweep,Atomic Bakery (without SMT),inveil,atomic-bakery-without-smt-chain,6.6,1.56,results/TLAPS-Bench/proofs/atomic-bakery-without-smt-chain/Safety.lean,
+tlaps-sweep,German control,inveil,german-control-chain,4.4,1.07,results/TLAPS-Bench/proofs/german-control-chain/Safety.lean,
+tlaps-sweep,Consensus: Voting,inveil,consensus-voting-chain,8.1,2.77,results/TLAPS-Bench/proofs/consensus-voting-chain/Safety.lean,results/TLAPS-Bench/proofs/consensus-voting-chain/Refinement.lean;results/TLAPS-Bench/proofs/consensus-voting-chain/Theorems.lean
+tlaps-sweep,Paxos lecture: Voting,inveil,paxos-lecture-voting-chain,6.5,2.35,results/TLAPS-Bench/proofs/paxos-lecture-voting-chain/Safety.lean,results/TLAPS-Bench/proofs/paxos-lecture-voting-chain/Refinement.lean
+tlaps-sweep,Misra reachability (sequential),inveil,misra-reachability-sequential-chain,4.6,1.13,results/TLAPS-Bench/proofs/misra-reachability-sequential-chain/Safety.lean,
+tlaps-sweep,Byzantine reliable broadcast,inveil,byzantine-reliable-broadcast-chain,8.7,2.41,results/TLAPS-Bench/proofs/byzantine-reliable-broadcast-chain/Safety.lean,results/TLAPS-Bench/proofs/byzantine-reliable-broadcast-chain/Theorems.lean
+tlaps-sweep,EWD998: asynchronous detection,inveil,ewd998-asynchronous-detection,3.3,1.11,results/TLAPS-Bench/proofs/ewd998-asynchronous-detection/Safety.lean,results/TLAPS-Bench/proofs/ewd998-asynchronous-detection/Proof.lean
+tlaps-sweep,Two-thread mutex,inveil,two-thread-mutex,5.8,1.94,,results/TLAPS-Bench/proofs/two-thread-mutex/Liveness.lean
+tlaps-sweep,EWD840: synchronous detection,inveil,ewd840-synchronous-detection,2.6,1.4,,results/TLAPS-Bench/proofs/ewd840-synchronous-detection/Liveness.lean
+tlaps-sweep,Allocator,inveil,allocator-chain,1.5,0.62,results/TLAPS-Bench/proofs/allocator-chain/Safety.lean,
+tlaps-sweep,Blocking queue (fair),inveil,blocking-queue-fair-chain,7.4,2.56,,results/TLAPS-Bench/proofs/blocking-queue-fair-chain/Refinement.lean
+tlaps-sweep,Peterson (auxiliary variables),inveil,peterson-auxiliary-variables-chain,10.3,3.02,results/TLAPS-Bench/proofs/peterson-auxiliary-variables-chain/Safety.lean,results/TLAPS-Bench/proofs/peterson-auxiliary-variables-chain/Refinement.lean
+tlaps-sweep,Byzantine Paxos: Consensus,inveil,byzantine-paxos-consensus,4.2,1.74,results/TLAPS-Bench/proofs/byzantine-paxos-consensus/Safety.lean,results/TLAPS-Bench/proofs/byzantine-paxos-consensus/Liveness.lean
+tlaps-sweep,Misra reachability (parallel),inveil,misra-reachability-parallel,4.7,1.97,,results/TLAPS-Bench/proofs/misra-reachability-parallel/Liveness.lean
+tlaps-sweep,EWD840 termination detection,inveil,ewd840-termination-detection-chain,1.9,0.68,results/TLAPS-Bench/proofs/ewd840-termination-detection-chain/Safety.lean,
+tlaps-sweep,Blocking queue (split),inveil,blocking-queue-split-chain,6.8,2.55,results/TLAPS-Bench/proofs/blocking-queue-split-chain/Safety.lean,results/TLAPS-Bench/proofs/blocking-queue-split-chain/Refinement.lean
+tlaps-sweep,Readers–writers,inveil,readers-writers-chain,2.4,0.85,results/TLAPS-Bench/proofs/readers-writers-chain/Safety.lean,
+tlaps-sweep,Simple mutex,inveil,simple-mutex-chain,1.5,0.64,results/TLAPS-Bench/proofs/simple-mutex-chain/Safety.lean,
+tlaps-sweep,Simple allocator,inveil,simple-allocator-chain,1.4,0.63,results/TLAPS-Bench/proofs/simple-allocator-chain/Safety.lean,
+tlaps-sweep,Paxos lecture: Voting proof,inveil,paxos-lecture-voting-proof-chain,3.4,1.13,results/TLAPS-Bench/proofs/paxos-lecture-voting-proof-chain/Safety.lean,
+tlaps-sweep,Consensus: Consensus,inveil,consensus-consensus-chain,1.4,0.65,results/TLAPS-Bench/proofs/consensus-consensus-chain/Safety.lean,
+tlaps-sweep,Two-phase commit,inveil,two-phase-commit-chain,2.5,0.72,results/TLAPS-Bench/proofs/two-phase-commit-chain/Safety.lean,
+tlaps-sweep,Cigarette smokers,inveil,cigarette-smokers-chain,2.1,0.81,results/TLAPS-Bench/proofs/cigarette-smokers-chain/Safety.lean,
+tlaps-sweep,Nano blockchain,inveil,nano-blockchain,5.2,1.78,,results/TLAPS-Bench/proofs/nano-blockchain/Liveness.lean
+tlaps-sweep,Blocking queue,inveil,blocking-queue-chain,3.8,1.07,results/TLAPS-Bench/proofs/blocking-queue-chain/Safety.lean,
+tlaps-sweep,Record,inveil,record-chain,3.9,1.42,,results/TLAPS-Bench/proofs/record-chain/Proof.lean
+tlaps-sweep,Key-value store,inveil,key-value-store-chain,2.4,0.75,results/TLAPS-Bench/proofs/key-value-store-chain/Safety.lean,
+tlaps-sweep,Spanning tree (spanning),inveil,spanning-tree-spanning-chain,1.6,0.61,results/TLAPS-Bench/proofs/spanning-tree-spanning-chain/Safety.lean,
+tlaps-sweep,Paxos: Consensus (TLA+ example),inveil,paxos-consensus-tla-example,2.8,1.11,results/TLAPS-Bench/proofs/paxos-consensus-tla-example/Safety.lean,results/TLAPS-Bench/proofs/paxos-consensus-tla-example/Liveness.lean
+tlaps-sweep,Two-phase handshake (proof),inveil,two-phase-handshake-proof-chain,6.0,2.55,,results/TLAPS-Bench/proofs/two-phase-handshake-proof-chain/Refinement.lean
+tlaps-sweep,PCR workflows: clean,inveil,pcr-workflows-clean-chain,1.6,0.68,results/TLAPS-Bench/proofs/pcr-workflows-clean-chain/Safety.lean,
+tlaps-sweep,Scheduling allocator,inveil,scheduling-allocator-chain,2.4,0.84,results/TLAPS-Bench/proofs/scheduling-allocator-chain/Safety.lean,
+tlaps-sweep,Spanning tree (SpanTree),inveil,spanning-tree-spantree-chain,1.8,0.74,results/TLAPS-Bench/proofs/spanning-tree-spantree-chain/Safety.lean,
+tlaps-sweep,Paxos: Consensus (TLAPS example),inveil,paxos-consensus-tlaps-example-chain,1.4,0.62,results/TLAPS-Bench/proofs/paxos-consensus-tlaps-example-chain/Safety.lean,
+tlaps-sweep,Paxos commit,inveil,paxos-commit,2.8,1.03,,results/TLAPS-Bench/proofs/paxos-commit/Liveness.lean
+tlaps-sweep,Lock,inveil,lock-chain,1.4,0.66,results/TLAPS-Bench/proofs/lock-chain/Safety.lean,
+tlaps-sweep,Two-phase handshake,inveil,two-phase-handshake-proof-chain,6.0,2.55,,results/TLAPS-Bench/proofs/two-phase-handshake-proof-chain/Refinement.lean
+tlaps-sweep,Transaction commit,inveil,transaction-commit-chain,1.5,0.64,results/TLAPS-Bench/proofs/transaction-commit-chain/Safety.lean,
+tlaps-sweep,Voucher lifecycle,inveil,voucher-lifecycle-chain,1.2,0.8,results/TLAPS-Bench/proofs/voucher-lifecycle-chain/Safety.lean,
+tlaps-sweep,Byzantine Paxos: PConProof,inveil,byzantine-paxos-pconproof-chain,3.1,1.44,,results/TLAPS-Bench/proofs/byzantine-paxos-pconproof-chain/Proof.lean
+tlaps-sweep,Paxos lecture: Consensus,inveil,paxos-lecture-consensus-chain,1.2,0.55,results/TLAPS-Bench/proofs/paxos-lecture-consensus-chain/Safety.lean,
+tlaps-sweep,PCR workflows: stages,inveil,pcr-workflows-stages-chain,1.4,0.62,results/TLAPS-Bench/proofs/pcr-workflows-stages-chain/Safety.lean,
+tlaps-sweep,ZooKeeper protocol,inveil,zookeeper-protocol-chain,390.0,110.85,results/TLAPS-Bench/proofs/zookeeper-protocol-chain/Safety.lean,
+tlaps-sweep,CCF Raft,inveil,ccf-raft-chain,576.1,121.35,results/TLAPS-Bench/proofs/ccf-raft-chain/Safety.lean,
+abstraction,Tencent Paxos,abstract,tencent-paxos-chain,24.8,4.69,results/TLAPS-Bench/proofs/tencent-paxos-chain/Safety.lean,
+abstraction,CCF Raft,abstract,ccf-raft-chain,576.1,121.35,results/TLAPS-Bench/proofs/ccf-raft-chain/Safety.lean,
+abstraction,HashiCorp Raft,abstract,hashicorp-raft-chain,151.8,42.38,results/TLAPS-Bench/proofs/hashicorp-raft-chain/Safety.lean,
+abstraction,ZooKeeper protocol,abstract,zookeeper-protocol-chain,390.0,110.85,results/TLAPS-Bench/proofs/zookeeper-protocol-chain/Safety.lean,
+abstraction,Bosco Byzantine consensus,abstract,bosco-byzantine-consensus-chain,14.1,2.49,results/TLAPS-Bench/proofs/bosco-byzantine-consensus-chain/Safety.lean,
+abstraction,Sailfish BFT consensus,abstract,sailfish-bft-consensus-chain,42.1,14.62,results/TLAPS-Bench/proofs/sailfish-bft-consensus-chain/Safety.lean,
+abstraction,OpenAddressing,abstract,openaddressing-chain,80.9,17.38,results/TLAPS-Bench/proofs/openaddressing-chain/Safety.lean,
+abstraction,MongoDB distributed transactions,abstract,mongodb-distributed-transactions-chain,121.5,16.29,results/TLAPS-Bench/proofs/mongodb-distributed-transactions-chain/Safety.lean,
+abstraction,Walgit WAL,abstract,walgit-wal-chain,91.3,11.12,results/TLAPS-Bench/proofs/walgit-wal-chain/Safety.lean,
+abstraction,SlateDB WAL (fixed),abstract,slatedb-wal-fixed-chain,262.6,22.75,results/TLAPS-Bench/proofs/slatedb-wal-fixed-chain/Safety.lean,
+smt_premise,Tencent Paxos,selection_on,tencent-paxos-chain,24.8,4.69,results/TLAPS-Bench/proofs/tencent-paxos-chain/Safety.lean,
+smt_premise,CCF Raft,selection_on,ccf-raft-chain,576.1,121.35,results/TLAPS-Bench/proofs/ccf-raft-chain/Safety.lean,
+smt_premise,HashiCorp Raft,selection_on,hashicorp-raft-chain,151.8,42.38,results/TLAPS-Bench/proofs/hashicorp-raft-chain/Safety.lean,
+smt_premise,ZooKeeper protocol,selection_on,zookeeper-protocol-chain,390.0,110.85,results/TLAPS-Bench/proofs/zookeeper-protocol-chain/Safety.lean,
+smt_premise,Bosco Byzantine consensus,selection_on,bosco-byzantine-consensus-chain,14.1,2.49,results/TLAPS-Bench/proofs/bosco-byzantine-consensus-chain/Safety.lean,
+smt_premise,Sailfish BFT consensus,selection_on,sailfish-bft-consensus-chain,42.1,14.62,results/TLAPS-Bench/proofs/sailfish-bft-consensus-chain/Safety.lean,
+smt_premise,OpenAddressing,selection_on,openaddressing-chain,80.9,17.38,results/TLAPS-Bench/proofs/openaddressing-chain/Safety.lean,
+smt_premise,MongoDB distributed transactions,selection_on,mongodb-distributed-transactions-chain,121.5,16.29,results/TLAPS-Bench/proofs/mongodb-distributed-transactions-chain/Safety.lean,
+smt_premise,Walgit WAL,selection_on,walgit-wal-chain,91.3,11.12,results/TLAPS-Bench/proofs/walgit-wal-chain/Safety.lean,
+smt_premise,SlateDB WAL (fixed),selection_on,slatedb-wal-fixed-chain,262.6,22.75,results/TLAPS-Bench/proofs/slatedb-wal-fixed-chain/Safety.lean,

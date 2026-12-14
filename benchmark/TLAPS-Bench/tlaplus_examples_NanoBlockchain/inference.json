@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Nano",
+    "model": "Nano.lean",
+    "temporal": [
+      "Safety"
+    ],
+    "finite": {
+      "model": "InitialExecution.lean",
+      "profile": "Validate.initial.check.lean"
+    }
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_NanoBlockchain/Nano.tla",
+    "units": {
+      "Safety": "tlaplus_examples_NanoBlockchain/Nano_Safety.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_NanoBlockchain/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.initial.check.lean"
+  }
+}

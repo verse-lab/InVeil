@@ -1,0 +1,22 @@
+[
+  {"action": "ClientRequest", "args": {"i": 0}, "within": 1},
+  {"action": "CheckQuorum", "args": {"i": 0}, "within": 1},
+  {"action": "Timeout", "args": {"i": 1}, "within": 1},
+  {"action": "RequestVote", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvUpdateTerm", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvRequestVoteRequest", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvRequestVoteResponse", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "BecomeLeader", "args": {"i": 1}, "within": 1},
+  {"action": "ClientRequest", "args": {"i": 1}, "within": 1},
+  {"action": "SignCommittableMessages", "args": {"i": 1}, "within": 1},
+  {"action": "AppendEntries", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvAppendEntriesRequest", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvAppendEntriesResponse", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "AppendEntries", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvAppendEntriesRequest", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvAppendEntriesResponse", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "AdvanceCommitIndex", "args": {"i": 1}, "within": 1},
+  {"action": "AppendEntries", "args": {"i": 1, "j": 0}, "within": 1},
+  {"action": "RcvAppendEntriesRequest", "args": {"i": 0, "j": 1}, "within": 1},
+  {"action": "RcvAppendEntriesResponse", "args": {"i": 1, "j": 0}, "within": 1, "after": "rollbackCompleted"}
+]

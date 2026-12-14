@@ -1,0 +1,23 @@
+# TLAPS/Veil SMT comparison for BenOr83.lean (see PORTING_NOTES.md).
+# Ben_or83_smt.tla is ours: named ASSUMEs, F <= T, and sort facts only.
+sources = [
+  "reference/Ben_or83.tla",
+  "reference/typedefs.tla",
+  "reference/Variants.tla",
+  "reference/smt/Ben_or83_smt.tla",
+]
+imports = ["Ben_or83_smt"]
+facts = ["SourceNTF", "SourceRounds", "SourceNoDecision", "FLeT", "ConstantSorts"]
+expand = ["ALL", "VALUES", "NO_DECISION", "S1", "S2", "S3", "M1", "D2", "Q2", "IsD2", "IsQ2", "AsD2", "AsQ2",
+          "Variant", "VariantTag", "VariantGetUnsafe"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "StateSorts", expand = ["StateSorts"] }
+
+[actions]
+Step1 = { formula = '\E id \in CORRECT : Step1(id)', expand = ["Step1"] }
+Step2 = { formula = '\E id \in CORRECT : Step2(id)', expand = ["Step2", "Senders1"] }
+Step3 = { formula = '\E id \in CORRECT : Step3(id)', expand = ["Step3", "Senders2"] }
+FaultyStep = { formula = "FaultyStep", expand = ["FaultyStep", "FaultyD2Records", "FaultyQ2Records"] }
+
+[properties]
+AgreementInv = { formula = "AgreementInv", expand = ["AgreementInv"] }

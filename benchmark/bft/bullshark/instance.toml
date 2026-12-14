@@ -1,0 +1,13 @@
+# The TLC instance reference/tlc/MC_n2w2b1_free.cfg: ProcessorSet = {p1, p2} as proc 0..1 (f = 0),
+# NumWaves = 2 (rounds 0..4, waves 1..2), BlockSet = {b1} as block 0 ("Nil" block 1, "Empty"
+# block 2), ChooseLeader(1) = p2 (proc 1), ChooseLeader(2) = p1 (proc 0); vertices are Support's ladder
+# Vx 2 1 2. FaultyBcastTn takes no candidate in Veil; with f = 0 no process becomes faulty.
+instantiation = "BullsharkConcrete.n2w2b1Sorts"
+theory = "BullsharkConcrete.n2w2b1Theory"
+
+[sorts]
+proc = { size = 2 }
+rnd = { size = 5 }
+wave = { size = 2 }
+block = { size = 3 }
+vertex = { ref = "BullsharkConcrete.VxN2W2B1" }

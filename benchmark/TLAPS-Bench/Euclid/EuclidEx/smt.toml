@@ -1,0 +1,11 @@
+sources = ["EuclidExModel.tla", "EuclidExDefs.tla", "EuclidEx/GCD.tla"]
+imports = ["EuclidExDefs", "Integers"]
+init = { formula = "Init", expand = ["Init"] }
+context = "x \\in Int /\\ y \\in Int /\\ pc \\in {\"Lbl_1\", \"Done\"}"
+facts = ["MNPosInt"]
+
+[actions]
+Lbl_1 = { formula = "Lbl_1", expand = ["Lbl_1"] }
+
+[properties]
+PartialCorrectness = { formula = "PartialCorrectness", expand = ["PartialCorrectness", "GCD", "SetMax", "DivisorsOf", "Divides"] }

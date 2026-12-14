@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "OSWALD",
+    "model": "OSWALD.lean",
+    "setup": "Support.lean",
+    "invariants": "concrete-invariants.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/OSWALD/OswaldProof.tla",
+    "units": {
+      "TypeOK": "OSWALD/OswaldProof_TypeOKInvariant.tla",
+      "ConsistentWriterSnapshots": "OSWALD/OswaldProof_ConsistentWriterSnapshotsInvariant.tla",
+      "ConsistentObservedSnapshots": "OSWALD/OswaldProof_ConsistentObservedSnapshotsInvariant.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/OSWALD/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

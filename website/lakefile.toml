@@ -1,0 +1,15 @@
+name = "inveil-website"
+version = "0.1.0"
+defaultTargets = ["InVeilSite", "inveilsite"]
+
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso.git"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "InVeilSite"
+
+[[lean_exe]]
+name = "inveilsite"
+root = "Main"

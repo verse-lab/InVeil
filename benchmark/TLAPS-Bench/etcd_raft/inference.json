@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "etcd_raft",
+    "model": "etcd_raft.lean",
+    "setup": "Support.lean",
+    "temporal": [
+      "CommitLiveness"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "3c2c23c1e53b08f3c33192853d173d58caf2f5e5",
+    "module": "benchmark/proof-from-scratch-module/etcd_raft/etcd_raft.tla",
+    "units": {
+      "LogInv": "etcd_raft/etcd_raft_LogInv.tla",
+      "CommittedIsDurableInv": "etcd_raft/etcd_raft_CommittedIsDurable.tla",
+      "ElectionSafetyInv": "etcd_raft/etcd_raft_ElectionSafety.tla",
+      "LeaderCompletenessInv": "etcd_raft/etcd_raft_LeaderCompleteness.tla",
+      "LogMatchingInv": "etcd_raft/etcd_raft_LogMatching.tla",
+      "MoreThanOneLeaderInv": "etcd_raft/etcd_raft_MoreThanOneLeader.tla",
+      "MoreUpToDateCorrectInv": "etcd_raft/etcd_raft_MoreUpToDate.tla",
+      "QuorumLogInv": "etcd_raft/etcd_raft_QuorumLog.tla",
+      "CommitLiveness": "etcd_raft/etcd_raft_CommitLiveness.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/etcd_raft/PORTING_NOTES.md"
+  }
+}

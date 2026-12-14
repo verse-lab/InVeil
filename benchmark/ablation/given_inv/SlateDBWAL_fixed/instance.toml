@@ -1,0 +1,11 @@
+theory = "SlateDBWAL.SlateExecution.BaseTheory"
+
+[sorts]
+writer = { size = 2 }
+gcol = { size = 1 }
+value = { size = 2 }
+manifestMap = { ref = "SlateDBWAL.SparseMaps.ManifestMap" }
+walMap = { ref = "SlateDBWAL.SlateExecution.BaseWal" }
+snapshotMap = { ref = "SlateDBWAL.SlateExecution.BaseSnapshot" }
+valueSeq = { ref = "SlateDBWAL.SlateExecution.BaseValueSeq" }
+historySeq = { ref = "SlateDBWAL.SlateExecution.BaseHistorySeq" }

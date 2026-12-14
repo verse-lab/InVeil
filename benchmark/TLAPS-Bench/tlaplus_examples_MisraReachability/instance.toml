@@ -1,0 +1,4 @@
+theory = "MisraReachableConcrete.configuredTheory"
+
+[sorts]
+node = { size = 3 }

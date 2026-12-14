@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "SteelheadConcrete",
+    "model": "Steelhead.lean",
+    "setup": "Support.lean",
+    "invariants": "concrete-invariants.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

@@ -1,0 +1,4 @@
+theory = "PaxosTuringConsensusConcrete.configuredTheory"
+
+[sorts]
+value = { size = 2 }

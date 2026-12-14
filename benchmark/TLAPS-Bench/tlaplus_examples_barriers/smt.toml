@@ -1,0 +1,39 @@
+sources = ["BarriersModel.tla", "BarriersDefs.tla", "BarriersSmt.tla", "Barrier.tla"]
+imports = ["BarriersSmt"]
+facts = ["N_Assumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "PortStateTypes", expand = ["PortStateTypes"] }
+expand = ["ProcSet"]
+
+[actions]
+a0 = { formula = "\\E self \\in ProcSet : a0(self)", expand = ["a0"] }
+a1 = { formula = "\\E self \\in ProcSet : a1(self)", expand = ["a1"] }
+a2 = { formula = "\\E self \\in ProcSet : a2(self)", expand = ["a2"] }
+a3 = { formula = "\\E self \\in ProcSet : a3(self)", expand = ["a3"] }
+a4 = { formula = "\\E self \\in ProcSet : a4(self)", expand = ["a4"] }
+a5 = { formula = "\\E self \\in ProcSet : a5(self)", expand = ["a5"] }
+a6 = { formula = "\\E self \\in ProcSet : a6(self)", expand = ["a6"] }
+a7 = { formula = "\\E self \\in ProcSet : a7(self)", expand = ["a7"] }
+a8 = { formula = "\\E self \\in ProcSet : a8(self)", expand = ["a8"] }
+a9 = { formula = "\\E self \\in ProcSet : a9(self)", expand = ["a9"] }
+a10 = { formula = "\\E self \\in ProcSet : a10(self)", expand = ["a10"] }
+a11 = { formula = "\\E self \\in ProcSet : a11(self)", expand = ["a11"] }
+a12 = { formula = "\\E self \\in ProcSet : a12(self)", expand = ["a12"] }
+stutter = { formula = "UNCHANGED vars", expand = ["vars"] }
+
+[properties]
+Gate1Bounds = { formula = "Gate1Bounds", expand = ["Gate1Bounds"] }
+Gate2Bounds = { formula = "Gate2Bounds", expand = ["Gate2Bounds"] }
+RendezvousCount = { formula = "RendezvousCount", expand = ["RendezvousCount", "ProcsInRdv", "rdvsection"] }
+Gate1HasLeavingProcess = { formula = "Gate1HasLeavingProcess", expand = ["Gate1HasLeavingProcess"] }
+Gate2HasLeavingProcess = { formula = "Gate2HasLeavingProcess", expand = ["Gate2HasLeavingProcess"] }
+OneGateClosed = { formula = "OneGateClosed", expand = ["OneGateClosed"] }
+EarlyExcludesLate = { formula = "EarlyExcludesLate", expand = ["EarlyExcludesLate"] }
+LateExcludesEarly = { formula = "LateExcludesEarly", expand = ["LateExcludesEarly"] }
+Gate1AtMostPhaseSize = { formula = "Gate1AtMostPhaseSize", expand = ["Gate1AtMostPhaseSize", "ProcsInB1", "barrier1"] }
+Gate1ClosedInEarlyPhase = { formula = "Gate1ClosedInEarlyPhase", expand = ["Gate1ClosedInEarlyPhase"] }
+AtA4 = { formula = "AtA4", expand = ["AtA4"] }
+Gate2AtMostPhaseSize = { formula = "Gate2AtMostPhaseSize", expand = ["Gate2AtMostPhaseSize", "ProcsInB2", "barrier2"] }
+Gate2ClosedInLatePhase = { formula = "Gate2ClosedInLatePhase", expand = ["Gate2ClosedInLatePhase"] }
+AtA10 = { formula = "AtA10", expand = ["AtA10"] }
+FlushInv = { formula = "FlushInv", expand = ["FlushInv", "ProcsInB1", "barrier1", "ProcsInB2", "barrier2"] }

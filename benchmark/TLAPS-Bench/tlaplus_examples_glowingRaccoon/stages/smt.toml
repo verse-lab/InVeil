@@ -1,0 +1,14 @@
+sources = ["stages.tla", "stages_proofDefs.tla", "clean.tla"]
+imports = ["stages_proofDefs", "Integers"]
+facts = ["ConstantsAreNat"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'tee \in {"Hot", "TooHot", "Warm"} /\ primer \in Int /\ dna \in Int /\ template \in Int /\ hybrid \in Int /\ stage \in {"init", "ready", "annealed", "extended", "denatured"} /\ cycle \in Int', expand = [] }
+
+[actions]
+heat = { formula = "heat", expand = ["heat"] }
+cool = { formula = "cool", expand = ["cool"] }
+anneal = { formula = "anneal", expand = ["anneal", "natMin"] }
+extend = { formula = "extend", expand = ["extend"] }
+
+[properties]
+TypeOK = { formula = "TypeOK", expand = ["TypeOK"] }

@@ -1,0 +1,11 @@
+table,specification,configuration,proof,time_min,cost_usd,safety,goals
+given,HashiCorp Raft,given_veil,hashicorp-raft-given,239.1,87.34,results/ablation/given-invariant/proofs/hashicorp-raft-given/Safety.lean,
+given,etcd Raft (safety),given_veil,etcd-raft-safety-given,138.9,42.17,results/ablation/given-invariant/proofs/etcd-raft-safety-given/Safety.lean,
+given,Ivy TLB,given_veil,ivy-tlb-given,101.0,14.63,results/ablation/given-invariant/proofs/ivy-tlb-given/Safety.lean,results/ablation/given-invariant/proofs/ivy-tlb-given/Liveness.lean
+given,FLASH Cache coherence,given_veil,flash-cache-coherence-given,96.0,7.82,results/ablation/given-invariant/proofs/flash-cache-coherence-given/Safety.lean,results/ablation/given-invariant/proofs/flash-cache-coherence-given/Liveness.lean
+given,MongoDB distributed transactions,given_veil,mongodb-distributed-transactions-given,65.0,16.9,results/ablation/given-invariant/proofs/mongodb-distributed-transactions-given/Safety.lean,
+given,OpenAddressing,given_veil,openaddressing-given,66.8,16.27,results/ablation/given-invariant/proofs/openaddressing-given/Safety.lean,
+given,SlateDB WAL (fixed),given_veil,slatedb-wal-fixed-given,158.8,27.69,results/ablation/given-invariant/proofs/slatedb-wal-fixed-given/Safety.lean,
+given,Cahill’s serializable snapshot isolation,given_veil,cahills-serializable-snapshot-isolation-given,68.5,19.25,results/ablation/given-invariant/proofs/cahills-serializable-snapshot-isolation-given/Safety.lean,
+given,TLC DiskStateQueue,given_veil,tlc-diskstatequeue-given,41.3,8.75,results/ablation/given-invariant/proofs/tlc-diskstatequeue-given/Safety.lean,
+given,Walgit WAL,given_veil,walgit-wal-given,52.1,7.52,results/ablation/given-invariant/proofs/walgit-wal-given/Safety.lean,

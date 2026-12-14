@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "AllocatorImplementationConcrete",
+    "model": "AllocatorImplementation_proof.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.check.lean"
+    }
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_allocator/AllocatorImplementation_proof.tla",
+    "units": {
+      "TypeInvariant": "tlaplus_examples_allocator/AllocatorImplementation_proof_TypeCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/tlaplus_examples_allocator/AllocatorImplementation_proof/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}

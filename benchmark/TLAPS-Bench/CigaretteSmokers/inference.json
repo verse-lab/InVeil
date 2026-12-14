@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "CigaretteSmokers",
+    "model": "CigaretteSmokers.lean",
+    "invariants": "concrete-invariants.lean",
+    "setup": "Support.lean"
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_CigaretteSmokers/CigaretteSmokers_proof.tla",
+    "units": {
+      "AtMostOne": "tlaplus_examples_CigaretteSmokers/CigaretteSmokers_proof_AtMostOneCorrect.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/CigaretteSmokers/PORTING_NOTES.md"
+  }
+}

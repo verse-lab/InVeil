@@ -1,0 +1,35 @@
+#!/bin/sh
+# Install the pinned Lean Beam runtime inside this checkout.
+set -eu
+
+checkout=$(cd "$(dirname "$0")/.." && pwd)
+revision=$(cat "$checkout/beam-toolchain")
+toolchain=$(cat "$checkout/lean-toolchain")
+install="$checkout/.lake/lean-beam/$revision"
+launcher="$install/bin/lean-beam-mcp"
+
+verify() {
+  PYTHONPATH="$checkout/src" python3 -c '
+import sys
+from inveil.proof_beam import BeamError, verify_executable
+
+try:
+    print(verify_executable(sys.argv[1]))
+except BeamError as exc:
+    sys.exit(str(exc))
+' "$launcher"
+}
+
+if verify 2>/dev/null; then
+  exit 0
+fi
+
+source=$(mktemp -d)
+trap 'rm -rf -- "$source"' EXIT
+git -C "$source" init --quiet
+git -C "$source" fetch --quiet --depth=1 https://github.com/leanprover/lean-beam.git "$revision"
+git -C "$source" checkout --quiet --detach "$revision"
+cd "$source"
+BEAM_INSTALL_ROOT="$install/runtime" BEAM_BIN_HOME="$install/bin" \
+  ./scripts/install-beam.sh --dont-ask --toolchain "$toolchain"
+verify

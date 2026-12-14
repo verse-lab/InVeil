@@ -1,0 +1,10 @@
+theory = "SteelheadConcrete.SteelheadValidation.configuredTheory"
+
+[sorts]
+validator = { size = 4 }
+block = { ref = "SteelheadConcrete.SteelheadValidation.Block" }
+quorum = { size = 4 }
+blockSet = { ref = "SteelheadConcrete.SteelheadValidation.BlockSet" }
+periodSeq = { ref = "SteelheadConcrete.SteelheadValidation.Periods" }
+logSeq = { ref = "SteelheadConcrete.SteelheadValidation.Log" }
+reading = { ref = "SteelheadConcrete.SteelheadValidation.Reading" }

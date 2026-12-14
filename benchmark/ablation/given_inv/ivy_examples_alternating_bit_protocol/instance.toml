@@ -1,0 +1,5 @@
+theory = "IvyAlternatingBitConcrete.validationTheory"
+
+[sorts]
+value = { size = 3 }
+index = { size = 8 }

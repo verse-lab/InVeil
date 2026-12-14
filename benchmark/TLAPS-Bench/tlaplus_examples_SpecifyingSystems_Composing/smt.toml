@@ -1,0 +1,10 @@
+sources = ["HourClock.tla", "HourClock_proofDefs.tla"]
+imports = ["HourClock_proofDefs", "Integers"]
+init = { formula = "HCini", expand = ["HCini"] }
+context = { formula = 'hr \in Int', expand = [] }
+
+[actions]
+HCnxt = { formula = "HCnxt", expand = ["HCnxt"] }
+
+[properties]
+HCini = { formula = "HCini", expand = ["HCini"] }

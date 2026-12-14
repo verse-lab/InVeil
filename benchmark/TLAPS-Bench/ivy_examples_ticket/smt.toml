@@ -1,0 +1,14 @@
+sources = ["ivy_examples_ticketModel.tla", "ivy_examples_ticketDefs.tla", "TicketTypes.tla"]
+imports = ["TicketTypes"]
+facts = ["ThreadAssumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+
+[actions]
+TakeTicket = { formula = '\E t \in Thread : TakeTicket(t)', expand = ["TakeTicket"] }
+EnterCritical = { formula = '\E t \in Thread, k \in Nat : EnterCritical(t, k)', expand = ["EnterCritical"] }
+LeaveCritical = { formula = '\E t \in Thread : LeaveCritical(t)', expand = ["LeaveCritical"] }
+stutter = { formula = "UNCHANGED vars", expand = ["vars"] }
+
+[properties]
+MutualExclusion = { formula = "MutualExclusion", expand = ["MutualExclusion"] }

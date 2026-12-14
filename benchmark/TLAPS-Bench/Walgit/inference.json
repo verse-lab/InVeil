@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Walgit",
+    "model": "Walgit.lean",
+    "invariants": "concrete-invariants.lean",
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.finite.check.lean",
+      "port_map": "PortMap.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/Walgit/WalgitProof.tla",
+    "units": {
+      "TypeOK": "Walgit/WalgitProof_TypeOKInvariant.tla",
+      "ValidReplicas": "Walgit/WalgitProof_ValidReplicasInvariant.tla",
+      "ValidManifest": "Walgit/WalgitProof_ValidManifestInvariant.tla",
+      "ValidLogSegments": "Walgit/WalgitProof_ValidLogSegmentsInvariant.tla",
+      "ReplicaStateIsCommittedPrefix": "Walgit/WalgitProof_ReplicaStateIsCommittedPrefixInvariant.tla",
+      "ManifestRepresentsCommittedState": "Walgit/WalgitProof_ManifestRepresentsCommittedStateInvariant.tla",
+      "ConsistentReads": "Walgit/WalgitProof_ConsistentReadsInvariant.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/Walgit/PORTING_NOTES.md"
+  }
+}

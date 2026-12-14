@@ -1,0 +1,7 @@
+theory = "ConsensusVotingConcrete.configuredTheory"
+
+[sorts]
+value = { size = 2 }
+acceptor = { size = 1 }
+quorum = { size = 1 }
+ballot = { size = 3 }

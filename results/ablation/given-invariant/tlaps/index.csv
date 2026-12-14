@@ -1,0 +1,11 @@
+table,specification,configuration,status,time_min,cost_usd,directory
+Ablation: given invariant,HashiCorp Raft,"TLAPS harness, given invariant",solved,691.9,120.26,hashicorp-raft-given
+Ablation: given invariant,etcd Raft (safety),"TLAPS harness, given invariant",solved,719.9,60.64,etcd-raft-given
+Ablation: given invariant,Ivy TLB,"TLAPS harness, given invariant",solved,216.8,35.16,ivy-tlb-given
+Ablation: given invariant,FLASH Cache coherence,"TLAPS harness, given invariant",solved,335.1,34.47,flash-cache-coherence-given
+Ablation: given invariant,MongoDB distributed transactions,"TLAPS harness, given invariant",solved,342.8,50.58,mongodb-distributed-transactions-given
+Ablation: given invariant,OpenAddressing,"TLAPS harness, given invariant",solved,194.9,17.24,openaddressing-given
+Ablation: given invariant,SlateDB WAL (fixed),"TLAPS harness, given invariant",solved,196.6,31.85,slatedb-wal-given
+Ablation: given invariant,Cahill’s serializable snapshot isolation,"TLAPS harness, given invariant",solved,203.6,22.94,cahill-s-serializable-snapshot-isolation-given
+Ablation: given invariant,TLC DiskStateQueue,"TLAPS harness, given invariant",solved,153.2,14.96,tlc-diskstatequeue-given
+Ablation: given invariant,Walgit WAL,"TLAPS harness, given invariant",solved,341,28.16,walgit-wal-given

@@ -1,0 +1,16 @@
+# SMT comparison of the bare Veil model with the upstream TLA+ actions
+# (scripts/benchmark/tlaps_smt_compare.py; see PORTING_NOTES.md).
+sources = ["reference/hotstuff.tla", "reference/Tree.tla", "reference/smt/HotStuffSmt.tla"]
+imports = ["HotStuffSmt"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "VeilTypes", expand = ["VeilTypes"] }
+facts = ["QuorumAssumption", "ExistsBlock"]
+expand = ["Nodes", "gen", "Proposed", "Confirmed"]
+
+[actions]
+Propose = { formula = '\E b, p \in Blocks : \E r \in Rounds : Propose(b, p, r)', expand = ["Propose", "propose", "Rounds"] }
+Vote = { formula = '\E b \in Blocks : \E n \in Nodes : Vote(n, b)', expand = ["Vote", "vote"] }
+
+[properties]
+Correct = { formula = "Correct", expand = ["Correct", "cc", "Committed", "chain", "Ancestor", "ancestors", "Extend", "A0"] }
+Safe = { formula = "Safe", expand = ["Safe", "Committed", "chain", "Ancestor", "ancestors", "Extend", "A0"] }

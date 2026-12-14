@@ -1,0 +1,20 @@
+sources = ["BPConProofModel.tla", "BPConProofDefs.tla", "PConProof.tla", "VoteProof.tla", "Consensus.tla", "ByzantinePaxosSmt.tla"]
+imports = ["ByzantinePaxosSmt"]
+facts = ["BallotAssump", "BQA", "BQLA"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "PortStateTypes", expand = ["PortStateTypes"] }
+expand = ["ByzAcceptor", "Ballot", "None", "1bMessage", "2avMessage", "2bMessage", "sentMsgs", "KnowsSafeAt"]
+
+[actions]
+Phase1b = { formula = "\\E a \\in Acceptor, b \\in Ballot : PortPhase1b(a, b)", expand = ["PortPhase1b"] }
+Phase2av = { formula = "\\E a \\in Acceptor, b \\in Ballot : PortPhase2av(a, b)", expand = ["PortPhase2av"] }
+Phase2b = { formula = "\\E a \\in Acceptor, b \\in Ballot : PortPhase2b(a, b)", expand = ["PortPhase2b"] }
+LearnKnowsSent = { formula = "\\E a \\in Acceptor, b \\in Ballot : PortLearnKnowsSent(a, b)", expand = ["PortLearnKnowsSent"] }
+Leader1a = { formula = "\\E b \\in Ballot : PortLeader1a(b)", expand = ["PortLeader1a"] }
+Leader1c = { formula = "\\E b \\in Ballot : PortLeader1c(b)", expand = ["PortLeader1c"] }
+Fake1b = { formula = "\\E a \\in FakeAcceptor : PortFake(a, \"1b\")", expand = ["PortFake"] }
+Fake2av = { formula = "\\E a \\in FakeAcceptor : PortFake(a, \"2av\")", expand = ["PortFake"] }
+Fake2b = { formula = "\\E a \\in FakeAcceptor : PortFake(a, \"2b\")", expand = ["PortFake"] }
+
+[properties]
+Inv = { formula = "Inv", expand = ["Inv", "TypeOK", "BMessage", "1aMessage", "1cMessage", "bmsgsFinite", "1bOr2bMsgs", "1bInv1", "1bInv2", "maxBalInv", "2avInv1", "2avInv2", "2avInv3", "accInv", "knowsSentInv", "msgs", "msgsOfType", "acceptorMsgsOfType", "1bRestrict", "1bmsgs", "1cmsgs", "2amsgs", "Quorum"] }

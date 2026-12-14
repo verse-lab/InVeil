@@ -1,0 +1,60 @@
+
+def jsonList (l : List String) : String := "[" ++ ", ".intercalate l ++ "]"
+
+def verdictStr : Option (Option Nat) → String
+  | none => "\"undecided\""
+  | some none => "\"skip\""
+  | some (some L) => s!"\{\"commit\": {L}}"
+
+def evalWith (d : Dag) (n : Nat) [NeZero n] [F : Faults (Fin n)] [S : Slots (Fin n)] : List String := Id.run do
+  let blk : Nat → Block (Fin n) Nat Nat := fun i => match d.blocks[i]? with
+    | some (r, v, pl, refs) => ⟨r, Fin.ofNat n v, refs.toFinset, pl⟩
+    | none => ⟨0, 0, ∅, 0⟩
+  let ids : Finset Nat := Finset.range d.blocks.length
+  if hU : (∀ i ∈ ids, ∀ j ∈ (blk i).refs, j ∈ ids) ∧ (∀ i ∈ ids, ValidWrt blk (blk i)) ∧
+      (∀ i ∈ ids, ∀ j ∈ ids, (blk i).creator ∈ (Correct : Finset (Fin n)) →
+        (blk i).creator = (blk j).creator → (blk i).round = (blk j).round → i = j) then
+    let U : BlockUniverse (Fin n) Nat Nat := ⟨ids, blk, hU.1, hU.2.1, hU.2.2⟩
+    let nslots := d.R / d.p + 1
+    let mut out : List String := []
+    let mut vi := 0
+    for vl in d.views do
+      let vids : Finset Nat := vl.toFinset
+      if hV : vids ⊆ U.ids ∧ ∀ i ∈ vids, ∀ j ∈ (U.block i).refs, j ∈ vids then
+        let V : View (Fin n) Nat Nat U := ⟨vids, hV.1, hV.2⟩
+        for k in List.range nslots do
+          let leaders := (List.range d.blocks.length).filter (fun L => decide (IsLeaderBlock U k L))
+          let dc := leaders.filter (fun L => decide (DirectCommitIn U V L (S.slotRound k)))
+          let ds := decide (DirectSkipSlotIn U V k)
+          let mut ci : List String := []
+          for j in List.range nslots do
+            let anchors := (List.range d.blocks.length).filter (fun A => decide (IsLeaderBlock U j A))
+            for A in anchors do
+              for L in leaders do
+                if decide (∃ C ∈ certificates U L (S.slotRound k), C ∈ history U A) then
+                  ci := ci ++ [s!"[{A}, {L}]"]
+          let v1 := decisionAt (Params.mysticeti n d.f) leastSel U V (nslots - 1) k
+          let v2 := decisionAt (Params.mysticeti n d.f) leastSel U V (nslots + 5) k
+          out := out ++ [s!"\{\"dag\": \"{d.name}\", \"view\": {vi}, \"slot\": {k}, " ++
+            s!"\"leaders\": {jsonList (leaders.map toString)}, \"dc\": {jsonList (dc.map toString)}, " ++
+            s!"\"ds\": {ds}, \"ci\": {jsonList ci}, \"v1\": {verdictStr v1}, \"v2\": {verdictStr v2}}"]
+      else
+        out := out ++ [s!"\{\"dag\": \"{d.name}\", \"view\": {vi}, \"error\": \"not a view\"}"]
+      vi := vi + 1
+    return out
+  else return [s!"\{\"dag\": \"{d.name}\", \"error\": \"not a block universe\"}"]
+
+def evalDag (d : Dag) (n : Nat) (hn : 0 < n) : List String :=
+  haveI : NeZero n := ⟨by omega⟩
+  let byzF : Finset (Fin n) := (d.byz.map (fun i => Fin.ofNat n i)).toFinset
+  if hF : 3 * d.f + 1 ≤ Fintype.card (Fin n) ∧ byzF.card ≤ d.f then
+    if hp : 0 < d.p then
+      @evalWith d n _ ⟨d.f, byzF, hF.1, hF.2⟩
+        (Slots.uniformSingle d.p hp (fun k => Fin.ofNat n (d.elect.getD k 0)))
+    else [s!"\{\"dag\": \"{d.name}\", \"error\": \"p = 0\"}"]
+  else [s!"\{\"dag\": \"{d.name}\", \"error\": \"faults\"}"]
+
+def main : IO Unit := do
+  for d in dags do
+    if hn : 0 < d.n then
+      for l in evalDag d d.n hn do IO.println l

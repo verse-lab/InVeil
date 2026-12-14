@@ -1,0 +1,10 @@
+theory = "SteelheadConcrete.SteelheadValidation.forkTheory"
+
+[sorts]
+validator = { size = 4 }
+block = { ref = "SteelheadConcrete.SteelheadValidation.ForkBlock" }
+quorum = { size = 4 }
+blockSet = { ref = "SteelheadConcrete.SteelheadValidation.BlockSet" }
+periodSeq = { ref = "SteelheadConcrete.SteelheadValidation.Periods" }
+logSeq = { ref = "SteelheadConcrete.SteelheadValidation.ForkLog" }
+reading = { ref = "SteelheadConcrete.SteelheadValidation.ForkReading" }

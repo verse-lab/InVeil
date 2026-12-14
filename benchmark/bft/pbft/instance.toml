@@ -1,0 +1,16 @@
+# The validation profile's instance (Validate.check.lean), the TLC run
+# reference/tlc/MC_n1b0t2c1.cfg: R = {0} (N = 1, F = 0), ByzR = {}, Checkpoints = {1},
+# Tstamps = 1..2 (num 0..2 with numOf n = n; 0 is the no-op digest and the initial state),
+# Views = 0..1 (vw 0..1). The record sorts are Support's structures over these.
+instantiation = "PbftConcrete.n1t2v2Sorts"
+theory = "PbftConcrete.n1b0t2c1Theory"
+
+[sorts]
+replica = { size = 1 }
+num = { size = 3 }
+vw = { size = 2 }
+ckMsg = { ref = "PbftConcrete.CkN1" }
+prf = { ref = "PbftConcrete.PrfN1" }
+vcMsg = { ref = "PbftConcrete.VCN1" }
+ppMsg = { ref = "PbftConcrete.PPN1" }
+nvMsg = { ref = "PbftConcrete.NVN1" }

@@ -1,0 +1,12 @@
+sources = ["BlockingQueue.tla", "BlockingQueue_proofsDefs.tla"]
+imports = ["BlockingQueue_proofsDefs"]
+facts = ["Assumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'buffer \in Seq(Producers) /\ waitSet \subseteq (Producers \cup Consumers)', expand = [] }
+
+[actions]
+Put = { formula = '\E p \in Producers : Put(p, p)', expand = ["Put", "NotifyOther", "Wait"] }
+Get = { formula = '\E c \in Consumers : Get(c)', expand = ["Get", "NotifyOther", "Wait"] }
+
+[properties]
+Invariant = { formula = "Invariant", expand = ["Invariant"] }

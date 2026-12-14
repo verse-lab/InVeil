@@ -1,0 +1,17 @@
+# Stage alongside the pinned source listed in PORTING_NOTES.md.
+sources = ["CahillSSIModel.tla", "CahillTypes.tla"]
+imports = ["CahillTypes"]
+init = { formula = 'Init', expand = ["Init", "NoLock"] }
+context = { formula = 'CahillStateTypes', expand = ["CahillStateTypes", "NoLock"] }
+
+[actions]
+Begin = { formula = '\E txn \in TxnId: Begin(txn)', expand = ["Begin", "ActiveOrFinalizedTxns", "Range"] }
+Commit = { formula = '\E txn \in TxnId: Commit(txn)', expand = ["Commit", "AbortedTxns", "ActiveOrFinalizedTxns", "ActiveTxns", "CommittedTxns", "FinalizedTxns", "KeysCurrentlyXLockedByActiveTxn", "NoLock", "Range", "SelectEvents", "StartedAndCanDoPublicOperation", "internalAbort"] }
+ChooseToAbort = { formula = '\E txn \in TxnId: ChooseToAbort(txn)', expand = ["ChooseToAbort", "AbortedTxns", "ActiveOrFinalizedTxns", "ActiveTxns", "CommittedTxns", "FinalizedTxns", "NoLock", "Range", "SelectEvents", "StartedAndCanDoPublicOperation", "internalAbort"] }
+Read = { formula = '\E txn \in TxnId, key \in Key: Read(txn, key)', expand = ["Read", "AbortedTxns", "ActiveOrFinalizedTxns", "ActiveTxns", "CommittedTxns", "CommittedWriteHistoryOfKey", "FinalizedTxns", "KeysCurrentlyXLockedByActiveTxn", "KeysThatTxnHasDoneOperationOn", "LatestCommittedVersionOfKeyWhenTxnBegan", "NoLock", "Range", "SelectEvents", "StartTime", "StartedAndCanDoPublicOperation", "VersionIDsOfKeyNewerThanReadByTxn", "VersionThatWouldBeReadBy", "internalAbort"] }
+StartWriteMayBlock = { formula = '\E txn \in TxnId, key \in Key: StartWriteMayBlock(txn, key)', expand = ["StartWriteMayBlock", "AbortedTxns", "ActiveOrFinalizedTxns", "ActiveTxns", "CommittedTxns", "FinalizedTxns", "HelperWriteCanAcquireXLock", "HelperWriteConflictsWithXLock", "IndexOfOpInHistory", "KeysCurrentlyXLockedByActiveTxn", "KeysCurrentlyXLockedByAnyTxn", "KeysThatTxnHasDoneOperationOn", "NoLock", "Range", "SelectEvents", "StartTime", "StartedAndCanDoPublicOperation", "WritersCommittedToKeySinceTxnBegan", "findConcurrentSIREADlockOwners", "internalAbort", "snapshotIsolationWriteAction"] }
+FinishBlockedWrite = { formula = '\E txn \in TxnId: FinishBlockedWrite(txn)', expand = ["FinishBlockedWrite", "CommittedTxns", "HelperWriteCanAcquireXLock", "IndexOfOpInHistory", "KeysCurrentlyXLockedByAnyTxn", "NoLock", "Range", "SelectEvents", "findConcurrentSIREADlockOwners", "internalAbort", "snapshotIsolationWriteAction"] }
+LegitimateTermination = { formula = 'LegitimateTermination /\ UNCHANGED allvars', expand = ["LegitimateTermination", "AbortedTxns", "CommittedTxns", "FinalizedTxns", "Range", "SelectEvents", "allvars"] }
+
+[properties]
+CahillSerializable = { formula = 'CahillPathSerializable(history)', expand = ["CahillPathSerializable", "CahillHasPath", "CahillPathEdges", "CahillCommitted", "CahillCommittedIndices", "CahillCommittedHistory", "CahillReadKeys", "CommittedTxns", "IndexOfOpInHistory", "KeysThatTxnHasDoneOperationOn", "Range", "SelectEvents"] }

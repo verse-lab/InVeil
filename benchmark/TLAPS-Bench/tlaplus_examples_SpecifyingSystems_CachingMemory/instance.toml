@@ -1,0 +1,7 @@
+theory = "SpecifyingSystemsInternalMemoryConcrete.configuredTheory"
+
+[sorts]
+proc = { size = 2 }
+adr = { size = 1 }
+val = { size = 2 }
+memIntT = { size = 1 }

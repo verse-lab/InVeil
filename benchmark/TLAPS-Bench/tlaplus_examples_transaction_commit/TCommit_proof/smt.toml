@@ -1,0 +1,14 @@
+sources = ["TCommit.tla", "TCommit_proofDefs.tla"]
+imports = ["TCommit_proofDefs"]
+facts = []
+init = { formula = "TCInit", expand = ["TCInit"] }
+context = { formula = "TCTypeOK", expand = ["TCTypeOK"] }
+expand = []
+
+[actions]
+Prepare = { formula = "\\E r \\in RM : Prepare(r)", expand = ["Prepare"] }
+DecideCommit = { formula = "\\E r \\in RM : rmState[r] = \"prepared\" /\\ canCommit /\\ rmState' = [rmState EXCEPT ![r] = \"committed\"]", expand = ["canCommit"] }
+DecideAbort = { formula = "\\E r \\in RM : rmState[r] \\in {\"working\", \"prepared\"} /\\ notCommitted /\\ rmState' = [rmState EXCEPT ![r] = \"aborted\"]", expand = ["notCommitted"] }
+
+[properties]
+Inv = { formula = "Inv", expand = ["Inv", "TCTypeOK", "TCConsistent"] }

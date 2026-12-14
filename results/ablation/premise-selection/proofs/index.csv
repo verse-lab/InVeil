@@ -1,0 +1,10 @@
+table,specification,configuration,proof,time_min,cost_usd,safety,goals
+smt_premise,Tencent Paxos,selection_off,tencent-paxos-premises-off,14.6,4.02,results/ablation/premise-selection/proofs/tencent-paxos-premises-off/Safety.lean,
+smt_premise,HashiCorp Raft,selection_off,hashicorp-raft-premises-off,143.3,47.83,results/ablation/premise-selection/proofs/hashicorp-raft-premises-off/Safety.lean,
+smt_premise,ZooKeeper protocol,selection_off,zookeeper-protocol-premises-off,513.8,147.27,results/ablation/premise-selection/proofs/zookeeper-protocol-premises-off/Safety.lean,
+smt_premise,Bosco Byzantine consensus,selection_off,bosco-byzantine-consensus-premises-off,20.6,5.11,results/ablation/premise-selection/proofs/bosco-byzantine-consensus-premises-off/Safety.lean,
+smt_premise,Sailfish BFT consensus,selection_off,sailfish-bft-consensus-premises-off,52.8,14.08,results/ablation/premise-selection/proofs/sailfish-bft-consensus-premises-off/Safety.lean,
+smt_premise,OpenAddressing,selection_off,openaddressing-premises-off,87.5,21.05,results/ablation/premise-selection/proofs/openaddressing-premises-off/Safety.lean,
+smt_premise,MongoDB distributed transactions,selection_off,mongodb-distributed-transactions-premises-off,132.3,20.97,results/ablation/premise-selection/proofs/mongodb-distributed-transactions-premises-off/Safety.lean,
+smt_premise,Walgit WAL,selection_off,walgit-wal-premises-off,99.1,12.95,results/ablation/premise-selection/proofs/walgit-wal-premises-off/Safety.lean,
+smt_premise,SlateDB WAL (fixed),selection_off,slatedb-wal-fixed-premises-off,272.4,44.03,results/ablation/premise-selection/proofs/slatedb-wal-fixed-premises-off/Safety.lean,

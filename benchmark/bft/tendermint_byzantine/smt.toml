@@ -1,0 +1,33 @@
+# TLAPS/Veil SMT comparison for TendermintByzantine.lean (see PORTING_NOTES.md).
+# TendermintByzantineSmt.tla is ours: the round bound, sort facts and the bounded actions only.
+sources = [
+  "reference/TendermintByzantine.tla",
+  "reference/smt/TendermintByzantineSmt.tla",
+]
+imports = ["TendermintByzantineSmt"]
+facts = ["ValidNonEmpty", "HonestNonEmpty", "ByzQuorumIntersection", "WeakQuorumHasHonest", "Added",
+         "ConstantSorts"]
+expand = ["Honest", "ValuesOrNil", "Rounds", "Range", "getValue", "Proposal", "Prevote", "Precommit",
+          "SentProposals", "SentPrevotes", "SentPrecommits", "ProposalsAt", "ProposalsFromProposerAt",
+          "PrevotesAt", "PrecommitsAt", "PrevoteSendersFor", "PrecommitSendersFor", "SendersOfTypeAtRound",
+          "ExistsPrevoteQuorum", "ExistsPrecommitQuorum", "SendersOfAnyMessageAt"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "StateSorts", expand = ["StateSorts", "BoundedMessage", "Step"] }
+
+[actions]
+Propose = { formula = '\E p \in Honest : Propose(p)', expand = ["Propose"] }
+PrevoteNil = { formula = '\E p \in Honest : PrevoteNil(p)', expand = ["PrevoteNil"] }
+OnProposalNoPOL = { formula = '\E p \in Honest : OnProposalNoPOL(p)', expand = ["OnProposalNoPOL"] }
+OnProposalWithPOL = { formula = '\E p \in Honest : OnProposalWithPOL(p)', expand = ["OnProposalWithPOL"] }
+OnPrevoteQuorumValueFirstTime = { formula = '\E p \in Honest : OnPrevoteQuorumValueFirstTime(p)', expand = ["OnPrevoteQuorumValueFirstTime"] }
+OnPrevoteQuorumValueLateUpdate = { formula = '\E p \in Honest : OnPrevoteQuorumValueLateUpdate(p)', expand = ["OnPrevoteQuorumValueLateUpdate"] }
+OnPrevoteQuorumNil = { formula = '\E p \in Honest : OnPrevoteQuorumNil(p)', expand = ["OnPrevoteQuorumNil"] }
+PrecommitNil = { formula = '\E p \in Honest : PrecommitNil(p)', expand = ["PrecommitNil"] }
+OnPrecommitQuorumValue = { formula = '\E p \in Honest : OnPrecommitQuorumValue(p)', expand = ["OnPrecommitQuorumValue"] }
+AdvanceRound = { formula = '\E p \in Honest : AdvanceRoundB(p)', expand = ["AdvanceRoundB", "AdvanceRound"] }
+SkipRound = { formula = '\E p \in Honest : SkipRoundB(p)', expand = ["SkipRoundB", "SkipRound"] }
+FaultyStep = { formula = '\E p \in Faulty : FaultyStepB(p)', expand = ["FaultyStepB", "FaultyStep", "Message", "ProposalMsg", "PrevoteMsg", "PrecommitMsg", "BoundedMessage"] }
+
+[properties]
+Agreement = { formula = "Agreement", expand = ["Agreement"] }
+Validity = { formula = "Validity", expand = ["Validity"] }

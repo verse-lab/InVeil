@@ -1,0 +1,17 @@
+sources = ["PaxosHistVarModel.tla", "PaxosHistVarDefs.tla", "NaturalsInduction.tla"]
+imports = ["PaxosHistVarDefs"]
+facts = ["QuorumAssumption"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TRUE", expand = [] }
+expand = ["Ballots", "None"]
+
+[actions]
+Phase1a = { formula = '\E b \in Ballots : Phase1a(b)', expand = ["Phase1a", "Send"] }
+Phase1bVoted = { formula = '\E a \in Acceptors : (\E m \in sent : m.type = "2b" /\ m.acc = a) /\ Phase1b(a)', expand = ["Phase1b", "last_voted", "Send"] }
+Phase1bNoVote = { formula = '\E a \in Acceptors : ~(\E m \in sent : m.type = "2b" /\ m.acc = a) /\ Phase1b(a)', expand = ["Phase1b", "last_voted", "Send"] }
+Phase2a = { formula = '\E b \in Ballots : Phase2a(b)', expand = ["Phase2a", "Send"] }
+Phase2b = { formula = '\E a \in Acceptors : Phase2b(a)', expand = ["Phase2b", "Send"] }
+
+[properties]
+Inv = { formula = "Inv", expand = ["Inv", "TypeOK", "Messages", "MsgInv", "SafeAt", "WontVoteIn", "VotedForIn"] }
+Consistency = { formula = "Consistency", expand = ["Consistency", "Chosen", "ChosenIn", "VotedForIn"] }

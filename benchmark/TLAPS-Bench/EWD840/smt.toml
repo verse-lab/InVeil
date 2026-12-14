@@ -1,0 +1,15 @@
+sources = ["EWD840Model.tla", "EWD840Defs.tla"]
+imports = ["EWD840Defs"]
+init = { formula = "Init", expand = ["Init"] }
+context = "active \\in [Nodes -> BOOLEAN] /\\ color \\in [Nodes -> Color] /\\ tpos \\in Nodes /\\ tcolor \\in Color"
+facts = ["NAssumption"]
+expand = ["Nodes", "Color"]
+
+[actions]
+InitiateProbe = { formula = "InitiateProbe", expand = ["InitiateProbe"] }
+PassToken = { formula = "\\E i \\in Nodes \\ {0} : PassToken(i)", expand = ["PassToken"] }
+SendMsg = { formula = "\\E i \\in Nodes : SendMsg(i)", expand = ["SendMsg"] }
+Deactivate = { formula = "\\E i \\in Nodes : Deactivate(i)", expand = ["Deactivate"] }
+
+[properties]
+TerminationDetection = { formula = "TerminationDetection", expand = ["TerminationDetection", "terminationDetected"] }

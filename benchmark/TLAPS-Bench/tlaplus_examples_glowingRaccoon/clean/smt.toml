@@ -1,0 +1,15 @@
+sources = ["clean.tla", "clean_proofDefs.tla"]
+imports = ["clean_proofDefs", "Integers"]
+facts = ["ConstantsAreNat"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = 'tee \in {"Hot", "TooHot", "Warm"} /\ primer \in Int /\ dna \in Int /\ template \in Int /\ hybrid \in Int', expand = [] }
+
+[actions]
+heat = { formula = "heat", expand = ["heat"] }
+cool = { formula = "cool", expand = ["cool"] }
+anneal = { formula = "anneal", expand = ["anneal", "natMin"] }
+extend = { formula = "extend", expand = ["extend"] }
+
+[properties]
+primerPositive = { formula = "primerPositive", expand = ["primerPositive"] }
+preservationInvariant = { formula = "preservationInvariant", expand = ["preservationInvariant"] }

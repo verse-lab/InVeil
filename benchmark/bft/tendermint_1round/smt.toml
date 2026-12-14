@@ -1,0 +1,21 @@
+# SMT comparison of the bare Veil model with the upstream TLA+ actions
+# (scripts/benchmark/tlaps_smt_compare.py; see PORTING_NOTES.md).
+sources = ["reference/Tendermint_1round_safety.tla", "reference/smt/Tendermint1RoundSmt.tla"]
+imports = ["Tendermint1RoundSmt"]
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeOK", expand = ["TypeOK"] }
+facts = ["ConstantsInt", "NTF"]
+expand = ["Locs", "Values", "ValuesExt", "Nil"]
+
+[actions]
+Line22 = { formula = '\E v \in Values : Line22(v)', expand = ["Line22"] }
+Line36 = { formula = '\E v \in Values : Line36(v)', expand = ["Line36"] }
+Line44 = { formula = '\E v \in Values : Line44', expand = ["Line44"] }
+Line49 = { formula = '\E v \in Values : Line49(v)', expand = ["Line49"] }
+OnTimeoutPropose = { formula = "OnTimeoutPropose", expand = ["OnTimeoutPropose"] }
+Line34OnTimeoutPrevote = { formula = "Line34OnTimeoutPrevote", expand = ["Line34OnTimeoutPrevote"] }
+Line47OnTimeoutPrecommit = { formula = "Line47OnTimeoutPrecommit", expand = ["Line47OnTimeoutPrecommit"] }
+Stutter = { formula = "UNCHANGED <<counters, nproposals, nprevotes, nprecommits>>" }
+
+[properties]
+RoundAgreementInv = { formula = "RoundAgreementInv", expand = ["RoundAgreementInv"] }

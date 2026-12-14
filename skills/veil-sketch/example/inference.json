@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Thermogram",
+    "model": "Concrete.lean",
+    "invariants": "concrete-invariants.lean"
+  },
+  "sketches": {
+    "recorder": {
+      "module": "RecorderSketch",
+      "model": "sketch/Recorder.lean",
+      "invariants": "sketch/recorder-invariants.lean"
+    }
+  }
+}

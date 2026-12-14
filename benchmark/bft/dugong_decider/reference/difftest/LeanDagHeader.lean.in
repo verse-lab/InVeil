@@ -1,0 +1,48 @@
+import LeanDag.Scheme.Model.TryDecide
+import LeanDag.Scheme.Model.LeastSel
+import LeanDag.Scheme.Helpers.VotedBlock
+import LeanDag.Scheme.Loop.Proof
+import LeanDag.Scheme.Sufficiency.Proof
+import LeanDag.Scheme.Safety.Proof
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Nat.ModEq
+/-! Differential test, lean-dag side (written for the InVeil Dugong Decider port; not part of
+lean-dag). Evaluates lean-dag's own definitions on concrete block records at the validity
+`ValidAt q Clause.none` (q = n - f - c) and honest set the complement of `byz`: the parameters of the
+row (`Params.<row>`), `Params.Covered`, and per slot the vote-selection rule `σ.sel`, `blamersAt`,
+`certsAt`, the anchored rule's `Commit`, `Skip` and `Link`, and the decider `Scheme.decisionAt`,
+which `Scheme.Loop.sound`/`complete` relate to `Decided`, at `σ` = `votedBlockSel` (the scheme's
+depth-first vote, parents in id order) and `leastSel`. -/
+open LeanDag LeanDag.Scheme
+
+#print axioms LeanDag.Scheme.Sufficiency.coveredAgree
+#print axioms LeanDag.Scheme.Safety.votedBlockIsVote
+#print axioms LeanDag.Scheme.Loop.sound
+#print axioms LeanDag.Scheme.Loop.complete
+
+/-- `ValidAt q Clause.none`, the model's validity, is one that `CoveredAgree` admits: `Mechanised` by
+instance, `Quorate q` for `0 < q`, so the theorem applies to it. -/
+example (Validator BlockId Payload : Type) [Fintype Validator] [DecidableEq Validator]
+    [LinearOrder BlockId] (q : ℕ) (hq : 0 < q) (honest : Finset Validator) (f : ℕ) (p : Params)
+    (σ : VoteSel Validator BlockId Payload (ValidAt q Clause.none) honest)
+    (ht : p.Tolerates honest f q) :
+    LeanDag.Properties.Agree (schemeAnchored p σ).toDagRule :=
+  haveI : Validity.Quorate (ValidAt (Validator := Validator) (BlockId := BlockId)
+      (Payload := Payload) q Clause.none) q := Validity.Quorate.of_validAt hq (fun _ _ => Iff.rfl)
+  Sufficiency.coveredAgree Validator BlockId Payload (ValidAt q Clause.none) q honest f p σ ht
+
+structure Dag where
+  name : String
+  row : String
+  n : Nat
+  f : Nat
+  c : Nat
+  byz : List Nat
+  np : Nat
+  R : Nat
+  p : Nat
+  m : Nat
+  offs : List Nat
+  blocks : List (Nat × Nat × Nat × List Nat)
+  views : List (List Nat)
+

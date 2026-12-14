@@ -1,0 +1,5 @@
+theory = "LoopInvarianceQuicksortConcrete.configuredTheory"
+
+[sorts]
+inputSeq = { ref = "LoopInvarianceQuicksortConcrete.InputId" }
+index = { ref = "LoopInvarianceQuicksortConcrete.Position" }

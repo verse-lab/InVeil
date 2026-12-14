@@ -1,0 +1,15 @@
+sources = ["Allocator.tla", "AllocatorDefs.tla"]
+imports = ["AllocatorDefs"]
+facts = []
+init = { formula = "Init", expand = ["Init"] }
+context = { formula = "TypeInvariant", expand = ["TypeInvariant"] }
+expand = ["available"]
+
+[actions]
+Request = { formula = '\E c \in Client, S \in SUBSET Resource : Request(c, S)', expand = ["Request"] }
+Allocate = { formula = '\E c \in Client, S \in SUBSET Resource : Allocate(c, S)', expand = ["Allocate"] }
+Return = { formula = '\E c \in Client, S \in SUBSET Resource : Return(c, S)', expand = ["Return"] }
+
+[properties]
+Mutex = { formula = "Mutex", expand = ["Mutex"] }
+TypeInvariant = { formula = "TypeInvariant", expand = ["TypeInvariant"] }

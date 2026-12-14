@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "ByzantinePConNextForm",
+    "model": "NextForm.lean",
+    "invariants": "concrete-invariants.lean",
+    "theorem_goal": [
+      "NextDef"
+    ]
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "548406c6bc88c379c1febf3521c3d06d6aca852c",
+    "module": "benchmark/proof-from-scratch-module/tlaplus_examples_byzpaxos/PConProof.tla",
+    "units": {
+      "NextDef": "tlaplus_examples_byzpaxos/PConProof_NextDef.tla"
+    }
+  }
+}

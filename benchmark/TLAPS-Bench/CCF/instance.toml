@@ -1,0 +1,5 @@
+instantiation = { ref = "CCFConcrete.configuredSorts", args = ["server"] }
+theory = "CCFConcrete.configuredTheory"
+
+[sorts]
+server = { size = 3 }

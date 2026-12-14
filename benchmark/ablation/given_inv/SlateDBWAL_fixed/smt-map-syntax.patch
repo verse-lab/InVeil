@@ -1,0 +1,59 @@
+--- a/source/SlateDBWAL.tla
++++ b/source/SlateDBWAL.tla
+@@ -112,7 +112,7 @@
+              /\ wState' = [wState EXCEPT ![w] = IDLE]
+              /\ UNCHANGED <<manifest, wManifest>>
+           \/ /\ newManifestId \notin DOMAIN manifest
+-             /\ manifest' =  manifest @@ (newManifestId :> newManifest)
++             /\ manifest' =  [i \in DOMAIN manifest \cup {newManifestId} |-> IF i \in DOMAIN manifest THEN manifest[i] ELSE newManifest]
+              /\ wManifest' = [wManifest EXCEPT ![w] = newManifest]
+              /\ wState' = [wState EXCEPT ![w] = CHECK_BOUNDARY]
+     /\ UNCHANGED <<gcVars, auxVars, wal, snapshot, boundary, wNextWalId,  
+@@ -140,7 +140,7 @@
+           /\ LET entry == [kind  |-> FENCE, 
+                            epoch |-> wEpoch[w]]
+              IN
+-                /\ wal' = wal @@ (wNextWalId[w] :> entry)
++                /\ wal' = [i \in DOMAIN wal \cup {wNextWalId[w]} |-> IF i \in DOMAIN wal THEN wal[i] ELSE entry]
+                 /\ wState' = [wState EXCEPT ![w] = VALIDATE_BEFORE_REPLAY]
+     /\ UNCHANGED <<gcVars, auxVars, manifest, snapshot, boundary, wEpoch, 
+                    wManifest, wManifestLoad, wNextWalId, wMachineData, wNextWalId, wReplayId>>
+@@ -267,7 +267,7 @@
+                         value |-> v]
+           IN
+             /\ wNextWalId[w] \notin DOMAIN wal
+-            /\ wal' = wal @@ (wNextWalId[w] :> entry)
++            /\ wal' = [i \in DOMAIN wal \cup {wNextWalId[w]} |-> IF i \in DOMAIN wal THEN wal[i] ELSE entry]
+             /\ wNextWalId' = [wNextWalId EXCEPT ![w] = @ + 1]
+             /\ wMachineData' = [wMachineData EXCEPT ![w] = Append(@, v)]
+             /\ auxUsedValues' = auxUsedValues \union {v}
+@@ -285,7 +285,7 @@
+        IN
+           /\ nextSnapshotId >= lastSnapshotId 
+           /\ nextSnapshotId \notin DOMAIN snapshot
+-          /\ snapshot' = snapshot @@ (nextSnapshotId :> wMachineData[w])
++          /\ snapshot' = [i \in DOMAIN snapshot \cup {nextSnapshotId} |-> IF i \in DOMAIN snapshot THEN snapshot[i] ELSE wMachineData[w]]
+           /\ wState' = [wState EXCEPT ![w] = COMMIT_SNAPSHOT]
+     /\ UNCHANGED <<gcVars, auxVars, wal, manifest, boundary, 
+                    wEpoch, wManifest, wManifestLoad, wNextWalId, wMachineData, wReplayId>>
+@@ -303,7 +303,7 @@
+              /\ wState' = [wState EXCEPT ![w] = FENCED]
+              /\ UNCHANGED <<manifest, wManifest>>
+           \/ /\ newManifestId \notin DOMAIN manifest
+-             /\ manifest' = manifest @@ (newManifestId :> newManifest)
++             /\ manifest' = [i \in DOMAIN manifest \cup {newManifestId} |-> IF i \in DOMAIN manifest THEN manifest[i] ELSE newManifest]
+              /\ wManifest' = [wManifest EXCEPT ![w] = newManifest]
+              /\ wState' = [wState EXCEPT ![w] = READY]
+     /\ UNCHANGED <<gcVars, auxVars, wal, snapshot, boundary, wManifestLoad,
+@@ -493,9 +493,9 @@
+                    /\ walEntry.value = histEntry.value
+ 
+ Init ==
+-    /\ manifest = <<>> @@ (0 :> [id               |-> 1, 
++    /\ manifest = [i \in {0} |-> [id               |-> 1, 
+                                  writerEpoch      |-> 0, 
+-                                 replayAfterWalId |-> 1])
++                                 replayAfterWalId |-> 1]]
+     /\ wal = <<>>
+     /\ snapshot = <<>>
+     /\ boundary = [manifestId |-> 0, version |-> 0]

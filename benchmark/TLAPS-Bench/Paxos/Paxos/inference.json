@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "backend": "veil",
+  "kind": "inference",
+  "concrete": {
+    "module": "Paxos",
+    "model": "Paxos.lean",
+    "invariants": "concrete-invariants.lean",
+    "refinement_goal": {
+      "name": "PaxosRefinement",
+      "abstract_model": "PaxosConsensusConcrete.lean",
+      "abstract_module": "PaxosConsensusConcrete",
+      "map": "RefinementMap.lean"
+    },
+    "finite": {
+      "model": "Execution.lean",
+      "profile": "Validate.check.lean"
+    }
+  },
+  "baseline": {
+    "invariants": "baseline-invariants.lean"
+  },
+  "upstream": {
+    "benchmark": "tlaps-bench",
+    "commit": "596963bbaff1b46b88c4962bb442764888c5d291",
+    "module": "benchmark/proof-from-scratch-module/Paxos/Paxos.tla",
+    "units": {
+      "Consistency": "Paxos/Paxos_Consistent.tla",
+      "PaxosRefinement": "Paxos/Paxos_Refinement.tla"
+    },
+    "notes": "benchmark/TLAPS-Bench/Paxos/Paxos/PORTING_NOTES.md"
+  },
+  "validation": {
+    "profile": "Validate.check.lean"
+  }
+}
