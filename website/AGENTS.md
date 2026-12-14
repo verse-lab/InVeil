@@ -18,6 +18,9 @@ get wrong.
   must match `main` (`git merge main`), and `python3 scripts/check_links.py`
   must pass after a build.
 - Line ranges in `bft-highlights.json` must be checked by reading the lines.
+- Do not show Lean code on the page. Link to it in the repository instead:
+  a file, or the line range of a definition, theorem or proof.
+- Proof-checking instructions on the page use Lean and Lake only, no Python.
 - Do not list the paper's authors on the page. The paper is linked from the
   header (`paperUrl` in `InVeilSite/Components.lean`).
 - The three TLAPS-Bench violations get one line each and a link to the

@@ -83,49 +83,91 @@ def temporal_body(src, line):
     return "\n".join(body)
 
 
+def decl_end(lines, i):
+    """0-based index of the last line of the declaration that starts at lines[i]:
+    the indented lines that follow it, without trailing blank lines."""
+    last = i
+    for j in range(i + 1, len(lines)):
+        if lines[j].strip() and not lines[j][0].isspace():
+            break
+        if lines[j].strip():
+            last = j
+    return last
+
+
+def decl_url(path, lines, i):
+    """URL of the declaration that starts at lines[i], as a line range."""
+    return blob_range(path, i + 1, decl_end(lines, i) + 1)
+
+
+def blob_range(path, start, end):
+    frag = f"#L{start}" if start == end else f"#L{start}-L{end}"
+    return GH_BLOB + path.relative_to(REPO).as_posix() + frag
+
+
+def find_decl(path, lines, pattern):
+    """URL of the first declaration matching `pattern`, or an empty string."""
+    rx = re.compile(pattern)
+    for i, line in enumerate(lines):
+        if rx.match(line):
+            return decl_url(path, lines, i)
+    return ""
+
+
+def theorem_url(path):
+    """The (single) top-level theorem of a Safety.lean file, as a line range."""
+    lines = path.read_text().splitlines()
+    url = find_decl(path, lines, r"theorem\s")
+    if not url:
+        sys.exit(f"No theorem in {path}")
+    return url
+
+
 def goal_targets(path):
-    """Link each goal to its proof and include the proof block in the expanded row."""
+    """Each goal proved in a standalone file: its declaration and its proof."""
     src = path.read_text()
     lines = src.splitlines()
     for i, line in enumerate(lines):
         match = re.match(r"\s*prove_(temporal|theorem_goal)_by\s*\[([^\]]+)\]", line)
         refines = re.match(r"theorem (\S+\.refines)\b", line)
         if refines:
-            kind, name = "refinement", refines[1]
+            yield "refinement", refines[1], "", decl_url(path, lines, i)
         elif match:
             name = match[2]
-            kind = "theorem"
             if match[1] == "temporal":
                 decl = find_line(src, [TEMPORAL_DECL + rf"\[{re.escape(name)}\]"])
                 formula = temporal_body(src, decl) if decl else ""
                 kind = "liveness" if EVENTUALLY.search(formula) else "temporal"
-        else:
-            continue
-        end = i + 1
-        while end < len(lines) and (not lines[end].strip() or lines[end][0].isspace()):
-            end += 1
-        yield kind, name, blob(path, i + 1), "\n".join(lines[i:end]).rstrip()
+                defn = find_decl(path, lines, TEMPORAL_DECL + rf"\[{re.escape(name)}\]")
+            else:
+                kind = "theorem"
+                defn = find_decl(path, lines, rf"\s*theorem_goal\s*\[{re.escape(name)}\]")
+            yield kind, name, defn, decl_url(path, lines, i)
 
 
 def package_info(name, row):
     """Use the same Safety.lean and standalone goals as scripts/replay."""
     d = PROOFS / name
-    targets, files, replay = [], [], []
+    targets, files, steps, replay = [], [], [], []
     if row["safety"]:
         replay.append(f"lake -R -Kreplay=true build {row['safety']}")
         model = d / "Original.lean"
-        files.extend([("Safety theorem", blob(REPO / row["safety"])), ("Original model", blob(model))])
-        for i, line in enumerate(model.read_text().splitlines(), 1):
+        mlines = model.read_text().splitlines()
+        safety = theorem_url(REPO / row["safety"])
+        files.extend([("Safety theorem", safety), ("Original model", blob(model))])
+        for i, line in enumerate(mlines):
             m = re.match(r"\s*safety\s*\[([^\]]+)\]", line)
             if m:
-                targets.append(("safety", m[1], blob(model, i), ""))
+                targets.append(("safety", m[1], decl_url(model, mlines, i), safety))
         versions = sorted(d.glob("V[0-9]*.lean"), key=lambda p: int(p.stem[1:]))
         head = versions[-1] if versions else model
-        inv = find_line(head.read_text(), [r"^\s*invariant\s*\["])
-        if inv:
-            files.append(("Inductive invariant", blob(head, inv)))
+        hlines = head.read_text().splitlines()
+        invs = [i for i, l in enumerate(hlines) if re.match(r"\s*invariant\s*\[", l)]
+        if invs:
+            files.append(("Inductive invariant", blob_range(head, invs[0] + 1, decl_end(hlines, invs[-1]) + 1)))
         if versions:
-            files.extend([("Refinement steps", tree(d / "Steps")), ("Final model", blob(head))])
+            files.append(("Final model", blob(head)))
+            steps = [(p.stem, blob(p)) for p in sorted((d / "Steps").glob("*.lean"))]
     for goal in filter(None, row["goals"].split(";")):
         replay.append(f"lake -R -Kreplay=true lean {goal}")
         path = REPO / goal
@@ -136,21 +178,26 @@ def package_info(name, row):
         files.append((path.name, blob(path)))
     # A refinement can also discharge a temporal declaration in the original model.
     if row["safety"]:
-        proved = {name for _, name, _, _ in targets}
-        for i, line in enumerate(model.read_text().splitlines(), 1):
+        refines = {n: pf for _, n, _, pf in targets}
+        proved = set(refines)
+        for i, line in enumerate(mlines):
             m = re.match(TEMPORAL_DECL + r"\[([^\]]+)\]", line)
             if m and m[1] not in proved and m[1] + ".refines" in proved:
-                targets.append(("temporal", m[1], blob(model, i), ""))
+                targets.append(("temporal", m[1], decl_url(model, mlines, i), refines[m[1] + ".refines"]))
     files.append(("All files", tree(d)))
-    return dict(dir=name, files=files, targets=targets, replay=replay)
+    return dict(dir=name, files=files, steps=steps, targets=targets, replay=replay)
+
+
+def lean_pairs(xs):
+    return ", ".join(f"({lean_str(a)}, {lean_str(b)})" for a, b in xs)
 
 
 def lean_package(p):
-    tg = ", ".join(f"{{ kind := {lean_str(k)}, name := {lean_str(n)}, url := {lean_str(u)}, proof := {lean_str(pf)} }}"
-                   for k, n, u, pf in p["targets"])
-    files = ", ".join(f"({lean_str(a)}, {lean_str(b)})" for a, b in p["files"])
+    tg = ", ".join(f"{{ kind := {lean_str(k)}, name := {lean_str(n)}, defUrl := {lean_str(d)}, proofUrl := {lean_str(pf)} }}"
+                   for k, n, d, pf in p["targets"])
     replay = ", ".join(map(lean_str, p["replay"]))
-    return f"{{\n      replay := [{replay}],\n      targets := [{tg}],\n      files := [{files}] }}"
+    return (f"{{\n      replay := [{replay}],\n      targets := [{tg}],\n"
+            f"      files := [{lean_pairs(p['files'])}],\n      steps := [{lean_pairs(p['steps'])}] }}")
 
 
 def tlaps_solution(o):
@@ -267,6 +314,9 @@ def main():
         p = by_name.get(b["protocol"], {})
         files = b["files"]
         dir_url = gh(files.removesuffix("/Safety.lean"), "results/bft")
+        proved = b["outcome"] == "proved"
+        safety = posixpath.normpath(posixpath.join("results/bft", files)) if proved else ""
+        check = f"lake -R -Kreplay=true build {safety}" if proved else ""
         hls = ",\n      ".join(lean_hl(h) for h in p.get("highlights", []))
         body.append(
             f"  {{ name := {lean_str(b['protocol'])}, sourceLang := {lean_str(b['source_language'])},\n"
@@ -276,6 +326,7 @@ def main():
             f"    minutes := {lean_float(float(b['agent_minutes']) if b['agent_minutes'] else None)},\n"
             f"    cost := {lean_float(float(b['cost_usd']) if b['cost_usd'] else None)},\n"
             f"    traceSteps := {b['trace_steps'] or 0}, dirUrl := {lean_str(dir_url)},\n"
+            f"    check := {lean_str(check)},\n"
             f"    summary := {lean_str(p.get('summary', ''))},\n"
             f"    highlights := [\n      {hls}] }}")
     out.append(",\n".join(body))

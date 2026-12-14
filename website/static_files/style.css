@@ -306,17 +306,11 @@ tbody.is-open .row-toggle { transform: rotate(90deg); }
 .link-list li { margin: 0 0 0.25rem; }
 .targets { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; display: grid; gap: 0.25rem; }
 .targets li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
-details.proof { flex-basis: 100%; margin: 0.15rem 0 0.35rem; }
-/* An open proof takes the whole width of the row's details. */
-.detail-block:has(details.proof[open]) { grid-column: 1 / -1; }
-/* One block per source line, so that a wrapped line keeps a hanging indent. */
-details.proof .ln { display: block; }
-details.proof > summary { cursor: pointer; font-size: 0.8rem; color: var(--color-primary); width: fit-content; }
-details.proof pre {
-  margin: 0.35rem 0 0; max-height: 26rem; overflow-y: auto; overflow-x: hidden;
-  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.75rem; line-height: 1.45;
-  background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); padding: 0.6rem 0.75rem;
-}
+/* The link to where a property is proved, next to its name (which links to its declaration). */
+.detail-check { grid-column: 1 / -1; }
+.detail-check .replay { margin-top: 0; }
+.proof-link { font-size: 0.8rem; color: var(--color-text-muted); }
+.proof-link:hover { color: var(--color-primary); }
 .kind { flex: none; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.05rem 0.4rem; border-radius: 4px; background: var(--color-bg); border: 1px solid var(--color-border); color: var(--color-text-muted); }
 .kind-safety { color: var(--color-good); }
 .kind-liveness { color: var(--color-inveil); }

@@ -14,20 +14,25 @@ structure Outcome where
   links : List (String × String)
 deriving Inhabited
 
-/-- A property InVeil proved: `kind` is safety, liveness, refinement or theorem. -/
+/-- A property InVeil proved: `kind` is safety, liveness, temporal, refinement or theorem.
+`defUrl` points at its declaration (empty for refinements, which have none of their own) and
+`proofUrl` at the theorem or proof block that proves it; both are GitHub line ranges. -/
 structure Target where
   kind : String
   name : String
-  url : String
-  /-- The Lean proof as the harness checks it, or empty (safety is proved by the invariant). -/
-  proof : String
+  defUrl : String
+  proofUrl : String
 deriving Inhabited
 
 /-- A saved InVeil proof package under results/TLAPS-Bench/proofs. -/
 structure Package where
+  /-- Lake commands that check the package with Lean alone. -/
   replay : List String
   targets : List Target
+  /-- Labelled links to the package's Lean files, theorems and invariant. -/
   files : List (String × String)
+  /-- The refinement steps, by name, each linked to its Lean file. -/
+  steps : List (String × String)
 deriving Inhabited
 
 /-- A row of the TLAPS-Bench comparison. `hard` marks the hardest specifications, listed first. -/
@@ -63,6 +68,8 @@ structure BftRow where
   cost : Option Float
   traceSteps : Nat
   dirUrl : String
+  /-- The Lake command that checks the safety theorem; empty for violations. -/
+  check : String
   summary : String
   highlights : List Highlight
 deriving Inhabited

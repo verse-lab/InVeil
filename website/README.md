@@ -43,10 +43,19 @@ Generated from `results/`, so it follows the data automatically:
   (`HARD` in `gen_data.py`).
 - Each row links to its package under `results/TLAPS-Bench/proofs/`.
   The generator reads the safety theorem and standalone goal paths from
-  `proofs/index.csv`. It extracts property names and proof blocks from the Lean
-  sources and links to the final model and refinement steps when present.
-  Replay commands use `lake -R -Kreplay=true build` for the safety theorem
-  and `lake -R -Kreplay=true lean` for each standalone goal.
+  `proofs/index.csv`. The page shows no Lean code; every item links into a
+  Lean file as a GitHub line range. Each property links to its declaration
+  (`safety [..]` in `Original.lean`, `temporal [..]` or `theorem_goal [..]`
+  in its goal file) and, under "proof", to what proves it: the theorem in
+  `Safety.lean`, or the `prove_temporal_by` / `prove_theorem_goal_by` block
+  or `.refines` theorem. A range covers the declaration's line and the
+  indented lines after it (`decl_end` in `gen_data.py`). The package links
+  the safety theorem, the original and final models, the invariant clauses
+  of the final model, each refinement step in `Steps/`, and each goal file.
+  "Check in Lean" gives the Lake commands for the row:
+  `lake -R -Kreplay=true build` for the safety theorem and
+  `lake -R -Kreplay=true lean` for each standalone goal file. BFT rows get
+  the `build` command for their `Safety.lean`.
   The Liveness filter includes temporal formulas with an eventuality and
   the etcd Raft liveness counterexample. TLAPS files live under
   `results/TLAPS-Bench/tlaps/`.
@@ -62,6 +71,10 @@ the paper or the results change:
 - `violationNote`: one line for each of the three violations.
 - The BFT intro (nine proved, under 1.5 hours and $10, PBFT and Tenderbake).
 - `diagramLinks`: which file each box of the diagram opens.
+- The two "Try it" cards (`startSection`): checking a saved proof with Lean
+  and Lake only, and running inference. Their commands follow the top-level
+  `README.md` ("Set up InVeil", "How to read and replay the proofs" and
+  "Run inference"); update them when those sections change.
 - `releasedDate` and `updatedDate`: the footer dates. `releasedDate` stays fixed;
   set `updatedDate` to the day you publish a content change.
 

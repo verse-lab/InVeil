@@ -179,30 +179,33 @@ def violationNote (name : String) : String :=
 def kindBadge (k : String) : Html :=
   el "span" #[("class", s!"kind kind-{k}")] #[txt k]
 
+/-- Lake commands that check a proof with Lean alone. -/
+def checkBlock (commands : List String) : Html :=
+  el "div" #[("class", "replay")] (#[el "span" #[] #[txt "Check in Lean"]] ++
+    commands.toArray.map fun command => el "code" #[] #[txt command])
+
 def packageBlock (p : Package) (label : Option String) : Html :=
   let title := match label with
     | some l => s!"InVeil proof: {l}"
     | none => "InVeil proof"
-  let items := p.files.toArray.map fun (label, url) => extLink url label
-  block title #[
-    linkList items,
-    el "div" #[("class", "replay")] (#[el "span" #[] #[txt "Replay"]] ++
-      p.replay.toArray.map fun command => el "code" #[] #[txt command])]
+  let steps : Array Html :=
+    if p.steps.isEmpty then #[] else
+      let names := p.steps.toArray.map fun (n, url) => extLink url n
+      #[el "span" #[] (#[txt (if p.steps.length == 1 then "Refinement step: " else "Refinement steps: ")] ++
+        names.foldl (fun acc h => if acc.isEmpty then #[h] else acc ++ #[txt ", ", h]) #[])]
+  -- Steps go before the last item, "All files".
+  let files := p.files.toArray.map fun (label, url) => extLink url label
+  let items := files.pop ++ steps ++ (files.back?.map (#[·]) |>.getD #[])
+  block title #[linkList items]
 
 def targetsBlock (pkgs : List Package) : Html :=
   let ts := pkgs.foldl (fun acc p => acc ++ p.targets.filter fun t => !acc.any (·.name == t.name)) []
   block "Properties proved" #[
     el "ul" #[("class", "targets")] (ts.toArray.map fun t =>
-      el "li" #[] (#[kindBadge t.kind, extLink t.url t.name] ++
-        (if t.proof.isEmpty then #[] else
-          #[el "details" #[("class", "proof")] #[
-              el "summary" #[] #[txt "Lean proof"],
-              el "pre" #[] #[el "code" #[] ((t.proof.splitOn "\n").toArray.map fun l =>
-                -- The newline keeps the lines apart even where the stylesheet is not applied. A
-                -- wrapped line continues four columns right of the line's own indentation.
-                let ind := (l.takeWhile (· == ' ')).positions.length + 4
-                el "span" #[("class", "ln"), ("style", s!"padding-left:{ind}ch;text-indent:-{ind}ch")]
-                  #[txt (l ++ "\n")])]]])))]
+      el "li" #[] (#[kindBadge t.kind] ++
+        (if t.defUrl.isEmpty then #[extLink t.proofUrl t.name]
+         else #[extLink t.defUrl t.name,
+           el "a" #[("class", "proof-link"), ("href", t.proofUrl), ("target", "_blank"), ("rel", "noopener")] #[txt "proof"]])))]
 
 def tlapsBlock (r : SpecRow) : Html :=
   let dir := r.tlaps.links.head?.map (·.2) |>.getD ""
@@ -228,7 +231,8 @@ def specDetail (r : SpecRow) : Html :=
     let labels : List (Option String) :=
       if r.packages.length > 1 then r.inveil.links.map (some ·.1) else r.packages.map fun _ => none
     el "div" #[("class", "detail-grid")] (#[targetsBlock r.packages] ++
-      ((r.packages.zip labels).toArray.map fun (p, l) => packageBlock p l) ++ #[tlapsBlock r])
+      ((r.packages.zip labels).toArray.map fun (p, l) => packageBlock p l) ++ #[tlapsBlock r] ++
+      #[el "div" #[("class", "detail-check")] #[checkBlock (r.packages.foldr (·.replay ++ ·) [])]])
 
 /-- Tags used by the filter buttons. -/
 def rowTags (r : SpecRow) : String :=
@@ -350,7 +354,8 @@ def bftDetail (b : BftRow) : Html :=
     el "p" #[("class", "bft-summary")] #[txt b.summary],
     el "ul" #[("class", "highlights")] (b.highlights.toArray.map highlightItem),
     linkList ((if b.source.isEmpty then #[] else #[extLink b.source "Original model"]) ++
-      #[extLink b.dirUrl (if b.proved then "All proof files" else "Counterexample files")])]
+      #[extLink b.dirUrl (if b.proved then "All proof files" else "Counterexample files")]),
+    if b.check.isEmpty then .empty else checkBlock [b.check]]
 
 def bftRow (b : BftRow) : Html :=
   expRow #[("id", s!"bft-{b.name.toLower.replace " " "-"}")] #[
@@ -392,14 +397,14 @@ def startSection : Html := {{
     </div>
     <div class="start-grid">
       <div class="start-card">
-        <h3>"Replay Termination Detection"</h3>
-        <p class="start-requirements">"Check the refinement proof with Lean and Lake."</p>
-        <pre><code>"lake -R -Kreplay=true build \\\n  results/TLAPS-Bench/proofs/termination-detection-chain/Safety.lean"</code></pre>
+        <h3>"Check a saved proof"</h3>
+        <p class="start-requirements">"Lean and Lake only: no Python, agent or API key. Each row above gives the command for its proof."</p>
+        <pre><code>"lake exe cache get\nlake build VeilHarness VeilHarness.PlainGrind \\\n  VeilRefinement VeilChain\nlake -R -Kreplay=true build \\\n  results/TLAPS-Bench/proofs/lock-chain/Safety.lean"</code></pre>
       </div>
       <div class="start-card">
-        <h3>"Infer an invariant for Lock"</h3>
-        <p class="start-requirements">"Requires "<a href="https://github.com/verse-lab/InVeil#run-inference">"agent setup"</a>" and a new output directory."</p>
-        <pre><code>"python3 scripts/infer \\\n  benchmark/TLAPS-Bench/tlaplus_examples_locks_auxiliary_vars/Lock \\\n  --output ~/inveil-runs/lock --total-minutes 20\n./inveil report-run ~/inveil-runs/lock"</code></pre>
+        <h3>"Infer a proof"</h3>
+        <p class="start-requirements">"Give a Veil model or a benchmark folder. Requires the "<a href="https://github.com/verse-lab/InVeil#run-inference">"agent setup"</a>"."</p>
+        <pre><code>"python3 scripts/infer MyProtocol.lean \\\n  --output ~/inveil-runs/my-protocol\n./inveil report-run ~/inveil-runs/my-protocol"</code></pre>
       </div>
     </div>
   </section>
