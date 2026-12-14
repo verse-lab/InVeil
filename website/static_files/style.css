@@ -299,18 +299,22 @@ tbody.is-open .row-toggle { transform: rotate(90deg); }
 }
 .exp-detail > td { padding: 0 !important; white-space: normal !important; background: var(--color-bg-alt); }
 .detail { padding: 0.9rem 1.2rem 1.2rem 2.4rem; }
-.detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem 2rem; }
+/* Properties take a double-width column; every other block one column, all in one row. */
+.detail-grid { display: grid; grid-template-columns: minmax(0, 2fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.25rem 2rem; }
 .detail-block h4 { margin: 0 0 0.4rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
 .detail-block p { margin: 0 0 0.5rem; font-size: 0.9rem; }
 .link-list { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
 .link-list li { margin: 0 0 0.25rem; }
 .targets { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; display: grid; gap: 0.25rem; }
 .targets li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
-/* The link to where a property is proved, next to its name (which links to its declaration). */
-.detail-check { grid-column: 1 / -1; }
+.detail-check { margin-top: 1.25rem; }
 .detail-check .replay { margin-top: 0; }
-.proof-link { font-size: 0.8rem; color: var(--color-text-muted); }
-.proof-link:hover { color: var(--color-primary); }
+/* After a property's name: the TLA+ theorem that states it and the Lean theorem that proves it. */
+.thm-refs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 0.6rem; font-size: 0.78rem; }
+.thm-ref { color: var(--color-text-muted); overflow-wrap: anywhere; }
+.thm-ref code { font-family: var(--font-mono); font-size: 0.95em; color: var(--color-primary); }
+.thm-ref:hover code { text-decoration: underline; }
+.thm-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; margin-right: 0.3rem; }
 .kind { flex: none; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.05rem 0.4rem; border-radius: 4px; background: var(--color-bg); border: 1px solid var(--color-border); color: var(--color-text-muted); }
 .kind-safety { color: var(--color-good); }
 .kind-liveness { color: var(--color-inveil); }
@@ -440,7 +444,7 @@ pre code { background: none; padding: 0; color: inherit; }
   .exp-table tbody[hidden], .exp-table .exp-detail[hidden] { display: none; }
   .exp-table .exp-detail > td { display: block; }
   .detail { padding: 0.75rem 1rem 1rem; }
-  .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .detail-grid { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
   .data-table td:first-child { min-width: 0; }
 }
 

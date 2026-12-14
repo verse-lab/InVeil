@@ -16,12 +16,18 @@ deriving Inhabited
 
 /-- A property InVeil proved: `kind` is safety, liveness, temporal, refinement or theorem.
 `defUrl` points at its declaration (empty for refinements, which have none of their own) and
-`proofUrl` at the theorem or proof block that proves it; both are GitHub line ranges. -/
+`proofUrl` at the theorem or proof block that proves it; all URLs are GitHub line ranges. -/
 structure Target where
   kind : String
   name : String
   defUrl : String
   proofUrl : String
+  /-- The full name of the Lean theorem at `proofUrl`. -/
+  theoremName : String
+  /-- The TLA+ THEOREM in the TLAPS-Bench task that states the property, and its name
+  ("THEOREM" when unnamed); empty when no theorem mentions the property. -/
+  specUrl : String
+  specTheorem : String
 deriving Inhabited
 
 /-- A saved InVeil proof package under results/TLAPS-Bench/proofs. -/

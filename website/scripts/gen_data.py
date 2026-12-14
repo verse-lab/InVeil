@@ -114,13 +114,34 @@ def find_decl(path, lines, pattern):
     return ""
 
 
-def theorem_url(path):
-    """The (single) top-level theorem of a Safety.lean file, as a line range."""
+def safety_theorem(path):
+    """The name and line range of the (single) top-level theorem of a Safety.lean file."""
     lines = path.read_text().splitlines()
-    url = find_decl(path, lines, r"theorem\s")
-    if not url:
-        sys.exit(f"No theorem in {path}")
-    return url
+    for i, line in enumerate(lines):
+        m = re.match(r"theorem\s+(\S+)", line)
+        if m:
+            return qualified(lines, i, m[1]), decl_url(path, lines, i)
+    sys.exit(f"No theorem in {path}")
+
+
+def namespace_at(lines, i):
+    """The Lean namespace in effect at lines[i]: `veil module M` and `namespace M`
+    open one, `end M` closes it."""
+    stack = []
+    for line in lines[:i]:
+        m = re.match(r"(?:veil module|namespace)\s+(\S+)", line)
+        if m:
+            stack.append(m[1])
+            continue
+        m = re.match(r"end\s+(\S+)\s*$", line)
+        if m and stack and stack[-1] == m[1]:
+            stack.pop()
+    return ".".join(stack)
+
+
+def qualified(lines, i, name):
+    ns = namespace_at(lines, i)
+    return f"{ns}.{name}" if ns else name
 
 
 def goal_targets(path):
@@ -131,7 +152,7 @@ def goal_targets(path):
         match = re.match(r"\s*prove_(temporal|theorem_goal)_by\s*\[([^\]]+)\]", line)
         refines = re.match(r"theorem (\S+\.refines)\b", line)
         if refines:
-            yield "refinement", refines[1], "", decl_url(path, lines, i)
+            yield "refinement", refines[1], "", decl_url(path, lines, i), qualified(lines, i, refines[1])
         elif match:
             name = match[2]
             if match[1] == "temporal":
@@ -142,7 +163,10 @@ def goal_targets(path):
             else:
                 kind = "theorem"
                 defn = find_decl(path, lines, rf"\s*theorem_goal\s*\[{re.escape(name)}\]")
-            yield kind, name, defn, decl_url(path, lines, i)
+            # `prove_temporal_by [p]` declares the theorem `p._proof` (Veil) and
+            # `prove_theorem_goal_by [p]` the theorem `p.checked` (VeilRefinement/Frontend.lean).
+            suffix = "_proof" if match[1] == "temporal" else "checked"
+            yield kind, name, defn, decl_url(path, lines, i), qualified(lines, i, f"{name}.{suffix}")
 
 
 def package_info(name, row):
@@ -153,12 +177,12 @@ def package_info(name, row):
         replay.append(f"lake -R -Kreplay=true build {row['safety']}")
         model = d / "Original.lean"
         mlines = model.read_text().splitlines()
-        safety = theorem_url(REPO / row["safety"])
+        safety_name, safety = safety_theorem(REPO / row["safety"])
         files.extend([("Safety theorem", safety), ("Original model", blob(model))])
         for i, line in enumerate(mlines):
             m = re.match(r"\s*safety\s*\[([^\]]+)\]", line)
             if m:
-                targets.append(("safety", m[1], decl_url(model, mlines, i), safety))
+                targets.append(("safety", m[1], decl_url(model, mlines, i), safety, safety_name))
         versions = sorted(d.glob("V[0-9]*.lean"), key=lambda p: int(p.stem[1:]))
         head = versions[-1] if versions else model
         hlines = head.read_text().splitlines()
@@ -178,12 +202,12 @@ def package_info(name, row):
         files.append((path.name, blob(path)))
     # A refinement can also discharge a temporal declaration in the original model.
     if row["safety"]:
-        refines = {n: pf for _, n, _, pf in targets}
+        refines = {t[1]: (t[3], t[4]) for t in targets}
         proved = set(refines)
         for i, line in enumerate(mlines):
             m = re.match(TEMPORAL_DECL + r"\[([^\]]+)\]", line)
             if m and m[1] not in proved and m[1] + ".refines" in proved:
-                targets.append(("temporal", m[1], decl_url(model, mlines, i), refines[m[1] + ".refines"]))
+                targets.append(("temporal", m[1], decl_url(model, mlines, i), *refines[m[1] + ".refines"]))
     files.append(("All files", tree(d)))
     return dict(dir=name, files=files, steps=steps, targets=targets, replay=replay)
 
@@ -193,11 +217,75 @@ def lean_pairs(xs):
 
 
 def lean_package(p):
-    tg = ", ".join(f"{{ kind := {lean_str(k)}, name := {lean_str(n)}, defUrl := {lean_str(d)}, proofUrl := {lean_str(pf)} }}"
-                   for k, n, d, pf in p["targets"])
+    tg = ", ".join(f"{{ kind := {lean_str(t[0])}, name := {lean_str(t[1])}, defUrl := {lean_str(t[2])}, "
+                   f"proofUrl := {lean_str(t[3])}, theoremName := {lean_str(t[4])}, "
+                   f"specUrl := {lean_str(t[5])}, specTheorem := {lean_str(t[6])} }}"
+                   for t in p["targets"])
     replay = ", ".join(map(lean_str, p["replay"]))
     return (f"{{\n      replay := [{replay}],\n      targets := [{tg}],\n"
             f"      files := [{lean_pairs(p['files'])}],\n      steps := [{lean_pairs(p['steps'])}] }}")
+
+
+def load_units():
+    """Property name -> TLAPS-Bench proof unit, from each benchmark's inference.json."""
+    out = []
+    for f in sorted((REPO / "benchmark" / "TLAPS-Bench").rglob("inference.json")):
+        units = json.loads(f.read_text()).get("upstream", {}).get("units", {})
+        if units:
+            # A property's unit is a file name, or a list of them.
+            out.append({k: [v] if isinstance(v, str) else list(v) for k, v in units.items()})
+    return out
+
+
+UNITS = load_units()
+
+
+def tla_theorems(o):
+    """The THEOREMs of a TLAPS-Bench task (`context/benchmark.tla`): name, body, URL
+    and the proof unit that the task's `BEGIN AGENT PROOF` line after it names."""
+    for _, href in o["links"]:
+        m = re.search(r"/results/TLAPS-Bench/(tlaps/[^/]+)/$", href)
+        path = BENCH / m.group(1) / "context" / "benchmark.tla" if m else None
+        if path and path.exists():
+            lines = path.read_text().splitlines()
+            out = []
+            for i, line in enumerate(lines):
+                t = re.match(r"THEOREM\s+(?:(\w+)\s*==\s*)?(.*)", line)
+                if t:
+                    end = i
+                    while end + 1 < len(lines) and lines[end + 1].strip() and lines[end + 1][0].isspace():
+                        end += 1
+                    body = " ".join(l.strip() for l in lines[i:end + 1])
+                    unit = next((u[1] for l in lines[end + 1:end + 3]
+                                 if (u := re.match(r"\\\* BEGIN AGENT PROOF (\S+)", l))), "")
+                    # Shown on the page: the theorem's name, else its statement if short.
+                    statement = body[len("THEOREM"):].strip()
+                    label = t[1] or (statement if len(statement) <= 40 else "THEOREM")
+                    out.append((t[1] or "", body, blob_range(path, i + 1, end + 1), unit, label))
+            return out
+    return []
+
+
+def spec_theorem(theorems, name):
+    """The TLA+ theorem that states property `name`: the one for its proof unit in the
+    benchmark's inference.json, else one named after it, else the first whose
+    statement mentions it."""
+    base = name.removesuffix(".refines")
+    units = {t[3] for t in theorems}
+    for table in UNITS:
+        if any(set(v) & units for v in table.values()) and base in table:
+            for thm, body, url, unit, label in theorems:
+                if unit in table[base]:
+                    return url, label
+    word = re.compile(rf"(?<![\w!]){re.escape(base)}(?!\w)")
+    for thm, body, url, unit, label in theorems:
+        if thm == base:
+            return url, label
+    for thm, body, url, unit, label in theorems:
+        statement = body.split("==", 1)[1] if thm else body
+        if word.search(statement):
+            return url, label
+    return "", ""
 
 
 def tlaps_solution(o):
@@ -280,6 +368,9 @@ def main():
                     sys.exit(f"Unrecognized proof link: {href}")
                 name = m.group(1)
                 pkgs.append(package_info(name, index[name]))
+        theorems = tla_theorems(r["tlaps"])
+        for p in pkgs:
+            p["targets"] = [t + spec_theorem(theorems, t[1]) for t in p["targets"]]
         for p in pkgs:
             if not p["targets"]:
                 sys.exit(f"no targets found for {p['dir']}")

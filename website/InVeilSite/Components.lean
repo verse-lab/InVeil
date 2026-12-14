@@ -198,14 +198,22 @@ def packageBlock (p : Package) (label : Option String) : Html :=
   let items := files.pop ++ steps ++ (files.back?.map (#[·]) |>.getD #[])
   block title #[linkList items]
 
+/-- A labelled link to a theorem: "TLA+" or "Lean", then the theorem's name. -/
+def theoremRef (label url name : String) : Html :=
+  el "a" #[("class", "thm-ref"), ("href", url), ("target", "_blank"), ("rel", "noopener")]
+    #[el "span" #[("class", "thm-label")] #[txt label], el "code" #[] #[txt name]]
+
+/-- Each property: its declaration in the Veil model, the TLA+ theorem of the benchmark that
+states it, and the Lean theorem that proves it. -/
 def targetsBlock (pkgs : List Package) : Html :=
   let ts := pkgs.foldl (fun acc p => acc ++ p.targets.filter fun t => !acc.any (·.name == t.name)) []
   block "Properties proved" #[
     el "ul" #[("class", "targets")] (ts.toArray.map fun t =>
-      el "li" #[] (#[kindBadge t.kind] ++
-        (if t.defUrl.isEmpty then #[extLink t.proofUrl t.name]
-         else #[extLink t.defUrl t.name,
-           el "a" #[("class", "proof-link"), ("href", t.proofUrl), ("target", "_blank"), ("rel", "noopener")] #[txt "proof"]])))]
+      el "li" #[] #[kindBadge t.kind,
+        extLink (if t.defUrl.isEmpty then t.proofUrl else t.defUrl) t.name,
+        el "span" #[("class", "thm-refs")]
+          ((if t.specUrl.isEmpty then #[] else #[theoremRef "TLA+" t.specUrl t.specTheorem]) ++
+            #[theoremRef "Lean" t.proofUrl t.theoremName])])]
 
 def tlapsBlock (r : SpecRow) : Html :=
   let dir := r.tlaps.links.head?.map (·.2) |>.getD ""
@@ -230,9 +238,10 @@ def specDetail (r : SpecRow) : Html :=
   else
     let labels : List (Option String) :=
       if r.packages.length > 1 then r.inveil.links.map (some ·.1) else r.packages.map fun _ => none
-    el "div" #[("class", "detail-grid")] (#[targetsBlock r.packages] ++
-      ((r.packages.zip labels).toArray.map fun (p, l) => packageBlock p l) ++ #[tlapsBlock r] ++
-      #[el "div" #[("class", "detail-check")] #[checkBlock (r.packages.foldr (·.replay ++ ·) [])]])
+    .seq #[
+      el "div" #[("class", "detail-grid")] (#[targetsBlock r.packages] ++
+        ((r.packages.zip labels).toArray.map fun (p, l) => packageBlock p l) ++ #[tlapsBlock r]),
+      el "div" #[("class", "detail-check")] #[checkBlock (r.packages.foldr (·.replay ++ ·) [])]]
 
 /-- Tags used by the filter buttons. -/
 def rowTags (r : SpecRow) : String :=
@@ -388,8 +397,10 @@ def bftSection : Html :=
 
 /-! ## Getting started -/
 
-/-- The Lock benchmark and its safety property, used by both "Try it" examples. -/
-def lockBenchUrl : String := repoTree "benchmark/TLAPS-Bench/tlaplus_examples_locks_auxiliary_vars/Lock"
+/-! The Lock benchmark, used by both "Try it" examples: the Veil model the saved proof is about,
+the benchmark's model that inference starts from, the safety theorem and the property `LockInv`. -/
+def lockModelUrl : String := repoBlob "results/TLAPS-Bench/proofs/lock-chain/Original.lean#L12-L82"
+def lockBenchModelUrl : String := repoBlob "benchmark/TLAPS-Bench/tlaplus_examples_locks_auxiliary_vars/Lock/Lock.lean#L7-L59"
 def lockProofUrl : String := repoBlob "results/TLAPS-Bench/proofs/lock-chain/Safety.lean#L24-L33"
 def lockInvUrl : String := repoBlob "results/TLAPS-Bench/proofs/lock-chain/Original.lean#L55-L57"
 
@@ -403,12 +414,12 @@ def startSection : Html := {{
     <div class="start-grid">
       <div class="start-card">
         <h3>"Check a saved proof"</h3>
-        <p class="start-requirements">"Checks InVeil's "<a href={{lockProofUrl}}>"proof"</a>" that the "<a href={{lockBenchUrl}}>"Lock"</a>" benchmark satisfies mutual exclusion ("<a href={{lockInvUrl}}>"LockInv"</a>"), with Lean and Lake only. Each row above gives the command for its own proof."</p>
+        <p class="start-requirements">"Checks InVeil's "<a href={{lockProofUrl}}>"proof"</a>" that the "<a href={{lockModelUrl}}>"Lock model"</a>" satisfies mutual exclusion ("<a href={{lockInvUrl}}>"LockInv"</a>"), with Lean and Lake only. Each row above gives the command for its own proof."</p>
         <pre><code>"lake exe cache get\nlake build VeilHarness VeilHarness.PlainGrind \\\n  VeilRefinement VeilChain\nlake -R -Kreplay=true build \\\n  results/"<wbr/><span class="nw">"TLAPS-Bench"</span>"/proofs/"<wbr/><span class="nw">"lock-chain"</span>"/Safety.lean"</code></pre>
       </div>
       <div class="start-card">
         <h3>"Infer a proof"</h3>
-        <p class="start-requirements">"Proves LockInv for the same benchmark anew, within 20 minutes. Pass a Veil model file instead to prove your own protocol. Requires the "<a href="https://github.com/verse-lab/InVeil#run-inference">"agent setup"</a>"."</p>
+        <p class="start-requirements">"Proves LockInv for the benchmark's "<a href={{lockBenchModelUrl}}>"Lock model"</a>" anew, within 20 minutes. Pass a Veil model file instead to prove your own protocol. Requires the "<a href="https://github.com/verse-lab/InVeil#run-inference">"agent setup"</a>"."</p>
         <pre><code>"python3 scripts/infer \\\n  benchmark/"<wbr/><span class="nw">"TLAPS-Bench"</span>"/"<wbr/>"tlaplus_examples_locks_auxiliary_vars/"<wbr/><span class="nw">"Lock \\"</span>"\n  --output ~/inveil-runs/lock --total-minutes 20\n./inveil report-run ~/inveil-runs/lock"</code></pre>
       </div>
     </div>

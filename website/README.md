@@ -46,9 +46,17 @@ Generated from `results/`, so it follows the data automatically:
   `proofs/index.csv`. The page shows no Lean code; every item links into a
   Lean file as a GitHub line range. Each property links to its declaration
   (`safety [..]` in `Original.lean`, `temporal [..]` or `theorem_goal [..]`
-  in its goal file) and, under "proof", to what proves it: the theorem in
-  `Safety.lean`, or the `prove_temporal_by` / `prove_theorem_goal_by` block
-  or `.refines` theorem. A range covers the declaration's line and the
+  in its goal file), to the TLA+ `THEOREM` of the task that states it
+  ("TLA+"), and to the Lean theorem that proves it ("Lean"), by full name:
+  the theorem in `Safety.lean`; `p._proof`, which Veil's
+  `prove_temporal_by [p]` declares; `p.checked`, which
+  `prove_theorem_goal_by [p]` declares (`VeilRefinement/Frontend.lean`); or a
+  `.refines` theorem. The TLA+ theorems come from the task's
+  `results/TLAPS-Bench/tlaps/<task>/context/benchmark.tla`: a property maps to
+  a proof unit through `upstream.units` in its benchmark's `inference.json`,
+  and the unit to the `THEOREM` before its `BEGIN AGENT PROOF` line. Properties
+  without a unit fall back to a theorem named after them or mentioning them;
+  four have none (helper lemmas, and a row whose task has no `benchmark.tla`). A range covers the declaration's line and the
   indented lines after it (`decl_end` in `gen_data.py`). The package links
   the safety theorem, the original and final models, the invariant clauses
   of the final model, each refinement step in `Steps/`, and each goal file.
@@ -73,7 +81,7 @@ the paper or the results change:
 - `diagramLinks`: which file each box of the diagram opens.
 - The two "Try it" cards (`startSection`): checking a saved proof with Lean
   and Lake only, and running inference. Both use the Lock benchmark and its
-  safety property `LockInv` (`lockBenchUrl`, `lockProofUrl`, `lockInvUrl`;
+  safety property `LockInv` (`lockModelUrl`, `lockBenchModelUrl`, `lockProofUrl`, `lockInvUrl`;
   the line ranges must be checked by reading the lines). Their commands follow the top-level
   `README.md` ("Set up InVeil", "How to read and replay the proofs" and
   "Run inference"); update them when those sections change.
