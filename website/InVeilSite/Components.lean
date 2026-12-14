@@ -18,6 +18,7 @@ def contactEmails : List String := [
   "dipesh@u.nus.edu",
   "gpirlea@u.nus.edu",
   "vasilii.nesterov@u.nus.edu",
+  "riyaz@andtruth.com",
   "arquintl@nus.edu.sg",
   "ilya@nus.edu.sg"]
 def contactEmailsRev : String :=
