@@ -25,6 +25,32 @@
     a.href = "mailto:" + a.dataset.m.split(",").map(rev).join(",");
   });
 
+  // Copy buttons: copy the text of the command next to the button.
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".copy-btn");
+    if (!btn) return;
+    e.stopPropagation();
+    const code = btn.closest(".cmd, pre").querySelector("code");
+    const text = code.textContent;
+    const done = () => {
+      btn.textContent = "Copied";
+      btn.classList.add("is-copied");
+      setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("is-copied"); }, 1500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, () => {});
+    } else {
+      // Fallback for pages served without HTTPS, such as a local preview.
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.append(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      done();
+    }
+  });
+
   // Expandable rows: each entry is a <tbody class="exp"> with a summary and a detail row.
   function setOpen(tb, open) {
     const detail = tb.querySelector(".exp-detail");

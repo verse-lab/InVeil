@@ -35,7 +35,7 @@ structure Package where
   /-- Lake commands that check the package with Lean alone. -/
   replay : List String
   targets : List Target
-  /-- Labelled links to the package's Lean files, theorems and invariant. -/
+  /-- Labelled links to the package's models and invariant, as line ranges. -/
   files : List (String × String)
   /-- The refinement steps, by name, each linked to its Lean file. -/
   steps : List (String × String)
@@ -48,7 +48,8 @@ structure SpecRow where
   hard : Bool
   tlaps : Outcome
   inveil : Outcome
-  tlapsSolution : String
+  /-- The TLA+ side: the TLAPS proof of each theorem and the task's modules, as line ranges. -/
+  tlaLinks : List (String × String)
   packages : List Package
 deriving Inhabited
 

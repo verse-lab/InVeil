@@ -180,15 +180,20 @@ def violationNote (name : String) : String :=
 def kindBadge (k : String) : Html :=
   el "span" #[("class", s!"kind kind-{k}")] #[txt k]
 
+/-- Copies the text of the code block next to it (`site.js`). -/
+def copyButton : Html :=
+  el "button" #[("type", "button"), ("class", "copy-btn"), ("aria-label", "Copy command")] #[txt "Copy"]
+
 /-- Lake commands that check a proof with Lean alone. -/
 def checkBlock (commands : List String) : Html :=
   el "div" #[("class", "replay")] (#[el "span" #[] #[txt "Check in Lean"]] ++
-    commands.toArray.map fun command => el "code" #[] #[txt command])
+    commands.toArray.map fun command => el "div" #[("class", "cmd")] #[
+      el "code" #[] #[txt command], copyButton])
 
 def packageBlock (p : Package) (label : Option String) : Html :=
   let title := match label with
-    | some l => s!"InVeil proof: {l}"
-    | none => "InVeil proof"
+    | some l => s!"Lean development: {l}"
+    | none => "Lean development"
   let steps : Array Html :=
     if p.steps.isEmpty then #[] else
       let names := p.steps.toArray.map fun (n, url) => extLink url n
@@ -204,29 +209,45 @@ def theoremRef (label url name : String) : Html :=
   el "a" #[("class", "thm-ref"), ("href", url), ("target", "_blank"), ("rel", "noopener")]
     #[el "span" #[("class", "thm-label")] #[txt label], el "code" #[] #[txt name]]
 
-/-- Each property: its declaration in the Veil model, the TLA+ theorem of the benchmark that
-states it, and the Lean theorem that proves it. -/
+/-- Groups `xs` by `key`, keeping the order of first occurrence. -/
+def groupBy {α : Type} (key : α → String) (xs : List α) : List (String × List α) :=
+  xs.foldl (fun acc x =>
+    if acc.any (·.1 == key x) then acc.map fun (k, ys) => if k == key x then (k, ys ++ [x]) else (k, ys)
+    else acc ++ [(key x, [x])]) []
+
+/-- The properties, grouped by the Lean theorem that proves them. Under each theorem, every
+TLA+ theorem of the benchmark appears once, followed by the properties it states; each property
+links to its declaration in the Veil model. -/
 def targetsBlock (pkgs : List Package) : Html :=
   let ts := pkgs.foldl (fun acc p => acc ++ p.targets.filter fun t => !acc.any (·.name == t.name)) []
+  -- A refinement has no declaration of its own: its name is plain text.
+  let name (t : Target) : Html :=
+    if t.defUrl.isEmpty then el "span" #[("class", "prop-plain")] #[txt t.name] else extLink t.defUrl t.name
+  let names (xs : List Target) : Array Html :=
+    xs.toArray.foldl (fun acc t => if acc.isEmpty then #[name t] else acc ++ #[txt ", ", name t]) #[]
   block "Properties proved" #[
-    el "ul" #[("class", "targets")] (ts.toArray.map fun t =>
-      el "li" #[] #[kindBadge t.kind,
-        extLink (if t.defUrl.isEmpty then t.proofUrl else t.defUrl) t.name,
-        el "span" #[("class", "thm-refs")]
-          ((if t.specUrl.isEmpty then #[] else #[theoremRef "TLA+" t.specUrl t.specTheorem]) ++
-            #[theoremRef "Lean" t.proofUrl t.theoremName])])]
+    el "ul" #[("class", "targets")] ((groupBy (·.theoremName) ts).toArray.map fun (_, group) =>
+      let first := group.head!
+      let kinds := group.foldl (fun acc t => if acc.contains t.kind then acc else acc ++ [t.kind]) []
+      el "li" #[] #[
+        el "div" #[("class", "prop-head")] (kinds.toArray.map kindBadge ++
+          #[theoremRef "Lean" first.proofUrl first.theoremName]),
+        el "ul" #[("class", "prop-specs")] ((groupBy (·.specUrl) group).toArray.map fun (url, xs) =>
+          el "li" #[] ((if url.isEmpty then #[] else
+            #[theoremRef "TLA+" url xs.head!.specTheorem, el "span" #[("class", "prop-sep")] #[txt "states"]]) ++
+            names xs))])]
 
 def tlapsBlock (r : SpecRow) : Html :=
   let dir := r.tlaps.links.head?.map (·.2) |>.getD ""
-  let items : Array Html :=
+  let status : Array Html :=
     match r.tlaps.status with
     | .missing => #[txt "No harness run recorded."]
     | .unsolved =>
-      #[txt "Did not finish within 12 hours."] ++ (if dir.isEmpty then #[] else #[extLink dir "Run directory"])
-    | _ =>
-      (if r.tlapsSolution.isEmpty then #[] else #[extLink r.tlapsSolution "Submitted proof (solution.tla)"]) ++
-      (if dir.isEmpty then #[] else #[extLink dir "Submission and task context"])
-  block "TLAPS harness" #[linkList (items ++ #[extLink r.url "Original specification"])]
+      #[txt "The TLAPS harness did not finish within 12 hours."] ++
+        (if dir.isEmpty then #[] else #[extLink dir "Run directory"])
+    | _ => #[]
+  block "TLA+ development" #[linkList (status ++
+    (r.tlaLinks.toArray.map fun (label, url) => extLink url label) ++ #[extLink r.url "Original specification"])]
 
 def specDetail (r : SpecRow) : Html :=
   if r.inveil.status == .violation then
@@ -416,12 +437,12 @@ def startSection : Html := {{
       <div class="start-card">
         <h3>"Check a saved proof"</h3>
         <p class="start-requirements">"Checks InVeil's "<a href={{lockProofUrl}}>"proof"</a>" that the "<a href={{lockModelUrl}}>"Lock model"</a>" satisfies mutual exclusion ("<a href={{lockInvUrl}}>"LockInv"</a>"), with Lean and Lake only. Each row above gives the command for its own proof."</p>
-        <pre><code>"lake exe cache get\nlake build VeilHarness VeilHarness.PlainGrind \\\n  VeilRefinement VeilChain\nlake -R -Kreplay=true build \\\n  results/"<wbr/><span class="nw">"TLAPS-Bench"</span>"/proofs/"<wbr/><span class="nw">"lock-chain"</span>"/Safety.lean"</code></pre>
+        <pre><code>"lake exe cache get\nlake build VeilHarness VeilHarness.PlainGrind \\\n  VeilRefinement VeilChain\nlake -R -Kreplay=true build \\\n  results/"<wbr/><span class="nw">"TLAPS-Bench"</span>"/proofs/"<wbr/><span class="nw">"lock-chain"</span>"/Safety.lean"</code>{{copyButton}}</pre>
       </div>
       <div class="start-card">
         <h3>"Infer a proof"</h3>
         <p class="start-requirements">"Proves LockInv for the benchmark's "<a href={{lockBenchModelUrl}}>"Lock model"</a>" anew, within 20 minutes. Pass a Veil model file instead to prove your own protocol. Requires the "<a href="https://github.com/verse-lab/InVeil#run-inference">"agent setup"</a>"."</p>
-        <pre><code>"python3 scripts/infer \\\n  benchmark/"<wbr/><span class="nw">"TLAPS-Bench"</span>"/"<wbr/>"tlaplus_examples_locks_auxiliary_vars/"<wbr/><span class="nw">"Lock \\"</span>"\n  --output ~/inveil-runs/lock --total-minutes 20\n./inveil report-run ~/inveil-runs/lock"</code></pre>
+        <pre><code>"python3 scripts/infer \\\n  benchmark/"<wbr/><span class="nw">"TLAPS-Bench"</span>"/"<wbr/>"tlaplus_examples_locks_auxiliary_vars/"<wbr/><span class="nw">"Lock \\"</span>"\n  --output ~/inveil-runs/lock --total-minutes 20\n./inveil report-run ~/inveil-runs/lock"</code>{{copyButton}}</pre>
       </div>
     </div>
   </section>

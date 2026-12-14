@@ -114,6 +114,37 @@ def find_decl(path, lines, pattern):
     return ""
 
 
+def module_url(path):
+    """A Veil model: from its `veil module` line to its `#gen_spec` line."""
+    lines = path.read_text().splitlines()
+    start = next(i for i, l in enumerate(lines) if l.startswith("veil module"))
+    end = next((i for i in range(start, len(lines)) if lines[i].startswith("#gen_spec")), len(lines) - 1)
+    return blob_range(path, start + 1, end + 1)
+
+
+def invariant_url(path):
+    """The invariant clauses of a model, first to last, or an empty string."""
+    lines = path.read_text().splitlines()
+    invs = [i for i, l in enumerate(lines) if re.match(r"\s*invariant\s*\[", l)]
+    return blob_range(path, invs[0] + 1, decl_end(lines, invs[-1]) + 1) if invs else ""
+
+
+def step_url(path):
+    """A refinement step: its `#chain_step` or `#chain_ghost` command and the proofs
+    after it, up to the end of the enclosing section; for a coupling step, everything
+    after the imports up to its `#check_chain_invariant`."""
+    lines = path.read_text().splitlines()
+    start = next((i for i, l in enumerate(lines) if re.match(r"#chain_(step|ghost)\b", l)), None)
+    if start is None:
+        # A coupling step: its lemmas, then `#check_chain_invariant` before the final `end`.
+        start = next(i for i, l in enumerate(lines) if l.strip() and not l.startswith("import"))
+        end = max(i for i, l in enumerate(lines) if re.match(r"end\s*$", l))
+    else:
+        end = next((i for i in range(start, len(lines)) if re.match(r"end\b", lines[i])), len(lines))
+    last = max(i for i in range(start, end) if lines[i].strip())
+    return blob_range(path, start + 1, last + 1)
+
+
 def safety_theorem(path):
     """The name and line range of the (single) top-level theorem of a Safety.lean file."""
     lines = path.read_text().splitlines()
@@ -178,20 +209,18 @@ def package_info(name, row):
         model = d / "Original.lean"
         mlines = model.read_text().splitlines()
         safety_name, safety = safety_theorem(REPO / row["safety"])
-        files.extend([("Safety theorem", safety), ("Original model", blob(model))])
+        files.append(("Original model", module_url(model)))
         for i, line in enumerate(mlines):
             m = re.match(r"\s*safety\s*\[([^\]]+)\]", line)
             if m:
                 targets.append(("safety", m[1], decl_url(model, mlines, i), safety, safety_name))
         versions = sorted(d.glob("V[0-9]*.lean"), key=lambda p: int(p.stem[1:]))
         head = versions[-1] if versions else model
-        hlines = head.read_text().splitlines()
-        invs = [i for i, l in enumerate(hlines) if re.match(r"\s*invariant\s*\[", l)]
-        if invs:
-            files.append(("Inductive invariant", blob_range(head, invs[0] + 1, decl_end(hlines, invs[-1]) + 1)))
+        if invariant_url(head):
+            files.append(("Inductive invariant", invariant_url(head)))
         if versions:
-            files.append(("Final model", blob(head)))
-            steps = [(p.stem, blob(p)) for p in sorted((d / "Steps").glob("*.lean"))]
+            files.append(("Final model", module_url(head)))
+            steps = [(p.stem, step_url(p)) for p in sorted((d / "Steps").glob("*.lean"))]
     for goal in filter(None, row["goals"].split(";")):
         replay.append(f"lake -R -Kreplay=true lean {goal}")
         path = REPO / goal
@@ -199,7 +228,11 @@ def package_info(name, row):
         if not proved:
             sys.exit(f"No proved goals in {path}")
         targets.extend(proved)
-        files.append((path.name, blob(path)))
+        # Without a safety theorem, the first goal file's model is the package's model.
+        if not row["safety"] and not files:
+            files.append(("Veil model", module_url(path)))
+            if invariant_url(path):
+                files.append(("Inductive invariant", invariant_url(path)))
     # A refinement can also discharge a temporal declaration in the original model.
     if row["safety"]:
         refines = {t[1]: (t[3], t[4]) for t in targets}
@@ -288,12 +321,38 @@ def spec_theorem(theorems, name):
     return "", ""
 
 
-def tlaps_solution(o):
+def tla_links(o):
+    """TLA+ side of a row: the TLAPS proof of each theorem in solution.tla, then the
+    definitions in each module of the task context."""
+    links = []
     for _, href in o["links"]:
         m = re.search(r"/results/TLAPS-Bench/(tlaps/[^/]+)/$", href)
-        if m and (BENCH / m.group(1) / "solution.tla").exists():
-            return GH_BLOB + "results/TLAPS-Bench/" + m.group(1) + "/solution.tla"
-    return ""
+        if not m:
+            continue
+        task = BENCH / m.group(1)
+        solution = task / "solution.tla"
+        if o["status"] == "solved" and solution.exists():
+            lines = solution.read_text().splitlines()
+            for i, line in enumerate(lines):
+                t = re.match(r"THEOREM\s+(?:(\w+)\s*==\s*)?(.*)", line)
+                if not t:
+                    continue
+                end = next((j for j in range(i + 1, len(lines))
+                            if re.match(r"(THEOREM|LEMMA|COROLLARY|PROPOSITION)\b|={4,}", lines[j])), len(lines))
+                last = max(j for j in range(i, end) if lines[j].strip())
+                stmt = t[2].strip()
+                label = t[1] or (stmt if len(stmt) <= 40 else stmt[:36].rstrip() + "…")
+                links.append((f"TLAPS proof: {label}", blob_range(solution, i + 1, last + 1)))
+        for mod in sorted((task / "context").glob("*.tla")):
+            if mod.name == "benchmark.tla":
+                continue
+            lines = mod.read_text().splitlines()
+            defs = [i for i, l in enumerate(lines) if re.match(r"[A-Za-z_]\w*(\(.*\))?\s*==", l)]
+            stop = next((i for i, l in enumerate(lines) if re.match(r"={4,}", l)), len(lines))
+            if defs:
+                last = max(i for i in range(defs[0], stop) if lines[i].strip())
+                links.append((f"Module {mod.stem}", blob_range(mod, defs[0] + 1, last + 1)))
+    return links
 
 
 def parse_outcome(cell):
@@ -377,7 +436,7 @@ def main():
         body.append(f"  {{ name := {lean_str(r['name'])}, url := {lean_str(r['url'])}, hard := {'true' if i < HARD else 'false'},\n"
                     f"    tlaps := {lean_outcome(r['tlaps'])},\n"
                     f"    inveil := {lean_outcome(r['inveil'])},\n"
-                    f"    tlapsSolution := {lean_str(tlaps_solution(r['tlaps']))},\n"
+                    f"    tlaLinks := [{lean_pairs(tla_links(r['tlaps']))}],\n"
                     f"    packages := [{', '.join(lean_package(p) for p in pkgs)}] }}")
     out.append(",\n".join(body))
     out.append("]\n")

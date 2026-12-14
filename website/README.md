@@ -43,30 +43,35 @@ Generated from `results/`, so it follows the data automatically:
   (`HARD` in `gen_data.py`).
 - Each row links to its package under `results/TLAPS-Bench/proofs/`.
   The generator reads the safety theorem and standalone goal paths from
-  `proofs/index.csv`. The page shows no Lean code; every item links into a
-  Lean file as a GitHub line range. Each property links to its declaration
-  (`safety [..]` in `Original.lean`, `temporal [..]` or `theorem_goal [..]`
-  in its goal file), to the TLA+ `THEOREM` of the task that states it
-  ("TLA+"), and to the Lean theorem that proves it ("Lean"), by full name:
-  the theorem in `Safety.lean`; `p._proof`, which Veil's
-  `prove_temporal_by [p]` declares; `p.checked`, which
-  `prove_theorem_goal_by [p]` declares (`VeilRefinement/Frontend.lean`); or a
-  `.refines` theorem. The TLA+ theorems come from the task's
-  `results/TLAPS-Bench/tlaps/<task>/context/benchmark.tla`: a property maps to
-  a proof unit through `upstream.units` in its benchmark's `inference.json`,
-  and the unit to the `THEOREM` before its `BEGIN AGENT PROOF` line. Properties
-  without a unit fall back to a theorem named after them or mentioning them;
-  four have none (helper lemmas, and a row whose task has no `benchmark.tla`). A range covers the declaration's line and the
-  indented lines after it (`decl_end` in `gen_data.py`). The package links
-  the safety theorem, the original and final models, the invariant clauses
-  of the final model, each refinement step in `Steps/`, and each goal file.
-  "Check in Lean" gives the Lake commands for the row:
-  `lake -R -Kreplay=true build` for the safety theorem and
-  `lake -R -Kreplay=true lean` for each standalone goal file. BFT rows get
-  the `build` command for their `Safety.lean`.
+  `proofs/index.csv`. The page shows no Lean code; every link points at a
+  line range. A row's details have three columns, then the check commands:
+  - **Properties proved**, grouped by the Lean theorem that proves them
+    (shown once, by full name): the theorem in `Safety.lean`; `p._proof`,
+    which Veil's `prove_temporal_by [p]` declares; `p.checked`, which
+    `prove_theorem_goal_by [p]` declares (`VeilRefinement/Frontend.lean`);
+    or a `.refines` theorem. Under it, each TLA+ `THEOREM` of the task appears
+    once, followed by the properties it states, each linked to its
+    declaration in the Veil model. The TLA+ theorems come from
+    `results/TLAPS-Bench/tlaps/<task>/context/benchmark.tla`: a property maps
+    to a proof unit through `upstream.units` in its benchmark's
+    `inference.json`, and the unit to the `THEOREM` before its
+    `BEGIN AGENT PROOF` line. Properties without a unit fall back to a
+    theorem named after them or mentioning them.
+  - **Lean development**: the model (`veil module` to `#gen_spec`), the
+    invariant clauses, each refinement step (`#chain_step` or `#chain_ghost`
+    and its proofs, or a coupling step's lemmas and `#check_chain_invariant`),
+    the final model, and the package folder.
+  - **TLA+ development**: the TLAPS proof of each `THEOREM` in `solution.tla`,
+    the definitions of each module in the task's `context/`, and the original
+    specification.
+  - **Check in Lean**: `lake -R -Kreplay=true build` for the safety theorem
+    and `lake -R -Kreplay=true lean` for each standalone goal file, each with
+    a Copy button (`site.js`). BFT rows get the `build` command for their
+    `Safety.lean`.
+  A range covers a declaration's line and the indented lines after it
+  (`decl_end` in `gen_data.py`).
   The Liveness filter includes temporal formulas with an eventuality and
-  the etcd Raft liveness counterexample. TLAPS files live under
-  `results/TLAPS-Bench/tlaps/`.
+  the etcd Raft liveness counterexample.
 - The headline cost and speed figures in the TLAPS-Bench intro, computed from
   the rows both systems prove.
 - The BFT table: `results/bft/index.csv`, plus `scripts/bft-highlights.json`.

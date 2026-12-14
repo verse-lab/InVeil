@@ -305,16 +305,29 @@ tbody.is-open .row-toggle { transform: rotate(90deg); }
 .detail-block p { margin: 0 0 0.5rem; font-size: 0.9rem; }
 .link-list { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
 .link-list li { margin: 0 0 0.25rem; }
-.targets { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; display: grid; gap: 0.25rem; }
+.targets { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; display: grid; gap: 0.55rem; }
 .targets li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
 .detail-check { margin-top: 1.25rem; }
 .detail-check .replay { margin-top: 0; }
-/* After a property's name: the TLA+ theorem that states it and the Lean theorem that proves it. */
-.thm-refs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 0.6rem; font-size: 0.78rem; }
-.thm-ref { color: var(--color-text-muted); overflow-wrap: anywhere; }
+/* Properties: one entry per Lean theorem; under it, each TLA+ theorem and the properties it states. */
+.targets > li { display: block; }
+.prop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem; }
+.prop-specs { list-style: none; margin: 0.2rem 0 0.1rem; padding: 0 0 0 0.9rem; border-left: 2px solid var(--color-border); display: grid; gap: 0.15rem; }
+.prop-specs li { display: block; overflow-wrap: break-word; }
+.prop-plain { color: var(--color-text-muted); }
+.prop-sep { font-size: 0.75rem; color: var(--color-text-muted); margin: 0 0.35rem; }
+.thm-ref { font-size: 0.8rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
 .thm-ref code { font-family: var(--font-mono); font-size: 0.95em; color: var(--color-primary); }
 .thm-ref:hover code { text-decoration: underline; }
 .thm-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; margin-right: 0.3rem; }
+/* Copy buttons on commands. */
+.cmd { display: flex; align-items: flex-start; gap: 0.4rem; max-width: 100%; }
+.cmd + .cmd { margin-top: 0.4rem; }
+.copy-btn { flex: none; font: inherit; font-size: 0.72rem; line-height: 1.4; padding: 0.1em 0.5em; border-radius: 4px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text-muted); cursor: pointer; }
+.copy-btn:hover { color: var(--color-primary); border-color: var(--color-primary); }
+.copy-btn.is-copied { color: var(--color-good); border-color: var(--color-good); }
+.start-card pre { position: relative; }
+.start-card pre .copy-btn { position: absolute; top: 0.6rem; right: 0.6rem; }
 .kind { flex: none; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.05rem 0.4rem; border-radius: 4px; background: var(--color-bg); border: 1px solid var(--color-border); color: var(--color-text-muted); }
 .kind-safety { color: var(--color-good); }
 .kind-liveness { color: var(--color-inveil); }
@@ -323,7 +336,6 @@ tbody.is-open .row-toggle { transform: rotate(90deg); }
 .kind-theorem { color: var(--color-bad); }
 .replay { margin-top: 0.6rem; font-size: 0.82rem; color: var(--color-text-muted); }
 .replay span { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.2rem; }
-.replay code + code { margin-top: 0.4rem; }
 .replay code { display: block; user-select: all; width: fit-content; max-width: 100%; font-family: var(--font-mono); font-size: 0.95em; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 4px; padding: 0.1em 0.4em; overflow-wrap: anywhere; }
 .bft-summary { margin: 0 0 0.75rem; font-size: 0.93rem; }
 .highlights { list-style: none; padding: 0; margin: 0 0 0.9rem; display: grid; gap: 0.6rem; }
