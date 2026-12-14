@@ -388,6 +388,11 @@ def bftSection : Html :=
 
 /-! ## Getting started -/
 
+/-- The Lock benchmark and its safety property, used by both "Try it" examples. -/
+def lockBenchUrl : String := repoTree "benchmark/TLAPS-Bench/tlaplus_examples_locks_auxiliary_vars/Lock"
+def lockProofUrl : String := repoBlob "results/TLAPS-Bench/proofs/lock-chain/Safety.lean#L24-L33"
+def lockInvUrl : String := repoBlob "results/TLAPS-Bench/proofs/lock-chain/Original.lean#L55-L57"
+
 def startSection : Html := {{
   <section class="section" id="get-started">
     <h2 class="section-title">"Try it"</h2>
@@ -398,13 +403,13 @@ def startSection : Html := {{
     <div class="start-grid">
       <div class="start-card">
         <h3>"Check a saved proof"</h3>
-        <p class="start-requirements">"Lean and Lake only: no Python, agent or API key. Each row above gives the command for its proof."</p>
-        <pre><code>"lake exe cache get\nlake build VeilHarness VeilHarness.PlainGrind \\\n  VeilRefinement VeilChain\nlake -R -Kreplay=true build \\\n  results/TLAPS-Bench/proofs/lock-chain/Safety.lean"</code></pre>
+        <p class="start-requirements">"Checks InVeil's "<a href={{lockProofUrl}}>"proof"</a>" that the "<a href={{lockBenchUrl}}>"Lock"</a>" benchmark satisfies mutual exclusion ("<a href={{lockInvUrl}}>"LockInv"</a>"), with Lean and Lake only. Each row above gives the command for its own proof."</p>
+        <pre><code>"lake exe cache get\nlake build VeilHarness VeilHarness.PlainGrind \\\n  VeilRefinement VeilChain\nlake -R -Kreplay=true build \\\n  results/"<wbr/><span class="nw">"TLAPS-Bench"</span>"/proofs/"<wbr/><span class="nw">"lock-chain"</span>"/Safety.lean"</code></pre>
       </div>
       <div class="start-card">
         <h3>"Infer a proof"</h3>
-        <p class="start-requirements">"Give a Veil model or a benchmark folder. Requires the "<a href="https://github.com/verse-lab/InVeil#run-inference">"agent setup"</a>"."</p>
-        <pre><code>"python3 scripts/infer MyProtocol.lean \\\n  --output ~/inveil-runs/my-protocol\n./inveil report-run ~/inveil-runs/my-protocol"</code></pre>
+        <p class="start-requirements">"Proves LockInv for the same benchmark anew, within 20 minutes. Pass a Veil model file instead to prove your own protocol. Requires the "<a href="https://github.com/verse-lab/InVeil#run-inference">"agent setup"</a>"."</p>
+        <pre><code>"python3 scripts/infer \\\n  benchmark/"<wbr/><span class="nw">"TLAPS-Bench"</span>"/"<wbr/>"tlaplus_examples_locks_auxiliary_vars/"<wbr/><span class="nw">"Lock \\"</span>"\n  --output ~/inveil-runs/lock --total-minutes 20\n./inveil report-run ~/inveil-runs/lock"</code></pre>
       </div>
     </div>
   </section>

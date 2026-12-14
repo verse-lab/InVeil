@@ -72,7 +72,9 @@ the paper or the results change:
 - The BFT intro (nine proved, under 1.5 hours and $10, PBFT and Tenderbake).
 - `diagramLinks`: which file each box of the diagram opens.
 - The two "Try it" cards (`startSection`): checking a saved proof with Lean
-  and Lake only, and running inference. Their commands follow the top-level
+  and Lake only, and running inference. Both use the Lock benchmark and its
+  safety property `LockInv` (`lockBenchUrl`, `lockProofUrl`, `lockInvUrl`;
+  the line ranges must be checked by reading the lines). Their commands follow the top-level
   `README.md` ("Set up InVeil", "How to read and replay the proofs" and
   "Run inference"); update them when those sections change.
 - `releasedDate` and `updatedDate`: the footer dates. `releasedDate` stays fixed;
