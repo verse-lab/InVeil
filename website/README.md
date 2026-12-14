@@ -45,22 +45,26 @@ Generated from `results/`, so it follows the data automatically:
   The generator reads the safety theorem and standalone goal paths from
   `proofs/index.csv`. The page shows no Lean code; every link points at a
   line range. A row's details have three columns, then the check commands:
-  - **Properties proved**, grouped by the Lean theorem that proves them
-    (shown once, by full name): the theorem in `Safety.lean`; `p._proof`,
-    which Veil's `prove_temporal_by [p]` declares; `p.checked`, which
-    `prove_theorem_goal_by [p]` declares (`VeilRefinement/Frontend.lean`);
-    or a `.refines` theorem. Under it, each TLA+ `THEOREM` of the task appears
-    once, followed by the properties it states, each linked to its
-    declaration in the Veil model. The TLA+ theorems come from
+  - **Properties proved**: the statements, in two columns. On the left,
+    each property's declaration in the Veil model (`safety [..]`,
+    `temporal [..]`, `theorem_goal [..]`); on the right, the TLA+ `THEOREM`
+    of the task that states it, shown once for consecutive properties that
+    share it. The TLA+ theorems come from
     `results/TLAPS-Bench/tlaps/<task>/context/benchmark.tla`: a property maps
     to a proof unit through `upstream.units` in its benchmark's
     `inference.json`, and the unit to the `THEOREM` before its
     `BEGIN AGENT PROOF` line. Properties without a unit fall back to a
     theorem named after them or mentioning them.
-  - **Lean development**: the model (`veil module` to `#gen_spec`), the
-    invariant clauses, each refinement step (`#chain_step` or `#chain_ghost`
-    and its proofs, or a coupling step's lemmas and `#check_chain_invariant`),
-    the final model, and the package folder.
+  - **Lean development**: first the proofs, one link per Lean theorem
+    ("Safety proof: …", "Liveness proof: …", "Refinement proof: …",
+    "Theorem proof: …"; the full theorem name is the link's tooltip): the
+    theorem in `Safety.lean`; `p._proof`, which Veil's
+    `prove_temporal_by [p]` declares; `p.checked`, which
+    `prove_theorem_goal_by [p]` declares (`VeilRefinement/Frontend.lean`);
+    or a `.refines` theorem. Then the model (`veil module` to `#gen_spec`),
+    the invariant clauses, each refinement step (`#chain_step` or
+    `#chain_ghost` and its proofs, or a coupling step's lemmas and
+    `#check_chain_invariant`), the final model, and the package folder.
   - **TLA+ development**: the TLAPS proof of each `THEOREM` in `solution.tla`,
     the definitions of each module in the task's `context/`, and the original
     specification.

@@ -190,6 +190,12 @@ def checkBlock (commands : List String) : Html :=
     commands.toArray.map fun command => el "div" #[("class", "cmd")] #[
       el "code" #[] #[txt command], copyButton])
 
+/-- Groups `xs` by `key`, keeping the order of first occurrence. -/
+def groupBy {α : Type} (key : α → String) (xs : List α) : List (String × List α) :=
+  xs.foldl (fun acc x =>
+    if acc.any (·.1 == key x) then acc.map fun (k, ys) => if k == key x then (k, ys ++ [x]) else (k, ys)
+    else acc ++ [(key x, [x])]) []
+
 def packageBlock (p : Package) (label : Option String) : Html :=
   let title := match label with
     | some l => s!"Lean development: {l}"
@@ -199,43 +205,45 @@ def packageBlock (p : Package) (label : Option String) : Html :=
       let names := p.steps.toArray.map fun (n, url) => extLink url n
       #[el "span" #[] (#[txt (if p.steps.length == 1 then "Refinement step: " else "Refinement steps: ")] ++
         names.foldl (fun acc h => if acc.isEmpty then #[h] else acc ++ #[txt ", ", h]) #[])]
-  -- Steps go before the last item, "All files".
+  -- One link per Lean theorem: "Liveness proof: NonStarvation", "Safety proof: …".
+  let proofs := (groupBy (·.theoremName) p.targets).toArray.map fun (thm, group) =>
+    let t := group.head!
+    let kind := match t.kind with
+      | "safety" => "Safety" | "liveness" => "Liveness" | "temporal" => "Temporal"
+      | "refinement" => "Refinement" | _ => "Theorem"
+    let what := if t.kind == "safety" then (thm.splitOn ".").getLast! else t.name
+    el "a" #[("href", t.proofUrl), ("target", "_blank"), ("rel", "noopener"), ("title", thm)]
+      #[txt s!"{kind} proof: {what}"]
+  -- Proofs first; steps go before the last item, "All files".
   let files := p.files.toArray.map fun (label, url) => extLink url label
-  let items := files.pop ++ steps ++ (files.back?.map (#[·]) |>.getD #[])
+  let items := proofs ++ files.pop ++ steps ++ (files.back?.map (#[·]) |>.getD #[])
   block title #[linkList items]
 
-/-- A labelled link to a theorem: "TLA+" or "Lean", then the theorem's name. -/
-def theoremRef (label url name : String) : Html :=
-  el "a" #[("class", "thm-ref"), ("href", url), ("target", "_blank"), ("rel", "noopener")]
-    #[el "span" #[("class", "thm-label")] #[txt label], el "code" #[] #[txt name]]
-
-/-- Groups `xs` by `key`, keeping the order of first occurrence. -/
-def groupBy {α : Type} (key : α → String) (xs : List α) : List (String × List α) :=
-  xs.foldl (fun acc x =>
-    if acc.any (·.1 == key x) then acc.map fun (k, ys) => if k == key x then (k, ys ++ [x]) else (k, ys)
-    else acc ++ [(key x, [x])]) []
-
-/-- The properties, grouped by the Lean theorem that proves them. Under each theorem, every
-TLA+ theorem of the benchmark appears once, followed by the properties it states; each property
-links to its declaration in the Veil model. -/
+/-- The properties as statements in both languages: on the left, the property's declaration in
+the Veil model; on the right, the TLA+ theorem of the benchmark that states it, shown once for
+consecutive properties that share it. The proofs are in the development columns. -/
 def targetsBlock (pkgs : List Package) : Html :=
   let ts := pkgs.foldl (fun acc p => acc ++ p.targets.filter fun t => !acc.any (·.name == t.name)) []
-  -- A refinement has no declaration of its own: its name is plain text.
-  let name (t : Target) : Html :=
-    if t.defUrl.isEmpty then el "span" #[("class", "prop-plain")] #[txt t.name] else extLink t.defUrl t.name
-  let names (xs : List Target) : Array Html :=
-    xs.toArray.foldl (fun acc t => if acc.isEmpty then #[name t] else acc ++ #[txt ", ", name t]) #[]
+  -- Consecutive properties stated by the same TLA+ theorem.
+  let runs : List (List Target) := ts.foldl (fun acc t =>
+    match acc.getLast? with
+    | some run => if run.head!.specUrl == t.specUrl && !t.specUrl.isEmpty
+        then acc.dropLast ++ [run ++ [t]] else acc ++ [[t]]
+    | none => [[t]]) []
+  let cell (cls : String) (body : Array Html) (span : Nat := 1) : Html :=
+    el "div" (#[("class", cls)] ++ (if span > 1 then #[("style", s!"grid-row: span {span}")] else #[])) body
+  let lean (t : Target) : Html :=
+    cell "prop-lean" #[kindBadge t.kind,
+      if t.defUrl.isEmpty then el "span" #[("class", "prop-plain")] #[txt t.name] else extLink t.defUrl t.name]
+  let tla (run : List Target) : Html :=
+    let t := run.head!
+    cell "prop-tla" (if t.specUrl.isEmpty then #[el "span" #[("class", "prop-plain")] #[txt "—"]]
+      else #[el "a" #[("href", t.specUrl), ("target", "_blank"), ("rel", "noopener"), ("class", "tla-thm")]
+        #[txt t.specTheorem]]) run.length
   block "Properties proved" #[
-    el "ul" #[("class", "targets")] ((groupBy (·.theoremName) ts).toArray.map fun (_, group) =>
-      let first := group.head!
-      let kinds := group.foldl (fun acc t => if acc.contains t.kind then acc else acc ++ [t.kind]) []
-      el "li" #[] #[
-        el "div" #[("class", "prop-head")] (kinds.toArray.map kindBadge ++
-          #[theoremRef "Lean" first.proofUrl first.theoremName]),
-        el "ul" #[("class", "prop-specs")] ((groupBy (·.specUrl) group).toArray.map fun (url, xs) =>
-          el "li" #[] ((if url.isEmpty then #[] else
-            #[theoremRef "TLA+" url xs.head!.specTheorem, el "span" #[("class", "prop-sep")] #[txt "states"]]) ++
-            names xs))])]
+    el "div" #[("class", "props")] (#[cell "props-h" #[txt "Lean (Veil)"], cell "props-h" #[txt "TLA+ theorem"]] ++
+      runs.toArray.foldl (fun acc run =>
+        acc ++ #[lean run.head!, tla run] ++ (run.drop 1).toArray.map lean) #[])]
 
 def tlapsBlock (r : SpecRow) : Html :=
   let dir := r.tlaps.links.head?.map (·.2) |>.getD ""
