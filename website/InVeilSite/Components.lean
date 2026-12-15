@@ -8,7 +8,7 @@ open Verso.Output Html
 namespace InVeilSite
 
 def githubUrl : String := "https://github.com/verse-lab/InVeil"
-def paperUrl : String := "https://verse-lab.org/papers/inveil.pdf"
+def paperUrl : String := "https://arxiv.org/abs/2612.22330v1"
 /-- The contact link's text and the addresses it writes to. The page stores each address reversed
 and `site.js` assembles the `mailto:` link, so the page's text never contains an address. -/
 def contactName : String := "InVeil Authors"
